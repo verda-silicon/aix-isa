@@ -13,7 +13,7 @@ From `aix-isa`. Nothing here modifies another repository. Static readings at `ai
 | C-4 | Draft metadata | `generated/draft/aix_isa_metadata.json` (schema 0.1.0, **draft, not frozen**), format and policy in `docs/isa-s1/s1c-metadata-and-schema.md`. Consume only `established` facts. Do not rely on its shape before S1-c acceptance. |
 | C-5 | Explicitly unresolved fields | TS-1 `P-ready` clearing; TS-2 valid-region effect of most VEC ops and of `LOAD.IDX`; TS-3 MMA result valid region at row 0; TS-4 VEC kind requirements; OD-1 to OD-4 (`VGATE acc`, `VMASK acc`, `VEXP2.SUM dst`, `RECV.ANY dst`); G-4 `row0`/`col0` and `LOAD.3D` addressing; AT-7 `VFILL`. Contradictions: M-1 `STORE.IDX` row width; M-2 `SEND`; M-3 `RECV.ANY`; M-4 `VMASK` width; M-5 `BAD_OPCODE`; M-6 block-scaled `LOAD.IDX` scales; Q-1 `LOAD.IDX` → ACC qualifier. |
 | C-6 | Planned native codec | C++17, header-only, no dependencies, `Result<T>` and pointer/length views (plan §2). Python `aix_isa.encode` remains the authority; M0's `aix-encode` path stays valid. |
-| C-8 | FlashAttention numerical interface (`973888d`). **Superseded by `fa-clarification/owner-requests.md` §3** | `docs/isa-s1/fa-numerical-interface-assessment.md` §6. §9 gives no SFU bound for any binary32 SFU input in the M2-B-0 chain. Fused-subtraction, fused-sum, VEC rounding and `VCVT` rounding are assumptions, not §5.3 facts. `VEXP2.SUM dst` has no domain (OD-3). X-3 is confirmed. |
+| C-8 | FlashAttention numerical interface (`973888d`). **Superseded by `fa-clarification/owner-requests.md` §3 (revision 2)** | `docs/isa-s1/fa-numerical-interface-assessment.md` §6. §9 gives no SFU bound for any binary32 SFU input in the M2-B-0 chain. Fused-subtraction, fused-sum, VEC rounding and `VCVT` rounding are assumptions, not §5.3 facts. `VEXP2.SUM dst` has no domain (OD-3). X-3 is confirmed. |
 | C-7 | Not in `aix-isa` | MLIR dialects, interfaces, op granularity, transformation and allocation policy remain the compiler's. The export contains no MLIR construct and none will be generated here. |
 
 ## 2. RTL owner (`aix-rtl`)
@@ -25,8 +25,9 @@ From `aix-isa`. Nothing here modifies another repository. Static readings at `ai
 | R-3 | `VNEG`, `VFILL` evidence | the static readings in `E9-decision-record.md` §1 and the VFILL proposal §2. Confirm or correct. |
 | R-4 | S1-d correspondence | when S1-d exists, compare `ARCH_READS` / `ARCH_WRITES` with the client sets. No consumption required. Table equality is not execution conformance. |
 | R-5 | Unchanged E8 items | directed DRAM RAW / WAR / WAW / transitive vectors; attached-memory visibility requirement; unit completion confirmation (`docs/review/E8-owner-handoffs.md` R-1 to R-6). |
-| R-7 | SFU / VEC numerics evidence (now RF-1 to RF-10 in `fa-clarification/owner-requests.md` §2) | Feasibility confirmations for NC-2, NC-3, NC-4, NC-6, NC-7, NC-8 (`fa-numerical-interface-assessment.md` §6). These are evidence, not a source of semantics. |
+| R-7 | SFU / VEC numerics evidence (now RF-1 to RF-10 in `fa-clarification/owner-requests.md` §2, revision 2) | Feasibility confirmations for NC-2, NC-3, NC-4, NC-6, NC-7, NC-8 (`fa-numerical-interface-assessment.md` §6). These are evidence, not a source of semantics. |
 | R-6 | X-8 | running the corpus streams through the RTL harness is the RTL owner's obligation. |
+| R-8 | K-3: `MMA` with N = 0 (`aix-rtl` `0641809`) | ISA disposition in `fa-clarification/proposed-E12-mma-empty-product.md`. N = 0 is not prohibited, and is proposed legal with zero-work semantics. K3-1 violates §5.4 for the following `MMA`. Requests RF-11 to RF-13 are in `fa-clarification/owner-requests.md` §2. |
 
 ## 3. Checker owners: transitive tile ordering (simulator and RTL debug checker)
 
@@ -69,4 +70,4 @@ policy (C-3) is the workaround.
 
 | # | Item | Detail |
 |---|---|---|
-| A-1 | Numerical-profile decisions raised by FlashAttention (now AP-1 to AP-6 in `fa-clarification/owner-requests.md` §1) | NC-7 (VEC elementwise rounding), NC-8 (`VCVT` rounding), the order part of NC-5 (row-sum order), and any future binary32-input SFU bound (N-2). This is input to compiler X-7 / D-3. Nothing here changes Architecture A, B56/S24 or NPD-1..6. Source: `fa-numerical-interface-assessment.md`. |
+| A-1 | Numerical-profile decisions raised by FlashAttention (now AP-1 to AP-6 in `fa-clarification/owner-requests.md` §1; r0 answers at `aix-arch` `1c709d64` reviewed in `fa-clarification/architecture-r0-review.md`) | NC-7 (VEC elementwise rounding), NC-8 (`VCVT` rounding), the order part of NC-5 (row-sum order), and any future binary32-input SFU bound (N-2). This is input to compiler X-7 / D-3. Nothing here changes Architecture A, B56/S24 or NPD-1..6. Source: `fa-numerical-interface-assessment.md`. |

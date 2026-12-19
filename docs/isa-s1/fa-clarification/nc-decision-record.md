@@ -69,3 +69,36 @@ The original text is preserved. These corrections supersede it where they apply.
 | A-3 | NC-1 recommended the reading "converted to BF16 (RNE)" | Kept as metric A2. The RNE there defines a measurement only. It is not the `VCVT` rounding and not an extension of the dequant rule |
 | A-4 | N-6 / NC-7 "candidate binary32 RNE" | That is a candidate for the architecture owner (AP-1), not an ISA clarification. §5.3 does not establish it by describing `*=` |
 | A-5 | §4 "Sign-of-zero note" | Stated more precisely in `owner-requests.md` §3: the exception is conditional on the reference realization |
+
+## 5. Dispositions at the wording review of `12555b5` (revision 2 of the package)
+
+These are the dispositions given at that review and where revision 2 implements them. They are **not** acceptance
+of normative text. §2 is kept as the record of the first review.
+
+| # | Disposition given | Implemented in | Category after this review | Remaining |
+|---|---|---|---|---|
+| M-8 / NC-2 | direction approved: keep the cutoff, return +0, exclude the cutoff domain, no `VRCP` cutoff, no binary32 extension | E10 rev. 2 §2 | C, wording review | — |
+| NC-1 | review the metric. A2 preferred if exact | E10 §2, §2.1: A2 adopted, cases written out | C | **D-1** (reference R1/R2) |
+| NC-3 | (approved in principle) | E10 §9.1. The overflow rows are now on BF16 inputs only (correction R-4) | C, R (RF-3) | D-3 |
+| NC-4 | fused input = `VSUB` result preserved | E10 §3 | C, R (RF-4) | — |
+| NC-5 | `VEXP2.SUM` reduces the binary32 values actually written. Order: coordinate with the architecture owner | E10 §3; §4 placeholder | C (structure), P (order) | D-4, FAD-7 |
+| NC-6 | deterministic NaN propagation; `VMAX` tie +0. Map by definition | E10 §3: N1, Z1; `option-mapping.md` §1 | C, R (RF-6) | D-3 |
+| NC-7 | assess as a candidate erratum, compatibility outside FA. Do not apply | `architecture-r0-review.md` §3.1 | **P** (r0 FAD-5); erratum candidate, deferred | D-5 |
+| NC-8 | the same | `architecture-r0-review.md` §3.2 | **P** (r0 FAD-6); erratum candidate, deferred | D-5 |
+| NC-9 | restricted `MMA.T` preserved | E11 §5 (unchanged) | C | — |
+| NC-10 / OD-3 | narrow direction approved; column 0, `(M, 1)` preserved | E11 §1, §2, §4 (unchanged) | C | — |
+| TS-1 | Option A in principle; seven effects to specify | E11 rev. 2 §3, rules 1–7 | C, R (RF-8) | — |
+| AT-7 (`VFILL`) | golden subset accepted as minimum; row/INT32/zero extents excluded; no new fault code; separate diagnostics from handling | `../vfill-clarification-proposal.md` §7 | C | V-2, V-6, V-7 |
+| K-3 (new) | legality of `MMA` with N = 0 | `proposed-E12-mma-empty-product.md` | C (makes a non-prohibited form explicit) | D-6. RTL fix (RF-11) |
+
+**Contradiction register.** Unchanged from §3. **K-3 is not a contradiction**: the ISA is silent in part, and no
+two clauses conflict. It is recorded as an unspecified form with proposal E12, not as M-9.
+
+**Corrections to revision 1** (in addition to A-1 to A-5 of §4):
+
+| # | Revision 1 text | Correction |
+|---|---|---|
+| A-6 | E10 §9.1 rows "`VEXP2` +∞, or finite x ≥ 128 → +∞" and "`VRCP` finite x with \|1/x\| ≥ 2¹²⁸ → ∞" | they applied to every finite binary32 input, which is a value statement outside the BF16 domain. They are restricted to BF16 inputs, where they coincide with reference overflow (E10 §2.1) |
+| A-7 | E10 §2 "ref(x) is the IEEE binary64 result of the function at x, rounded to BF16" | "the binary64 result" is not unique for `exp2`. The choice is now D-1 (R1 exact, or R2 correctly rounded binary64) |
+| A-8 | E11 §3 "Every other write to any element of an ACC tile clears it" | left metadata-only writes undecided. Now by destination reference (E11 rule 6) |
+| A-9 | E10 §5 C1–C5 | did not separate the ISA, the contract and runtime sources, and omitted selection (C6), runtime preconditions (C7) and the upper bound (C8) |

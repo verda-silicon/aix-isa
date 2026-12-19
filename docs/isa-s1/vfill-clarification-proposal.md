@@ -4,6 +4,8 @@ Status: **proposal for an owner decision.** `VFILL` remains *encoded-undocumente
 the metadata. Nothing below is a permission. Implemented behaviour is cited as evidence of what exists,
 not as the basis of the proposal.
 
+**Latest revision: §7, revision 3.** §3, §6 and the other sections are kept as the record.
+
 ## 1. What is fixed today
 
 | Item | Source |
@@ -134,3 +136,106 @@ take a binary32 immediate written exactly, including +0.
 5. Diagnostic versus fault for illegal forms.
 
 Each is an ISA-owner decision. The RTL owner's evidence (RF-10) is a feasibility input only.
+
+## 7. Bounded proposal, revision 3 (wording review of `12555b5`)
+
+**Status.** This is a proposal for final wording review. It is **not normative**, and it is not applied.
+
+- §6 (revision 2) is kept as the record. §7 supersedes it where they differ.
+- The goldens and the encodings are unchanged.
+- Current RTL behaviour is **not** legalized. RF-10 remains a feasibility input only.
+
+### 7.1 Dispositions taken into this revision
+
+| Item | Disposition from the review | Effect here |
+|---|---|---|
+| Golden subset G-1 to G-3 (§6.1) | **accepted as the minimum required specification-coverage target** | Tier 1, below |
+| Immediate bit patterns | preserve exactly: `0xF149F2CA` (the binary32 nearest −1e30) and `0x00000000` (+0) | written bit for bit, no conversion |
+| Row-tile destinations | **not added** to the approved subset | outside the domain, and not specified |
+| INT32 VEC tiles | **not added** | outside the domain, and not specified |
+| Zero extents | **not included** in the approved domain | outside the domain, and not specified |
+| Fault code | **none introduced** | — |
+| Illegal forms | distinguish a static diagnostic from the architectural handling of an executed form; name the existing fault semantics; record the decision instead of assuming that execution continues | §7.4 |
+
+### 7.2 Domain, in three tiers
+
+| Tier | Forms | Status in this proposal |
+|---|---|---|
+| **1. Approved minimum (required coverage)** | G-1: VEC 2-D FP32 tile, `rows_valid = 64`, `cols_valid = 1`, `imm` = `0xF149F2CA`. G-2: the same with `imm` = `0x00000000`. G-3: ACC slot (one), `rows_valid = 64 = T_M`, `cols_valid = 128 = T_N` (full), `imm` = `0x00000000` | specified by §7.3 |
+| **2. Proposed extension, same rule (decision V-2)** | ACC slot or VEC 2-D tile with 1 ≤ `rows_valid` ≤ tile rows and 1 ≤ `cols_valid` ≤ tile columns, and any 32-bit `imm` pattern (−0 and NaN payloads included) | specified by §7.3 **only if V-2 is accepted**. Otherwise as tier 3 |
+| **3. Outside the domain** | (a) a VEC **row tile** `dst`; (b) an **INT32** result (an `imm` meant as an integer, or a tile used as INT32 afterwards); (c) `rows_valid = 0` or `cols_valid = 0`; (d) `dst` in INP, WGT or STATE; (e) an extent beyond the tile; (f) `wide` (does not exist for `VFILL`) | **not specified.** E9's sentence applies: "An encodable `VFILL` is not thereby a conformant executable instruction." (a) to (c) are **undecided**: they are neither legal nor illegal. (d) and (e) are **proposed illegal** (decision V-7) |
+
+### 7.3 Proposed text (revision 3)
+
+> **`VFILL dst, imm, rows_valid, cols_valid`** (E-number at acceptance)
+>
+> **Domain.** `dst` is one ACC slot, or a 2-D VEC tile. [V-2: Tier 1 only: the extents and immediates of G-1 to
+> G-3. / Tier 2: 1 ≤ `rows_valid` ≤ the tile's rows and 1 ≤ `cols_valid` ≤ its columns, any `imm`.] Other forms
+> are outside the domain (below).
+>
+> **Semantics.** Within the domain:
+> - Writes the 32-bit pattern of `imm` (an IEEE binary32 value, E1), unchanged, into every element of rows
+>   `[0, rows_valid)` and columns `[0, cols_valid)` of `dst`. No conversion and no rounding take place:
+>   `0x00000000` is +0, and `0xF149F2CA` is the binary32 value −1.0000000150474662 × 10³⁰.
+> - The written elements are FP32 elements.
+> - After completion, the valid region of `dst` is `(rows_valid, cols_valid)`. Elements outside it are undefined
+>   (§2.1).
+> - A `VFILL` into ACC names that tile as a destination. It clears `P-ready` at its completion (E11 §3 rule 2, if
+>   accepted; otherwise TS-1).
+> - It accesses no DRAM byte (§1). Its token obligations are those of any VEC write (§8.2, §8.4, E4).
+>
+> **Outside the domain.**
+> - A `VFILL` into a VEC row tile, one that is meant to produce INT32 elements, or one with `rows_valid = 0` or
+>   `cols_valid = 0` is not specified in v0.1.
+> - [V-7: A `VFILL` whose `dst` is in INP, WGT or STATE, or whose extent exceeds the tile, is illegal.]
+> - Neither kind is a conformant executable instruction (E9).
+> - Its architectural handling is [V-6] (§7.4).
+
+### 7.4 Illegal and out-of-domain forms: diagnostics, existing faults, and the decision required
+
+**Existing fault semantics that could apply.** None of the following is a §10 fault code that an out-of-domain
+`VFILL` triggers under current text.
+
+| Existing rule | Applies to an out-of-domain `VFILL`? |
+|---|---|
+| `UNTOKENED_READ` / `UNTOKENED_WRITE` (§8.4, E4; simulator only) | **yes, as to every instruction**, by reference. They are independent of the domain question |
+| `BAD_SHAPE` (§10, decode) | **no** under current text. Its triggers are E6's (`MMA` K = 0; K > 128 under `fixed48`). Using it for `VFILL` would be a **new trigger for an existing code** (V-6 H-b), not a new code |
+| `BAD_QUALIFIER`, `BAD_EDGE` | no: `VFILL` has no qualifier and no edge |
+| E7 / E9 AT-6 (access outside the permission set "is an ISA change … the RTL faults it in simulation") | VEC writes INP and STATE within the queue permissions (§2.2). VEC writes WGT only through `VCVT` (E9 AT-1), so a `VFILL` into WGT is outside the operand-domain permission. E7 assigns no §10 code. The RTL's simulation fault is evidence [T], not ISA |
+| §8.6.5, §10 "hardware faults stop all queues" | applies only if a fault is raised |
+
+**Static diagnostic** (no change requested). A verifier, or the reference simulator in conformance-checking mode,
+reports an out-of-domain `VFILL` as non-conformant.
+- The precedent is `UNORDERED_DRAM_ACCESS` (§8.4): a diagnostic identifier, not a §10 fault code, with no
+  status-word encoding and no hardware detection obligation. The identifier is assigned at acceptance.
+- These are statically decidable from the word and the device descriptor: `dst` scratchpad, row versus 2-D kind,
+  extents against the tile shape, and zero extents.
+- Whether a tile is "meant" as INT32 is not decidable from the word. (b) is therefore diagnosable only where the
+  consumer is known.
+- A diagnostic says only that the stream is non-conformant. It says nothing about what a machine does.
+
+**Architectural handling of an executed out-of-domain form (decision V-6).** This is not assumed. In particular,
+execution is not assumed to continue.
+
+| Option | Text | Consequence |
+|---|---|---|
+| **H-a** | "Its execution is not specified: v0.1 states nothing about its effects, about the state of any tile or DRAM afterwards, about whether later instructions execute, or about the status word." | no new hardware obligation. It is consistent with E9's existing sentence and with §8.4 ("RTL is tested only with conformant streams"). No containment is promised |
+| **H-b** | "It is a decode fault, `BAD_SHAPE`. All queues stop (§10), and the state is as after any fault (§8.6.5)." For the statically decidable set: (d), (e) and, if the owner chooses, (c) | containment, with an existing code. It adds a **hardware detection obligation** and a new `BAD_SHAPE` trigger. RF-10 must show feasibility. The RTL bounds-checks the extent at `vec_unit.sv:554` [T], with its fault code unread. Putting (c) in H-b's set would **prohibit** zero extents, and so close an open question |
+
+**Recommendation.** H-a until RF-10 reports, and then the ISA owner decides on H-b. Under neither option does an
+out-of-domain `VFILL` become conformant.
+
+### 7.5 Decisions required (revision 3)
+
+| # | Decision | State |
+|---|---|---|
+| V-1 | Golden subset as minimum coverage | **decided** (accepted) |
+| V-2 | Tier 2: other non-zero extents and any `imm` on ACC and VEC 2-D | open; recommended, with the same rule |
+| V-3 | Row-tile destinations | **not in the approved domain**. Undecided, for a later erratum |
+| V-4 | INT32 results | **not in the approved domain**. Undecided |
+| V-5 | Zero extents | **not in the approved domain**. Undecided |
+| V-6 | Handling of an executed out-of-domain form: H-a or H-b | open; H-a recommended for now |
+| V-7 | Declare (d) and (e) illegal, or leave them unspecified | open; "illegal" recommended. It closes no question that the goldens need |
+
+Unchanged: the three FA goldens (SHA-256 in §6.1), the `VFILL` encoding (opcode 27, fields `dst`, `rows_valid`,
+`cols_valid`, `imm`), and the metadata record (`encoded-undocumented`).
