@@ -1,5 +1,7 @@
 # Erratum proposal: instruction-visible fault latching, reset and recovery
 
+> **Later:** reconciled with architecture docs/153: `../application/reset-erratum-reconciled.md`.
+
 **Status. Proposed wording, for wording review. Not applied, not accepted.** Separate from E10, E11, K-3, VFILL,
 the tile-write ordering clarification and S1-c.
 

@@ -1,5 +1,7 @@
 # VFILL final wording (AT-7): the bounded domain
 
+> **Applied as E12** (`ec0aca6`, application candidate, not merged). See `../application/application-record.md`.
+
 **Status. Final wording for application review. Not applied; main (`6783f6a`) unchanged.** The ISA owner accepted
 the bounded domain in this release. This record supersedes `../vfill-clarification-proposal.md` §7 (revision 3)
 where they differ; §1–§7 of that file are kept as the record.

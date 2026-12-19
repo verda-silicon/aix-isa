@@ -1,0 +1,17 @@
+python3 -m pytest -q
+........................................................................ [ 50%]
+.....................................................................F   [100%]
+=================================== FAILURES ===================================
+___________ test_vfill_is_marked_encoded_undocumented_in_both_places ___________
+
+    def test_vfill_is_marked_encoded_undocumented_in_both_places():
+>       assert "encoded-undocumented" in _section("### 5.3")
+E       AssertionError: assert 'encoded-undocumented' in '### 5.3 VEC queue\n\nIndex tiles are ordinary VEC tiles of type `i32` written by `VTOPK` (or loaded by `LOAD.2D ... i...ompleted and every `PUSH`/`POP` has retired (§8.6.5); all token FIFOs must be empty (§8.3); status written. |\n\n---\n'
+E        +  where '### 5.3 VEC queue\n\nIndex tiles are ordinary VEC tiles of type `i32` written by `VTOPK` (or loaded by `LOAD.2D ... i...ompleted and every `PUSH`/`POP` has retired (§8.6.5); all token FIFOs must be empty (§8.3); status written. |\n\n---\n' = _section('### 5.3')
+
+tests/test_s1c_spec_consistency.py:122: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_s1c_spec_consistency.py::test_vfill_is_marked_encoded_undocumented_in_both_places
+1 failed, 141 passed in 0.47s
+make: *** [test] Error 1
+make test exit: 2

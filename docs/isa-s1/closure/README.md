@@ -1,5 +1,8 @@
 # Semantic errata closure and bounded compiler handoff
 
+> **Later (errata application):** E10, K-3 (as E11), VFILL (as E12) and the tile-write ordering clarification (as E13)
+> are applied on the candidate; see `../application/application-record.md`. Labels E-K3, E-VF and E-TW below are pre-application.
+
 **Status. Documentation only. Nothing applied to the specification; main stays at `6783f6a` (v0.1.0-E9).** Branch
 `isa-s1/implementation`, from `43ec4e0`. No test re-run, build, generated-file, metadata, schema, codec or decoder
 change; no remote CI. S1-d and S1-e not started. Sibling repositories read only.

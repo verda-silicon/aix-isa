@@ -1,5 +1,7 @@
 # ISA provisional authorization for the bounded M2-B-0 P1 instruction stream (PA-1, PA-2, PA-3, PA-5)
 
+> **Later:** confirmed against the frozen r1.1 contract and pinned, with PZ-1 resolved: `../application/pinned-authorization-record.md`.
+
 **Status. Granted by the ISA owner in this release, as recorded here. Provisional; not ISA text.** It does not
 change normative main (`6783f6a`), establishes no implementation's conformance, and extends to nothing beyond the
 stream defined in §1.

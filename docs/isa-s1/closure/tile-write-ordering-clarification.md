@@ -1,5 +1,8 @@
 # Clarification proposal: ordering of conflicting cross-queue tile writes (B-1), and the write classification of tile accesses
 
+> **Applied as E13** (`d82792a`, application candidate, not merged), with the obligation 5 wording changed so that a
+> later ordered write specifies only what it writes. See `../application/application-record.md` §3 and `../application/checker-acceptance-b1-c10q1.md`.
+
 **Status. A separate clarification direction approved by the ISA owner; this is the proposed wording, for
 wording and application review. Not applied.** Independent of E10, E11, K-3, VFILL and the reset proposal.
 

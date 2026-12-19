@@ -1,5 +1,7 @@
 # Checker handoff to the RTL owner: B-1 and C-10 dispositions, and the K-3 applicability review
 
+> **Later:** B-1 applied as E13 and C10-Q1 confirmed: `../application/checker-acceptance-b1-c10q1.md`.
+
 **Status. ISA-owner dispositions for the RTL owner, given before any new checker characterization is interpreted
 as ISA conformance evidence.** Documentation only. `aix-rtl` is read only.
 

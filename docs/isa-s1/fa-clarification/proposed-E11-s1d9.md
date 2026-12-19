@@ -1,5 +1,8 @@
 # Proposed erratum E11: the S1-D9 package (OD-3, full-tile closure NC-10, TS-1, minimum TS-2, MMA.T NC-9)
 
+> **Renamed and finalized.** The number E11 was assigned to K-3 in application order. This package is now labelled
+> E-S1D9; final wording: `../application/S1D9-final-wording.md`. This revision is kept as the record.
+
 **Revision 2, with amendment A-K1 (K-3 `P-ready` exception; §0). This is a proposal for final wording review. It is not applied, and nothing merges to main without
 review.** Revision 1 is the text at `12555b5`. The changes are listed in §0.
 

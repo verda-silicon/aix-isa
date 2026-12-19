@@ -1,5 +1,7 @@
 # S1-c: proposed dispositions of SC-1 to SC-10, and the non-author review plan
 
+> **Later:** SRV-1 to SRV-9 authorized (read only, against E9): `../application/s1c-review-authorization.md`.
+
 **Status. Proposed dispositions for the separate S1-b/S1-c review. Nothing accepted; nothing changed.** No schema,
 metadata, codec, decoder, generated file or test is changed in this release, and no test was re-run. S1-d and
 S1-e are not started. The migration and schema review package `../s1c-review-package.md` is preserved unchanged

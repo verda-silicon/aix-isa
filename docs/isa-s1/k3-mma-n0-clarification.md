@@ -1,5 +1,8 @@
 # K-3 normative clarification: `MMA` with no output columns (N = 0)
 
+> **Applied as erratum E11** (`fd9dd86`, application candidate, not merged). "E-K3" below is the pre-application label.
+> See `application/application-record.md`.
+
 **Status. Revision 2, final wording (finalized by the ISA owner in the semantic errata closure; see §9). It is not
 applied to `spec/aix-isa-v0.1.md` and not merged; main (`6783f6a`) is unchanged. Application is a separate step.** The text implements owner decisions D-K1 to D-K4, taken on the
 disposition record `k3-mma-n0-disposition.md` (`c48b762`), and the final decision addendum K-R1, K-R2 and scope

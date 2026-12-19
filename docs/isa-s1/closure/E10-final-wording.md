@@ -1,5 +1,8 @@
 # E10 final wording package: SFU accuracy domain, `VEXP2` cutoff (M-8), special values, maximum
 
+> **Applied as E10** (`6371210`, application candidate, not merged), **without** the fused-form paragraphs of §3
+> (E10-R1 deferred; the E9 fused text is kept). See `../application/application-record.md` §2.
+
 **Status. Final wording for application review. Not applied: `spec/aix-isa-v0.1.md` and main (`6783f6a`) are
 unchanged.** The wording directions below were accepted by the ISA owner in this release. This record supersedes
 `../fa-clarification/proposed-E10-sfu.md` (revision 2, `780c53f`) where they differ; revision 1 (`12555b5`) and
