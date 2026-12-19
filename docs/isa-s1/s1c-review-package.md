@@ -76,6 +76,9 @@ Those runs are the reviewer's to authorize.
 | **SC-9 (new)** | **Numerics remain referenced.** E10's metric, reference and special values, and r0's profile fields, must not enter the metadata. Confirm that the schema has no member that would invite them | §3 ("Numerics are referenced … never represented") |
 | **SC-10 (new, K-3)** | **Derived extents in predicates: a metadata-expressiveness limitation (owner direction).** The K-3 clarification establishes an N = 0 case for the established `MMA` forms, and the E11 amendment A-K1 makes their `P-ready` effect depend on it. N is derived from the runtime valid region of `b`, not from an instruction field, so the bounded predicate vocabulary cannot express it. **It must not be encoded as an instruction-field predicate.** No schema or metadata change is made as part of the clarification. Open for S1-D11: whether a later schema represents runtime-state conditions at all, and how (for example as a `described` case) | `k3-mma-n0-clarification.md` §5 |
 
+**Later (semantic errata closure):** proposed dispositions of SC-1 to SC-10 and a non-author review plan are in
+`closure/s1c-dispositions-and-review-plan.md`. This package is otherwise unchanged.
+
 ## 6. Decisions, kept separate
 
 | # | Decision | Recommendation (unchanged from `s1c-metadata-and-schema.md` §7) | Interaction with this release |

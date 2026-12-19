@@ -1,5 +1,8 @@
 # Proposed erratum E10: SFU accuracy domain, `VEXP2` cutoff (M-8), fused forms, special values, maximum
 
+> **Later (semantic errata closure):** superseded by the final wording `../closure/E10-final-wording.md` (R1, N1, Z1,
+> NaN payload unspecified, no VEC-reductions bullet). This revision is kept as the record.
+
 **Revision 2. This is a proposal for final wording review. It is not applied.** `spec/aix-isa-v0.1.md` is
 unchanged, and nothing merges to main without review. Revision 1 is the text at `12555b5`. The changes are listed
 in §0.

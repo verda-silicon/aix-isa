@@ -1,5 +1,8 @@
 # VFILL — clarification proposal (AT-7, not normative)
 
+> **Later (semantic errata closure):** the bounded domain is accepted; final wording `closure/vfill-final-wording.md`
+> (V-2 accepted, V-6 = H-a, V-7 = illegal). §1–§7 are kept as the record.
+
 Status: **proposal for an owner decision.** `VFILL` remains *encoded-undocumented* in v0.1.0-E9 and in
 the metadata. Nothing below is a permission. Implemented behaviour is cited as evidence of what exists,
 not as the basis of the proposal.

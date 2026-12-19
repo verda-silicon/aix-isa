@@ -1,5 +1,8 @@
 # Instruction-visible reset and recovery: questions for the architecture owner
 
+> **Later (semantic errata closure):** proposed erratum wording in `closure/reset-recovery-erratum-proposal.md`
+> (architecture `docs/150`). This record is kept.
+
 **Status. A coordination record. Nothing is decided, proposed as normative text, or applied.** Documentation and
 static reading only.
 

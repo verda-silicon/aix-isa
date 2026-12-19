@@ -1,7 +1,7 @@
 # K-3 normative clarification: `MMA` with no output columns (N = 0)
 
-**Status. Revision 2: the proposed normative wording, for final exact-wording review. It is not applied to
-`spec/aix-isa-v0.1.md` and not merged.** The text implements owner decisions D-K1 to D-K4, taken on the
+**Status. Revision 2, final wording (finalized by the ISA owner in the semantic errata closure; see §9). It is not
+applied to `spec/aix-isa-v0.1.md` and not merged; main (`6783f6a`) is unchanged. Application is a separate step.** The text implements owner decisions D-K1 to D-K4, taken on the
 disposition record `k3-mma-n0-disposition.md` (`c48b762`), and the final decision addendum K-R1, K-R2 and scope
 on revision 1 (`499260d`).
 
@@ -50,7 +50,8 @@ neither explicitly legal nor explicitly illegal. The controlling-clause analysis
 >    - For `MMA.T` it applies only when T_K = T_N. For `MMA.T` with T_K ≠ T_N it states nothing.
 >    - It does not establish the legality, addressing or result semantics of any form that the other provisions
 >      leave unresolved. In particular it establishes nothing for `MMA.MASKED`, for a `row0` other than 0, for
->      `wide = 1`, or for partial-tile operands, beyond the case N = 0 of a form that is otherwise established.
+>      `wide = 1`, for an `a` with no valid rows (M = 0), or for partial-tile operands, beyond the case N = 0 of a
+>      form that is otherwise established.
 > 2. **Legality.** An instruction in scope with N = 0 is legal when it meets every requirement that applies to the
 >    same instruction with N ≥ 1. These include:
 >    - the operand domains (§5.4, §6.3);
@@ -172,7 +173,7 @@ or metadata change is made here.
 | K-R1 | §8.2/§8.4 classification of `acc` as written (or read-written) for an N = 0 `MMA` | **approved**; written into item 2, separated from physical access |
 | K-R2 | `P-ready` of an ACC `acc` after an N = 0 `MMA` | **approved: unchanged**; item 4; E11 exception (§8) |
 | K-R3 | Erratum number | at acceptance |
-| K-R4 | Exact wording of revision 2, items 1, 2 and 4, and the E11 amendment A-K1 | for final review |
+| K-R4 | Exact wording of revision 2, items 1, 2 and 4, and the E11 amendment A-K1 | **finalized** (§9); A-K1 stays with the E11 review |
 
 ## 8. K-R2: clause consistency with E11 revision 2
 
@@ -196,3 +197,20 @@ first, the exception is empty until E-K3 is accepted, and an N = 0 `MMA` is then
 leaves conflicting text.
 
 **Unresolved contradictions: none.**
+
+## 9. Final decision record (semantic errata closure)
+
+| # | Owner direction | Text |
+|---|---|---|
+| KF-1 | Historical E8/E9 behaviour of an N = 0 `MMA` remains **unspecified** | §1, unchanged |
+| KF-2 | Prospectively, established N = 0 `MMA` forms are legal zero-work operations | items 1–3 |
+| KF-3 | Accumulator data, valid region and `P-ready` preserved | item 4 |
+| KF-4 | Ordinary architectural read/write classification for token ordering, without physical access | item 2 (*Access classification*); restated generally in the tile-write ordering clarification (`closure/tile-write-ordering-clarification.md` §2.2) |
+| KF-5 | Operand legality and completion requirements preserved | items 2, 5 |
+| KF-6 | No expansion to unresolved masked, wide, `row0`, M = 0 or partial-tile forms | item 1 (M = 0 named explicitly in this finalization; no other wording change) |
+
+**Only wording change at finalization:** "for an `a` with no valid rows (M = 0)" added to item 1's list. Nothing
+else in items 1–5, §3 or §8 changed.
+
+**RTL.** The RTL owner's applicability review (`aix-rtl` `36d43e4`) and its form-independent repair condition are
+answered in `closure/checker-handoff-b1-c10.md` §4. The repair obligation stays bounded (`k3-rtl-handoff.md` §2).

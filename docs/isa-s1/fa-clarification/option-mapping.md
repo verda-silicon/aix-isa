@@ -1,5 +1,8 @@
 # Option mapping and remaining decisions (wording review of `12555b5`)
 
+> **Later (semantic errata closure):** D-1 = R1; D-3 = P1 (sign, payload, quietness unspecified); D-4 = no ISA
+> bullet; D-5 = profile requirements; V-2 accepted; V-6 = H-a; V-7 = illegal. See `../closure/README.md`.
+
 Each preference given at the review is mapped to an option **by the option's definition**, quoted, and not by its
 label. Feasibility questions stay open where the evidence is static or conflicting.
 

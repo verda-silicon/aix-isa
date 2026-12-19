@@ -1,5 +1,8 @@
 # M2-B P1: ISA dispositions of the E10/E11 dependencies, and the smallest provisional authorization
 
+> **Later (semantic errata closure):** PA-1, PA-2 (with the PV `MMA` extension), PA-3 and PA-5 are granted as recorded
+> in `../closure/p1-provisional-authorization.md`. PA-4 stays declined; G-4 stays unauthorized.
+
 **Status. ISA-owner review for final wording and owner-contract review. Nothing here is applied to the
 specification, and no authorization below is in force until the ISA owner grants it.** Documentation and static
 reading only.

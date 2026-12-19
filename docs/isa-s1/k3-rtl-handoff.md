@@ -84,5 +84,9 @@ Read against the approved disposition:
 - the reset contract (R-2) and drain versus abort (R-4): see `reset-recovery-coordination.md`. They are
   coordinated with the architecture owner and not decided.
 
+**Later (semantic errata closure):** the K-3 wording is final (`k3-mma-n0-clarification.md` §9). B-1, C-10 and your
+applicability review (`36d43e4`) are answered in `closure/checker-handoff-b1-c10.md`; the reset proposal is
+`closure/reset-recovery-erratum-proposal.md`.
+
 Your existing evidence stays as recorded: K3-1, K3-1b, K3-2, K3-3, the closure-release vectors and the
 preregistered FP-4. Nothing is requested to be run from here. Whether to run anything is your decision.
