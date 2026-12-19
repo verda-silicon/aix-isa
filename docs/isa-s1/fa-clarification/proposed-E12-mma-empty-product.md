@@ -4,6 +4,10 @@
 > classifies the form as *unspecified*, uses no simulator or encoding evidence as a basis, and leaves the `acc`
 > valid region as architecture decision D-K3. It also requests decisions D-K1 to D-K4. This file is kept as the
 > earlier text.
+>
+> **Later history.** Owner decisions D-K1 to D-K4 were taken on that record. The proposed wording is now
+> `../k3-mma-n0-clarification.md`, which keeps `acc` data and valid region unchanged (D-K3). This draft, and §4 of
+> the record, are kept unchanged as history.
 
 **Status.** This is the ISA owner's legality disposition for the RTL owner's K-3 report, together with the smallest
 normative clarification it needs. The clarification is **not applied**. `spec/aix-isa-v0.1.md`, the metadata, the

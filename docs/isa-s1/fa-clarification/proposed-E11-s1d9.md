@@ -94,6 +94,10 @@ the basis.
 >    it, but writes its valid region or names it as written, is a destination write under rule 2 and **clears**
 >    `P-ready`. Examples: `LOAD.IDX` into ACC with `nrows = 0` or `cols_valid = 0`; an `MMA` with N = 0 into an
 >    ACC `acc` (E12). This matches E4: the tile checks are on references, not on bytes.
+>
+>    *Coordination note (not part of the rule).* The K-3 clarification (`../k3-mma-n0-clarification.md`, D-K3)
+>    keeps the data and the valid region of `acc` unchanged for an N = 0 `MMA`, and leaves its `P-ready` effect
+>    unstated. Whether rule 6 should apply to that case is returned to this E11 review (K-R2).
 > 7. **Interpretation of converted data.** `P-ready` certifies that the low 16 bits of each element of the valid
 >    region hold the BF16 rounding written by the most recent in-place `VCVT` of that tile.
 >    - No v0.1 instruction changes that interpretation without naming the tile as a destination.

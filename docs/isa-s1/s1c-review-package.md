@@ -74,6 +74,7 @@ Those runs are the reviewer's to authorize.
 | **SC-7 (new)** | **Absence against permission.** The `MMA` records hold `k-nonzero` (E6) and no N constraint. The export cannot distinguish "no constraint stated" from "explicitly permitted". K-3 showed this matters (`fa-clarification/proposed-E12-mma-empty-product.md` §5). Does the schema need an explicit "permitted, basis …" fact, or is absence acceptable while the record is `partial`? | `isa_semantics.json` `MMA` |
 | **SC-8 (new)** | **Attribute effects without data effects.** E11 rule 6 and E12 (b) make metadata-only writes destination writes. GR-6 already separates data and state effects. Confirm that the `state.p_ready` vocabulary (`set`, `clear`, `not-applicable`) can express "clear on every destination operand, whatever the extent", without a new member | `metadata.schema.json` `state` |
 | **SC-9 (new)** | **Numerics remain referenced.** E10's metric, reference and special values, and r0's profile fields, must not enter the metadata. Confirm that the schema has no member that would invite them | §3 ("Numerics are referenced … never represented") |
+| **SC-10 (new, K-3)** | **Derived extents in predicates.** The K-3 clarification establishes an N = 0 case for the `MMA` records, but N is derived from a valid region and is not a field. The bounded predicate vocabulary cannot express it. Does the schema need a derived-quantity atom, or a `described` case? | `k3-mma-n0-clarification.md` §5 |
 
 ## 6. Decisions, kept separate
 
@@ -82,7 +83,7 @@ Those runs are the reviewer's to authorize.
 | S1-D7 | Tighten the Python decoder's acceptance of malformed streams, as one erratum before S1-e | yes | none |
 | S1-D8 | `isa_encoding.json` authoritative within its scope; amend the spec's provenance sentence at merge | yes | none |
 | S1-D10 | Rulings on M-1 to M-6 and Q-1. M-8 is now proposed for resolution by E10 | M-1 and Q-1 first | M-8's record would follow E10. K-3 is not a contradiction |
-| S1-D11 | Schema review before 1.0 | review SC-1 to SC-9 | SC-7 to SC-9 are new |
+| S1-D11 | Schema review before 1.0 | review SC-1 to SC-10 | SC-7 to SC-10 are new |
 
 **Not decided by this package:**
 - the acceptance of S1-c;

@@ -14,7 +14,9 @@ v0.1.0-E9). Stop point: **S1-d and S1-e are not started; nothing here is merged 
 | FlashAttention clarification release: proposed E10 (M-8, SFU) and E11 (S1-D9), NC decision record, owner requests | `fa-clarification/README.md` |
 | Final wording review submission (revision 2): E10, E11 revised; E12 (K-3, `MMA` with N = 0); option mapping; architecture r0 review; VFILL revision 3 | `fa-clarification/README.md` |
 | S1-c independent schema and migration review package | `s1c-review-package.md` |
-| **Priority: K-3 disposition record (`MMA` with N = 0), standalone RTL handoff** | `k3-mma-n0-disposition.md` |
+| **Priority: K-3 disposition record (`MMA` with N = 0); owner decisions in §7** | `k3-mma-n0-disposition.md` |
+| **K-3 proposed normative clarification (standalone; for wording review)** | `k3-mma-n0-clarification.md` |
+| **K-3 handoff to the RTL owner (repair gate released)** | `k3-rtl-handoff.md` |
 | S1-d, S1-e plans; X-1 to X-9 conformance plan | `s1d-s1e-and-conformance-plans.md` |
 | Compiler, RTL, simulator and checker-owner handoffs | `owner-handoffs.md` |
 | Execution ledger | below |
@@ -50,7 +52,7 @@ plan §7 with its disposition.
 | S1-D9 | errata for TS-1 (`P-ready` clearing) and TS-2 (valid-region effects): wording proposed in `fa-clarification/proposed-E11-s1d9.md` | ISA |
 | S1-D10 | rulings on M-1 to M-6 and Q-1; they block releasing the affected records as normative | ISA |
 | S1-D11 | schema review before 1.0 (checklist SC-1 to SC-9 in `s1c-review-package.md`) | ISA, compiler, simulator |
-| K-3 | legality of `MMA` with N = 0: not prohibited; E12 proposed (`fa-clarification/proposed-E12-mma-empty-product.md`). RTL fix open | ISA wording; RTL |
+| K-3 | historical status: unspecified (accepted). Approved: legal zero-work form, `acc` unchanged (D-K1 to D-K4). Wording under review: `k3-mma-n0-clarification.md` (K-R1, K-R2). RTL repair gate released (`k3-rtl-handoff.md`) | ISA wording; RTL |
 | AT-7 | `VFILL` domain, immediate, extent and state effects (proposal attached); `aixc` emits `VFILL` today | ISA, compiler |
 | M-8, NC-1 to NC-10 (dispositions: `fa-clarification/nc-decision-record.md`) | §9 exact-zero rule against the 2-ulp bound; SFU, fused-form, VEC, `VCVT`, `MMA.T` and full-tile clarifications. NC-5 (order), NC-7 and NC-8 are profile decisions | ISA; architecture for the profile decisions; RTL feasibility |
 | OD-1 to OD-4, TS-3, TS-4, G-4 | operand domains, MMA result valid region, VEC kinds, addressing | ISA |

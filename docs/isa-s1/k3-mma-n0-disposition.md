@@ -140,3 +140,22 @@ decision is not recommended.
 **To the compiler owner, for information:** N = 0 is unspecified, not prohibited. Do not rely on `acc` after an
 N = 0 product (D-K3). Until K-3 is repaired, the v1 core corrupts a following `MMA` with a different A operand.
 M2-B-0 contains no N = 0 `MMA`.
+
+## 7. Owner decisions on this record (review of `c48b762`)
+
+§1–§6 above are kept unchanged as the submitted record.
+
+| # | Decision | Effect |
+|---|---|---|
+| §3 finding | **accepted**: under v0.1.0-E9, and identically under E8, an `MMA` with N = 0 is unspecified, neither explicitly legal nor explicitly illegal | historical status preserved. The existing ISA is not described as permitting N = 0 |
+| D-K1 | **approved**: legal zero-work form, accumulating and non-accumulating. Other requirements, the K rules, completion and the producer-prefix rule stay in effect. `MMA.T` only for T_K = T_N. No generalization to M = 0, K = 0 or other instructions | clarification item 2 |
+| D-K2 | **approved**: the `P-ready` requirement for an ACC A operand stays, even when N = 0. Unrelated E11 questions are not settled | clarification item 2 |
+| D-K3 | **revised** from the recommendation (a) "TS-3" to: accumulator data and valid region **unchanged** | clarification item 4, with narrow exceptions to §2.1 and the `row0` union |
+| D-K4 | **decided**: no universal rule that operand reads end at completion. Effect-based requirements instead. A stricter implementation invariant is acceptable. No RTL implementation is prescribed | clarification item 5 |
+| RTL gate | **released** | `k3-rtl-handoff.md` |
+
+**Supersession history.**
+- `fa-clarification/proposed-E12-mma-empty-product.md` (`780c53f`) was the first draft. It was superseded where
+  they differ by §4 of this record (`c48b762`).
+- §4 of this record is superseded by `k3-mma-n0-clarification.md`. The substantive change is D-K3.
+- All three texts are kept.
