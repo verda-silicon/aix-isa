@@ -1,0 +1,64 @@
+# ISA-S1 — compiler, RTL, simulator and checker-owner handoffs
+
+From `aix-isa`. Nothing here modifies another repository. Static readings at `aix-rtl` `462245c`, `tcta`
+`701d777`, `aix-compiler` `a1e8172`.
+
+## 1. Compiler owner (`aix-compiler`)
+
+| # | Item | Detail |
+|---|---|---|
+| C-1 | Specification identity | Current revision **v0.1.0-E9** (main `6783f6a`), which includes E8 (`6931515`). Encoding version 1, `ISA_VERSION` 0.1.0, unchanged. Pre-E8 is `773075f`. |
+| C-2 | Access-table changes (E9) | WGT ← VEC by `VCVT` only; ACC ← LOAD by `LOAD.IDX` only, `LOAD.2D`/`3D` into ACC illegal; STATE ← LOAD by `LOAD.2D`/`3D`; VEC ← COMM by `RECV`; COMM defined, not implemented in v1; v1 MMA reads VEC for masks only; `VNEG` ∈ ACC/VEC in place, IEEE negate, valid region unchanged; `VFILL` encoded-undocumented. `aixc/passes/lower.py` already matches C-2 for the opcodes it emits. **`aixc` emits `VFILL`** (`lower.py:59`, FA kernel fills of ACC and VEC): it relies on an instruction whose semantics are not specified. Proposal: `docs/isa-s1/vfill-clarification-proposal.md`. |
+| C-3 | Transitive tile ordering | The E8 contract (§8.2, §8.6.3) admits tile accesses ordered through a chain of edges. The reference simulator and the RTL debug checker accept only a direct-edge `POP` (§3 below). The compiler **may** keep emitting direct tile synchronization as a temporary compatibility policy; that is compiler policy, not an ISA requirement. |
+| C-4 | Draft metadata | `generated/draft/aix_isa_metadata.json` (schema 0.1.0, **draft, not frozen**), format and policy in `docs/isa-s1/s1c-metadata-and-schema.md`. Consume only `established` facts. Do not rely on its shape before S1-c acceptance. |
+| C-5 | Explicitly unresolved fields | TS-1 `P-ready` clearing; TS-2 valid-region effect of most VEC ops and of `LOAD.IDX`; TS-3 MMA result valid region at row 0; TS-4 VEC kind requirements; OD-1 to OD-4 (`VGATE acc`, `VMASK acc`, `VEXP2.SUM dst`, `RECV.ANY dst`); G-4 `row0`/`col0` and `LOAD.3D` addressing; AT-7 `VFILL`. Contradictions: M-1 `STORE.IDX` row width; M-2 `SEND`; M-3 `RECV.ANY`; M-4 `VMASK` width; M-5 `BAD_OPCODE`; M-6 block-scaled `LOAD.IDX` scales; Q-1 `LOAD.IDX` → ACC qualifier. |
+| C-6 | Planned native codec | C++17, header-only, no dependencies, `Result<T>` and pointer/length views (plan §2). Python `aix_isa.encode` remains the authority; M0's `aix-encode` path stays valid. |
+| C-7 | Not in `aix-isa` | MLIR dialects, interfaces, op granularity, transformation and allocation policy remain the compiler's. The export contains no MLIR construct and none will be generated here. |
+
+## 2. RTL owner (`aix-rtl`)
+
+| # | Item | Detail |
+|---|---|---|
+| R-1 | E9 versus the client sets | `SP_WRITERS` gives the VEC write client INP, WGT, ACC, VEC, STATE and the LOAD client ACC for all forms (`aix_pkg.sv:119–125`). Architecturally WGT ← VEC is `VCVT` only and ACC ← LOAD is `LOAD.IDX` only. Request: state whether the v1 core refuses `LOAD.2D` → ACC and non-`VCVT` VEC writes to WGT (for example `VFILL WGT`), and if not, whether it should. E9 does not treat the client set as permission. |
+| R-2 | E7 reading | E7 now means (scratchpad, queue) permissions; the 12 + 12 client pairs are an implementation fact, not an ISA invariant. |
+| R-3 | `VNEG`, `VFILL` evidence | the static readings in `E9-decision-record.md` §1 and the VFILL proposal §2. Confirm or correct. |
+| R-4 | S1-d correspondence | when S1-d exists, compare `ARCH_READS` / `ARCH_WRITES` with the client sets. No consumption required. Table equality is not execution conformance. |
+| R-5 | Unchanged E8 items | directed DRAM RAW / WAR / WAW / transitive vectors; attached-memory visibility requirement; unit completion confirmation (`docs/review/E8-owner-handoffs.md` R-1 to R-6). |
+| R-6 | X-8 | running the corpus streams through the RTL harness is the RTL owner's obligation. |
+
+## 3. Checker owners: transitive tile ordering (simulator and RTL debug checker)
+
+**Contract (unchanged, normative):** a tile read or overwrite is legal when the conflicting access
+happens-before it by queue order and matched tokens, transitively (§8.2 obligations 1 and 2, §8.6.3).
+
+**Existing restriction, recorded as an implementation compatibility limitation:**
+
+| Checker | Rule implemented | Source |
+|---|---|---|
+| TCTA functional model | read: legal only if `last_pop_t[(writer, reader)] ≥ write_t`; write: legal only if, for every other reader, `last_pop_t[(reader, writer)] ≥ read_t`, and the edge must exist | `tcta` `701d777` `sim/tcta/machine.py:271–293` |
+| v1 RTL debug checker | the same, per slot, under `TOKEN_CHECK` | `aix-rtl` `462245c` `rtl/token_check.sv` header |
+
+Consequence: a stream that orders a tile access only through a third queue (for example MMA writes ACC,
+MMA → VEC token, VEC → STORE token, STORE reads ACC with no MMA → STORE pop) is conformant under §8.2 and
+is reported `UNTOKENED_READ` by both checkers. There the direct edge MMA → STORE exists, so the compiler
+can avoid the problem. Where no direct edge exists, the checkers reject **every** legal ordering: a
+`SEND` that reads an INP or VEC tile which a later `LOAD` overwrites needs COMM → LOAD, which is not in
+§8.1; the only legal orderings are transitive (COMM → MMA → LOAD, COMM → VEC → LOAD), and both checkers
+report `UNTOKENED_WRITE` because the edge is absent (`machine.py:278`). COMM is not implemented in v1, so
+no current stream hits this, but it shows the restriction is not only a matter of compiler style.
+
+Request: replace the direct-edge test by happens-before, with the vector clocks already specified for
+`UNORDERED_DRAM_ACCESS` (`docs/review/E8-owner-handoffs.md` S-1), so one mechanism serves tiles and DRAM.
+Required tests: a tile RAW ordered only through a third queue (pass); the same stream with the chain
+broken (fault); a `POP` immediately followed by a `PUSH` in the chain (pass); every existing negative
+test unchanged. Until then, the restriction is a known incompatibility, and the compiler's direct-edge
+policy (C-3) is the workaround.
+
+## 4. Simulator owner
+
+| # | Item |
+|---|---|
+| S-1 | §3 above (transitive tile checks). |
+| S-2 | Future consumer of the metadata export: the effect and domain records could replace `cycle.py` `_access` and the per-handler domain checks. Only after schema acceptance. |
+| S-3 | `VNEG` / `VFILL`: the model accepts `VFILL` into any scratchpad and `VNEG` on any `src`; E9 restricts `VNEG` to ACC/VEC; `VFILL` is pending. |
+| S-4 | Unchanged E8 items: `UNORDERED_DRAM_ACCESS`, config-C token-timing assessment, reference-simulator location (`aix-sim` empty) — `docs/review/E8-owner-handoffs.md` S-1 to S-5. |
