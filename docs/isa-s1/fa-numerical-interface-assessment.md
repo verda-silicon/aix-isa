@@ -1,6 +1,10 @@
 # ISA-S1 — FlashAttention numerical interface: existing guarantees and unresolved semantics
 
-**Status.** Assessment only, not normative. It changes no specification text, metadata record, schema, opcode,
+**Status.** Accepted as documentation only, within its reported scope, by the FlashAttention numerical-interface
+acceptance release. The text below is kept as submitted at `1c687d6`. Corrections A-1 to A-5 are in
+`fa-clarification/nc-decision-record.md` §4, and the proposed wording is in `fa-clarification/`.
+
+Originally: assessment only, not normative. It changes no specification text, metadata record, schema, opcode,
 encoding, default or numerical setting. Branch `isa-s1/implementation`, within the existing ISA-S1 authorization.
 
 - **Contract assessed.** `spec/aix-isa-v0.1.md` at specification revision **v0.1.0-E9** (main `6783f6a`).

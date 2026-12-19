@@ -52,3 +52,85 @@ not as the basis of the proposal.
 - **A numerical point for question 1.** The compiler's sign-of-zero analysis assumes a fill of +0. A ruling on
   `imm` representation should state that `VFILL` writes the binary32 value of `imm` bit for bit (so `0` is +0 and
   `-0.0` is −0), or whatever the owner decides instead. See `fa-numerical-interface-assessment.md` §4.
+
+## 6. Bounded proposal, revision 2 (FlashAttention clarification release)
+
+**Status.** This is a required specification-coverage task for the existing reference kernels and goldens. It
+remains a proposal and is not normative.
+
+- It supersedes §3 where they differ. §1–§5 are kept as the record.
+- The goldens and the encodings are unchanged.
+- Current RTL behaviour is **not** legalized by this text. The RTL owner is asked for evidence (RF-10 in
+  `fa-clarification/owner-requests.md`).
+
+### 6.1 The subset exercised by existing goldens (required coverage)
+
+The goldens were decoded statically from `aix-compiler` `973888d` `tests/golden/*.aix` with this repository's
+decoder. Nothing was executed elsewhere.
+
+`VFILL` occurs **only** in the three FlashAttention goldens, three times each, with identical operands. The other
+nine goldens contain none.
+
+| Golden | SHA-256 |
+|---|---|
+| `fa_nkv1.aix` | `092a9e54868c71620c66300d18b15255e1111e6cb4ea4cfefc8a1c4873022468` |
+| `fa_nkv4.aix` | `92ead7ab3b9bd7b23ab9a8ecad0016e25875710b9dabd3af59f6a387a61bb9d0` |
+| `fa_nkv8.aix` | `15062852b370c9362773b16fe82912bdd9bb5881216f8f65531e5dd4546c340e` |
+
+| # | `dst` | `imm` bits (binary32) | Value | `rows_valid` × `cols_valid` | Kernel role |
+|---|---|---|---|---|---|
+| G-1 | VEC slot 0 | `0xF149F2CA` | −1.0000000150474662e30 (nearest binary32 to −1e30) | 64 × 1 | m_old, a per-row vector |
+| G-2 | VEC slot 1 | `0x00000000` | +0 | 64 × 1 | l, a per-row vector |
+| G-3 | ACC slot 1 | `0x00000000` | +0 | 64 × 128 (full) | O |
+
+The kind of the VEC slots (2-D or row) is fixed by the device descriptor and is not visible in the stream. The
+kernel declares them as 2-D per-row tiles.
+
+**Coverage needed.** The minimum is: an FP32 ACC full tile, and an FP32 2-D VEC per-row vector `(64, 1)`. Both
+take a binary32 immediate written exactly, including +0.
+
+### 6.2 Proposed text (revision 2)
+
+> **`VFILL dst, imm, rows_valid, cols_valid`** (E-number at acceptance)
+>
+> **Operands.** dst ∈ ACC, or VEC [2-D tile; row tile: **open**].
+>
+> **Semantics.**
+> - Writes the 32-bit pattern of `imm` (an IEEE binary32 value, E1), unchanged, into every element of rows
+>   `[0, rows_valid)` and columns `[0, cols_valid)` of `dst`.
+> - No conversion and no rounding take place. The sign of zero is kept: `0x00000000` is +0 and `0x80000000` is −0.
+>   NaN payloads are kept.
+> - The destination holds FP32 elements.
+> - After the instruction, the valid region of `dst` is `(rows_valid, cols_valid)`.
+> - Elements outside it are undefined (§2.1).
+> - A `VFILL` into an ACC tile clears `P-ready` (E11 §3, if accepted; otherwise TS-1).
+> - One slot only. `wide` and `row0` do not exist for `VFILL` (§12). A wide tile takes one `VFILL` per slot.
+>
+> **Illegal forms.** A `VFILL` is not a conformant instruction if any of these holds:
+> - `dst` is in INP, WGT or STATE;
+> - `rows_valid` exceeds the tile's rows, or `cols_valid` its columns;
+> - [`rows_valid` or `cols_valid` is 0: **open**].
+>
+> Such a `VFILL` still encodes, because the encoding is unchanged. Its execution is not specified. The reference
+> simulator and verifiers report it as a diagnostic. It is not a §10 fault code, and hardware need not detect it
+> (the `UNORDERED_DRAM_ACCESS` precedent, §8.4).
+
+**What the subset needs and what goes beyond it.**
+
+| Item | Golden subset needs | Beyond the subset (proposed, or still open) |
+|---|---|---|
+| Destination | ACC full tile; VEC 2-D per-row vector `(64, 1)` | other VEC 2-D extents (proposed); **row tiles (open)**; INP, WGT, STATE (illegal, so no BF16 rounding question arises) |
+| Immediate | binary32 bits written exactly; +0; the binary32 nearest −1e30 | NaN payload, −0 (proposed, same rule); **INT32 VEC tiles (open)**: bit pattern, conversion, or illegal |
+| Extent and valid region | full ACC; `(64, 1)` | other partial extents (proposed, same rule); zero extents (open) |
+| `P-ready` | not exercised (O is not an A operand) | cleared, per E11 |
+| `wide`, `row0` | none | not applicable |
+
+### 6.3 Decisions needed
+
+1. Approve the golden subset as the required coverage.
+2. Row-tile destinations.
+3. INT32 VEC tiles.
+4. Zero extents.
+5. Diagnostic versus fault for illegal forms.
+
+Each is an ISA-owner decision. The RTL owner's evidence (RF-10) is a feasibility input only.
