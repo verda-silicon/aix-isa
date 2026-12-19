@@ -1,5 +1,10 @@
 # K-3 legality disposition and proposed erratum E12: `MMA` with N = 0
 
+> **Superseded where they differ by the standalone priority record `../k3-mma-n0-disposition.md`.** That record
+> classifies the form as *unspecified*, uses no simulator or encoding evidence as a basis, and leaves the `acc`
+> valid region as architecture decision D-K3. It also requests decisions D-K1 to D-K4. This file is kept as the
+> earlier text.
+
 **Status.** This is the ISA owner's legality disposition for the RTL owner's K-3 report, together with the smallest
 normative clarification it needs. The clarification is **not applied**. `spec/aix-isa-v0.1.md`, the metadata, the
 schema, the generated views and the encoders are unchanged.

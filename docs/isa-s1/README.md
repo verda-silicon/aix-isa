@@ -14,6 +14,7 @@ v0.1.0-E9). Stop point: **S1-d and S1-e are not started; nothing here is merged 
 | FlashAttention clarification release: proposed E10 (M-8, SFU) and E11 (S1-D9), NC decision record, owner requests | `fa-clarification/README.md` |
 | Final wording review submission (revision 2): E10, E11 revised; E12 (K-3, `MMA` with N = 0); option mapping; architecture r0 review; VFILL revision 3 | `fa-clarification/README.md` |
 | S1-c independent schema and migration review package | `s1c-review-package.md` |
+| **Priority: K-3 disposition record (`MMA` with N = 0), standalone RTL handoff** | `k3-mma-n0-disposition.md` |
 | S1-d, S1-e plans; X-1 to X-9 conformance plan | `s1d-s1e-and-conformance-plans.md` |
 | Compiler, RTL, simulator and checker-owner handoffs | `owner-handoffs.md` |
 | Execution ledger | below |
