@@ -19,3 +19,6 @@ where = ["python"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["python"]
+
+[tool.setuptools.package-data]
+aix_isa = ["data/*.json"]
