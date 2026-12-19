@@ -1,6 +1,11 @@
 # Proposed erratum E8 — completion at sync points and DRAM memory ordering
 
-Status: **PROPOSED. Not accepted, not applied.** `spec/aix-isa-v0.1.md`, `python/`, `generated/` and the
+> **Status banner (2026-12-18).** This proposal was **accepted with amendments** and applied as
+> specification revision v0.1.0-E8. The normative text is `spec/aix-isa-v0.1.md` §8.6; where it differs
+> from this document, the specification governs. Dispositions and amendments: `E8-decision-record.md`.
+> Everything below the banner is the proposal exactly as reviewed at `dde0d79`, kept as history.
+
+Status at review: **PROPOSED. Not accepted, not applied.** `spec/aix-isa-v0.1.md`, `python/`, `generated/` and the
 version numbers are unchanged on this branch. This document is the immediate correctness deliverable;
 the longer-term abstraction assessment is separate (`isa-abstraction-assessment.md`) and does not gate
 it.

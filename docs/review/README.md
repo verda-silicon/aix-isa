@@ -1,18 +1,17 @@
-# ISA review package — memory ordering and compiler-independent contract
+# ISA review package — erratum E8 and the compiler-independent contract
 
-Branch `review/e8-dram-memory-ordering`, from `main` `773075f`. **For review. Nothing here is accepted.**
-The normative specification (`spec/`), the data model and encoder (`python/`), the generated views and
-the version numbers are unchanged. Documentation and static source reading only: nothing was executed,
-built or installed, and no other repository was written.
+Erratum **E8 is accepted and applied**: the normative text is `spec/aix-isa-v0.1.md`, specification
+revision **v0.1.0-E8**. The pre-E8 specification is commit `773075f` (revision v0.1.0). No instruction,
+opcode, token edge, encoding or version identifier changed. Acceptance of the contract is not evidence
+of implementation conformance.
 
-| Document | Content | Urgency |
-|---|---|---|
-| [`E8-dram-memory-ordering-proposed.md`](E8-dram-memory-ordering-proposed.md) | the DRAM ordering gap; proposed erratum E8; implementation correspondence; compatibility; conformance tests; decisions D1–D5 | immediate correctness item |
-| [`isa-abstraction-assessment.md`](isa-abstraction-assessment.md) | TCTA/TileLang influence classification; machine-independent contract inventory for the compiler M0 assessment; native-MLIR lowering gaps G-1 to G-10; follow-up priorities | longer term; does not gate E8 |
+| Document | Content |
+|---|---|
+| [`E8-decision-record.md`](E8-decision-record.md) | dispositions D1-D5, amendments made on acceptance, compatibility, open implementation obligations |
+| [`E8-owner-handoffs.md`](E8-owner-handoffs.md) | compiler, RTL and simulator handoffs; `UNORDERED_DRAM_ACCESS` requirements; config-C impact-assessment requirements |
+| [`E8-dram-memory-ordering-proposed.md`](E8-dram-memory-ordering-proposed.md) | the proposal as reviewed at `dde0d79` (history) |
+| [`isa-abstraction-assessment.md`](isa-abstraction-assessment.md) | accepted within its static scope: influence classification, contract inventory, lowering gaps G-1 to G-10 |
 
-Pinned revisions: `aix-isa` `773075f`; `aix-compiler` `a1e8172` (remediation `03fd05c`, integration
-`0722bf5`, M0 `0855df0`); `aix-rtl` `462245c`; `tcta` `701d777`; `aix-sim` `b35d2e6`; `aix-arch`
-`5d70257`.
-
-Next step is the owners' review of E8. The specification is to be edited, and this branch merged, only
-after that review.
+Everything here is documentation and static source reading. Nothing in another repository was executed
+or written. Pinned revisions: `aix-compiler` `a1e8172` (remediation `03fd05c`, integration `0722bf5`,
+M0 `0855df0`); `aix-rtl` `462245c`; `tcta` `701d777`; `aix-sim` `b35d2e6`; `aix-arch` `5d70257`.
