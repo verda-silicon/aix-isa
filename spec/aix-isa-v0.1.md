@@ -6,6 +6,8 @@ Specification revision: **v0.1.0-E8** (2026-12-18): erratum E8 applied (§8.6, w
 
 Specification revision: **v0.1.0-E9** (2026-12-18): erratum E9 (access-table reconciliation) applied on top of v0.1.0-E8. Revision v0.1.0-E8 is the specification at commit `6931515` and keeps its meaning. E9 changes no instruction, opcode, field, token edge or binary encoding; encoding version and `ISA_VERSION` are unchanged. This is the current revision.
 
+Specification revision: **v0.1.0-E10** (2026-12-19): erratum E10 (SFU accuracy measurement, `VEXP2` cutoff, special values, maximum) applied on top of v0.1.0-E9 (§5.3, §9; new §9.1). Revision v0.1.0-E9 is the specification at commit `6783f6a` and keeps its meaning. E10 changes no instruction, opcode, field, token edge or binary encoding; encoding version and `ISA_VERSION` are unchanged.
+
 Provenance: AIX ISA v0.1.0 is the TCTA ISA v0.1.5 (Gate 1 frozen 2026-10-29) with errata E1–E7 applied, carried into the verda-silicon repositories under the AIX name. The TCTA version history (v0.1.1 `LOOP r, step`, the `VGATE` ACC operand and the `i32` store qualifier; v0.1.2 per-level loop increments, LOAD↔STORE edges, f32 gathers into ACC, the free-sync issue rule; v0.1.3 the ACC→WGT/INP move, `VCOPY`, the multiplicative mask mode, ACC-resident masks, row-offset writes into STATE/ACC; v0.1.4 the §11 descriptor after the cycle model; v0.1.5 config C as 4 cores × one 64×64 array, the arbiter policy, SFU lanes, the gather window) is summarised in §15; the phase reports it cites live in the TCTA repository. The normative encoding is `python/aix_isa/encoding.py` in aix-isa; the functional simulator is aix-sim; the v1 core is aix-rtl.
 Owner: aix-isa. Consumers: aix-sim (functional simulator, cycle model), aix-compiler (tensorize + token insertion), aix-rtl, aix-runtime.
 
@@ -159,9 +161,9 @@ Index tiles are ordinary VEC tiles of type `i32` written by `VTOPK` (or loaded b
 
 | Instruction | Operands | Semantics |
 |---|---|---|
-| `VROWMAX dst, src` | dst ∈ VEC, src ∈ ACC | Per-row max over valid cols. |
+| `VROWMAX dst, src` | dst ∈ VEC, src ∈ ACC | Per-row max over valid cols. For non-NaN elements the result is the largest element, with −∞ below and +∞ above every finite value. Ties between +0 and −0 give +0 (E6); a row of −0 only gives −0. If any element is a NaN, the result is a NaN (E10; §9 *NaN results*). |
 | `VROWSUM dst, src` | dst ∈ VEC, src ∈ ACC | Per-row sum. |
-| `VSUB src, vec` / `VMUL src, vec` / `VADD src, vec` / `VMAX src, vec` | src ∈ ACC/VEC in place; vec ∈ VEC per-row or immediate | Row-broadcast elementwise; `VMAX` is the online-softmax `m_new = max(m_old, m_tile)`. |
+| `VSUB src, vec` / `VMUL src, vec` / `VADD src, vec` / `VMAX src, vec` | src ∈ ACC/VEC in place; vec ∈ VEC per-row or immediate | Row-broadcast elementwise; `VMAX` is the online-softmax `m_new = max(m_old, m_tile)`. `VMAX` (E10): for each element, max(src, vec[r]) (or max(src, imm)); for non-NaN operands the larger operand, ordered as for `VROWMAX`; +0 and −0 give +0, two −0 give −0; if either operand is a NaN, the result is a NaN (§9 *NaN results*). |
 | `VSCALE_ACC acc, vec` | acc ∈ ACC (may be `wide`), vec ∈ VEC | `acc[r, :] *= vec[r]` in place (online-softmax O rescale). |
 | `VGATE acc, src, op` | src ∈ VEC (2-D tile) or ACC; op ∈ {mul, add, decay} | Elementwise `acc = acc ∘ src`. With `src ∈ ACC` this is the ACC×ACC multiply the SwiGLU gate needs; with a VEC tile it is KDA per-channel gating. |
 | `VCVT dst, src, q, row0` | dst ∈ INP/WGT (BF16), ACC/STATE (FP32 move, or BF16 with `q`); src ∈ ACC | **The device-computed-operand path**: converts an ACC tile to BF16 into INP (A operand) or WGT (B operand), so a product of two on-chip results needs no DRAM round trip. With `dst = src` and `q = bf16.inplace`, writes BF16 P into the ACC tile's storage for `MMA` A-from-ACC (§6.3). `row0` places a `T_M`-row result at a row offset of a taller STATE/ACC tile (a `[128,128]` state is written as two halves). |
@@ -172,7 +174,7 @@ Index tiles are ordinary VEC tiles of type `i32` written by `VTOPK` (or loaded b
 | `VSEL dst, a, b, mask` | VEC/ACC | Select. |
 | `VNEG src` (E9) | src ∈ ACC/VEC in place | `src = −src` for every element of the valid region: IEEE 754 *negate*, which inverts the sign bit and leaves every other bit unchanged (NaN and ±0 included; exact, no rounding). The valid region is unchanged. Its effect on the `P-ready` attribute of an ACC tile is that of any VEC write into ACC, which v0.1 does not yet specify (open item TS-1). |
 | `VFILL dst, imm, rows_valid, cols_valid` (E9) | **not specified** | Encoded (§12, opcode 27). Its operand domain, written extent and tile-state effects are not specified; it is *encoded-undocumented* (E9). An encodable `VFILL` is not thereby a conformant executable instruction. |
-| `VEXP2 t` / `VRCP t` / `VLOG2 t` / `VSIGMOID t` | t ∈ ACC/VEC in place | SFU ops; accuracy ≤ 2 ulp BF16 after convert. `VEXP2` optionally fuses `VSUB` (`VEXP2 t, vec` computes `exp2(t − vec[r])`) and `VROWSUM` (`VEXP2.SUM t, vec, dst`). |
+| `VEXP2 t` / `VRCP t` / `VLOG2 t` / `VSIGMOID t` | t ∈ ACC/VEC in place | SFU ops, applied to each element of the valid region of `t`; accuracy, the `VEXP2` cutoff and special values as §9 and §9.1 (E10). `VEXP2` optionally fuses `VSUB` (`VEXP2 t, vec` computes `exp2(t − vec[r])`) and `VROWSUM` (`VEXP2.SUM t, vec, dst`). The rounding of the fused subtraction and the values the fused row sum adds are not specified beyond this sentence (E10 defers them). |
 
 ### 5.4 MMA queue
 
@@ -412,9 +414,34 @@ When a fault stops the queues (§10), a `STORE.*` that had completed is not roll
 ## 9. Numerics
 
 - MMA: BF16 × BF16 products exact in FP32; accumulation order within a tile is implementation-defined but must be deterministic for a given configuration. Cross-tile accumulation order is program order. The accumulation *format* is implementation-defined too (erratum E5): IEEE binary32 sequential sums (`acc_mode="f32"`), or a fixed-point window per output element (`acc_mode="fixed48"`, the v1 array) whose result rounds once to binary32; both must meet the conformance tolerance below, and the simulator exposes both.
-- SFU: `VEXP2`, `VRCP`, `VLOG2`, `VSIGMOID` within 2 ulp of the BF16 rounding of the IEEE double result over the BF16 input domain; `VEXP2` must return exactly 0 for inputs ≤ −127 and must not produce NaN for `−inf`.
+- **SFU (erratum E10).** This bullet applies to `VEXP2`, `VRCP`, `VLOG2` and `VSIGMOID`.
+  - *SFU input.* The SFU input of an element is the binary32 value the function is applied to: the element of `t`. In the fused forms of `VEXP2` (§5.3) it is the difference `t − vec[r]` as the implementation forms it; v0.1 does not specify the rounding of that difference.
+  - *BF16 input domain.* An SFU input is in the BF16 input domain when it is a finite binary32 value whose 16 low-order bits are zero: a finite BF16 value, ±0 and subnormals included.
+  - *Reference value.* For an SFU input x in the BF16 input domain, ref(x) is the exact real value f(x) of the function, rounded to BF16 to nearest, ties to even, with the exponent range of binary32. ref(x) is infinite when that rounding overflows, that is, when |f(x)| ≥ 2¹²⁸ − 2¹¹⁹. This rounding defines the reference only.
+  - *Unit.* For a finite BF16 value r: ulp(r) = 2^(e−7) when 2^e ≤ |r| < 2^(e+1) with e ≥ −126; ulp(r) = 2⁻¹³³ when |r| < 2⁻¹²⁶, zero included.
+  - *Guarantee.* Let x be in the BF16 input domain and outside the `VEXP2` cutoff domain, with ref(x) finite. Then the binary32 result y satisfies |bf16(y) − ref(x)| ≤ 2·ulp(ref(x)), where bf16(y) is y rounded to BF16 to nearest, ties to even, for this measurement only. A NaN or infinite bf16(y) does not satisfy the bound. The sign of a zero result is not constrained by the bound.
+  - *Rounding of instructions.* The roundings in *Reference value* and *Guarantee* define a measurement. They state nothing about how any instruction rounds: not the SFU result itself, not `VCVT`, not VEC arithmetic, not dequantization.
+  - *`VEXP2` cutoff.* For every SFU input x ≤ −127, `VEXP2` returns exactly +0. This includes −∞, and inputs outside the BF16 input domain. The guarantee does not apply in the cutoff domain. Consequently `VEXP2` never returns a NaN for −∞. The cutoff belongs to `VEXP2` only: `VRCP`, `VLOG2` and `VSIGMOID` have no cutoff.
+  - *Special values.* The special values of `VEXP2` and `VRCP` are those of §9.1.
+  - *NaN results.* Where this specification says that a result is a NaN, its sign, its payload and whether it is quiet or signalling are not specified, unless another clause states them.
+  - *Not covered.* v0.1 states no accuracy and no result for: an SFU input outside the BF16 input domain, except the cutoff and the rows of §9.1 that name such inputs; an input for which ref(x) is infinite or f(x) is undefined, except as §9.1 states; `VLOG2` and `VSIGMOID` beyond the guarantee. A numerical realization profile may state more; such a statement is not an ISA guarantee. The rounding of VEC arithmetic and of `VCVT`, and the association of the additions of `VROWSUM` and `VEXP2.SUM` beyond E1, are not ISA guarantees either.
 - Dequant: exact BF16 rounding (RNE) of `x × scale` computed in FP32.
 - Conformance tolerance for whole kernels against the PyTorch reference: max abs error ≤ 2⁻⁷ × row max, as in the plan.
+
+### 9.1 Special values of `VEXP2` and `VRCP` (erratum E10)
+
+| Function | SFU input | Result |
+|---|---|---|
+| `VEXP2` | NaN | a NaN |
+| `VEXP2` | +∞ | +∞ |
+| `VEXP2` | x in the BF16 input domain with x ≥ 128 | +∞ |
+| `VEXP2` | x ≤ −127, −∞ included, any SFU input | +0 (cutoff) |
+| `VRCP` | +0 / −0 | +∞ / −∞ |
+| `VRCP` | +∞ / −∞ | +0 / −0 |
+| `VRCP` | NaN | a NaN |
+| `VRCP` | x in the BF16 input domain with 0 < \|x\| ≤ 2⁻¹²⁸ | ∞ with the sign of x |
+
+"A NaN" is as §9 *NaN results*. The inputs ±0, ±∞ and NaN are BF16 values, so every row concerns BF16-representable inputs, except the cutoff row, whose scope ("inputs ≤ −127") was already that of v0.1.0-E9.
 
 ---
 
@@ -557,7 +584,7 @@ Recorded here so the freeze reflects them; details in the TCTA repository's `doc
 
 ## 16. Errata
 
-E1–E7 were issued against AIX v0.1.5 and are part of AIX v0.1.0; they are kept as the record of why the text reads as it does. E8 is the first erratum against AIX v0.1.0 and defines specification revision v0.1.0-E8; E9 defines v0.1.0-E9. New errata start at E10.
+E1–E7 were issued against AIX v0.1.5 and are part of AIX v0.1.0; they are kept as the record of why the text reads as it does. E8 is the first erratum against AIX v0.1.0 and defines specification revision v0.1.0-E8; E9 defines v0.1.0-E9. E10 defines v0.1.0-E10. New errata start at E11.
 
 | # | Date | Kind | Change |
 |---|---|---|---|
@@ -570,6 +597,7 @@ E1–E7 were issued against AIX v0.1.5 and are part of AIX v0.1.0; they are kept
 | E7 | 2026-10-29 | text (§1, §2.2, §5 are normative for hardware) | The scratchpad access table (which queue reads and writes which scratchpad: §1's queue table, §2.2's "written by / read by" columns, and the per-instruction operand domains in §5) is **hardware**: the v1 core instantiates exactly the 12 reading and 12 writing (scratchpad, client) pairs the table names (`aix_pkg::SP_READERS / SP_WRITERS`), and the bank-arbiter proof covers that set. An instruction or extension that reads or writes a scratchpad outside the table is an ISA change (new erratum) that also extends the table; the RTL faults it in simulation. Removing the unused pairs was worth 31 k LUTs (phase 8 L2), which is why the table is now load-bearing. *Amended by E9 (AT-6): the architectural content of this erratum is the (scratchpad, queue) permission set; client and port counts are v1 implementation facts.* |
 | E8 | 2026-12-18 | clarification (§1, §5.6, §5.7, §8.1, §8.2, §8.4, §8.5, §10, §11.2; new §8.6). No instruction, opcode, edge or encoding change | Defines the events of an instruction (issue and completion; token publication, consumption and retirement), the producer-prefix rule for `PUSH`, happens-before by queue order and matched tokens with transitive chains, and DRAM ordering: accessed bytes and footprint bounds, store visibility at completion, load completion as finished sampling, program order of overlapping stores in the STORE queue, and the obligation to order cross-queue read-after-write and write-after-read pairs. §8.2's "once per write" wording becomes cumulative for tiles and DRAM. A successful `FINISH` implies every store has completed; a fault does not roll back completed stores and leaves bytes an incomplete store may have modified unspecified. Scope: one program on one core, and successive programs on that core under stated conditions; nothing for the host, other cores, COMM, translation aliases or durability. Adds the simulator/verifier diagnostic `UNORDERED_DRAM_ACCESS` (not a fault code). Reason: tokens were defined over tiles only and completion was undefined, so a stream missing a STORE→LOAD dependency passed the simulator's checks and read stale data (found by aix-compiler C2.1-R). Acceptance of this contract is not evidence that an implementation conforms: the open implementation obligations are recorded in `docs/review/E8-decision-record.md`. |
 | E9 | 2026-12-18 | access-table reconciliation (§1, §2.2, §4, §5.1, §5.2, §5.3, E7). No instruction, opcode, field, edge or encoding change | **Clarified existing permissions**, each already granted by an instruction in §5: AT-1 WGT is written by VEC through `VCVT` only (§5.3; v0.1.3 "ACC→WGT/INP move"); AT-2 ACC is written by LOAD through `LOAD.IDX` only, `LOAD.2D`/`LOAD.3D` into ACC remain illegal (§5.1; v0.1.2 "f32 gathers into ACC"); AT-3 STATE is written by LOAD through `LOAD.2D`/`LOAD.3D` (§1, §5.1); AT-4 VEC is written by COMM through `RECV` (§1, §5.5); AT-5 the COMM accesses are defined and identified as not implemented in v1 (E6). The queue and scratchpad tables of §1 and §2.2 become summaries of the per-instruction operand domains of §5. **E7 clarified** (AT-6): E7's architectural content is the set of (scratchpad, queue) permissions; the number of physical clients, ports or pairs an implementation instantiates is not an ISA invariant. **Editorial** (AT-9): v1 MMA reads VEC for masks only (no scale operand exists in v1; `MMA.MX` is reserved, §13); the §2.2 table, which a paragraph split in two, is rejoined. **Newly established** (AT-7): `VNEG` operand domain ACC/VEC in place, IEEE 754 negate over the valid region, valid region unchanged; its `P-ready` effect stays open (TS-1). **Recorded as open, not decided**: `VFILL` is encoded-undocumented (AT-7); `row0`/`col0` of `LOAD.2D`/`LOAD.3D`/`STORE.2D` exist and have no specified addressing meaning (AT-8, G-4); the legal qualifier for `LOAD.IDX` into ACC (§4). Implemented RTL behaviour was used as evidence only, never as the basis of a permission. Decision record: `docs/review/E9-decision-record.md`. |
+| E10 | 2026-12-19 | semantic clarification resolving contradiction M-8 (§5.3, §9; new §9.1). No instruction, opcode, field, edge, fault code or encoding change | §9's `VEXP2` cutoff (inputs ≤ −127) and its 2-ulp guarantee could not both hold for BF16 inputs in (−134, −127] (contradiction M-8: the guarantee required a non-zero subnormal, the cutoff exactly 0; E9 stated no precedence). The cutoff is kept, applies to every SFU input ≤ −127, and returns exactly +0; the guarantee does not apply there. `VRCP`, `VLOG2` and `VSIGMOID` have no cutoff. The guarantee applies to SFU inputs in the BF16 input domain, now defined, as \|bf16(y) − ref(x)\| ≤ 2 ulp(ref(x)), with ref(x) the exact value rounded to BF16 to nearest even and the unit defined for normal, subnormal and zero references. These roundings define a measurement and state no rounding of any instruction. No accuracy is stated for other binary32 inputs. Special values of `VEXP2`/`VRCP` are stated (§9.1). `VROWMAX`/`VMAX` propagate NaN, and a `VMAX` tie between +0 and −0 gives +0. A NaN result's sign, payload and quietness are not specified. The fused forms keep the v0.1.0-E9 text: the rounding of the fused subtraction and the values `VEXP2.SUM` adds are deferred. VEC and `VCVT` rounding and the row-sum association beyond E1 remain outside the ISA (numerical-profile requirements). The E9 text is the specification at `6783f6a` and keeps its meaning. Decision record: `docs/isa-s1/closure/E10-final-wording.md`; application record `docs/isa-s1/application/application-record.md`. |
 
 Numbering note: the table is in erratum order, not date order.
 
