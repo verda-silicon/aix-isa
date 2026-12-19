@@ -1,0 +1,968 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "aix-isa-metadata.schema.json",
+ "title": "AIX ISA metadata export (draft)",
+ "description": "Schema of the compiler-independent AIX ISA metadata export (ISA-S1 S1-c, S1-D5). DRAFT: not frozen. Validated in aix_isa by a standard-library implementation of the JSON Schema subset this file uses: type, enum, const, required, properties, additionalProperties, items, minItems, minimum, pattern, anyOf, $ref to #/$defs.",
+ "x-schema-version": "0.1.0",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "format",
+  "schema_version",
+  "schema_status",
+  "encoding_version",
+  "isa_version",
+  "specification_revision",
+  "sources",
+  "encoding",
+  "semantics",
+  "derived"
+ ],
+ "properties": {
+  "format": {
+   "const": "aix-isa-metadata"
+  },
+  "schema_version": {
+   "type": "string",
+   "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+  },
+  "schema_status": {
+   "enum": [
+    "draft",
+    "accepted"
+   ]
+  },
+  "encoding_version": {
+   "type": "integer",
+   "minimum": 1
+  },
+  "isa_version": {
+   "type": "string",
+   "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+  },
+  "specification_revision": {
+   "type": "string",
+   "pattern": "^v[0-9]+\\.[0-9]+\\.[0-9]+(-E[0-9]+)?$"
+  },
+  "sources": {
+   "type": "array",
+   "items": {
+    "$ref": "#/$defs/source_ref"
+   },
+   "minItems": 2
+  },
+  "encoding": {
+   "type": "object",
+   "required": [
+    "format",
+    "source_version",
+    "encoding_version",
+    "opcodes",
+    "field_specs",
+    "edges",
+    "stream"
+   ]
+  },
+  "semantics": {
+   "$ref": "#/$defs/semantics"
+  },
+  "derived": {
+   "type": "object",
+   "required": [
+    "access_summary"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "access_summary": {
+     "$ref": "#/$defs/access_summary"
+    }
+   }
+  }
+ },
+ "$defs": {
+  "basis": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "pattern": "^(§[0-9]+(\\.[0-9]+)*|E[0-9]+|Appendix [A-Z])$"
+   }
+  },
+  "openref": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "pattern": "^[A-Z]+-[0-9]+$"
+   },
+   "minItems": 1
+  },
+  "status": {
+   "enum": [
+    "established",
+    "unresolved",
+    "contradictory",
+    "not-applicable"
+   ]
+  },
+  "scratchpads": {
+   "type": "array",
+   "items": {
+    "enum": [
+     "INP",
+     "WGT",
+     "ACC",
+     "VEC",
+     "STATE"
+    ]
+   },
+   "minItems": 1
+  },
+  "atom": {
+   "anyOf": [
+    {
+     "type": "object",
+     "required": [
+      "field",
+      "eq"
+     ],
+     "properties": {
+      "field": {
+       "type": "string"
+      },
+      "eq": {
+       "type": [
+        "string",
+        "integer",
+        "boolean",
+        "null"
+       ]
+      }
+     },
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "required": [
+      "field",
+      "ne"
+     ],
+     "properties": {
+      "field": {
+       "type": "string"
+      },
+      "ne": {
+       "type": [
+        "string",
+        "integer",
+        "boolean",
+        "null"
+       ]
+      }
+     },
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "required": [
+      "field",
+      "present"
+     ],
+     "properties": {
+      "field": {
+       "type": "string"
+      },
+      "present": {
+       "type": "boolean"
+      }
+     },
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "required": [
+      "operand",
+      "in"
+     ],
+     "properties": {
+      "operand": {
+       "type": "string"
+      },
+      "in": {
+       "$ref": "#/$defs/scratchpads"
+      }
+     },
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "required": [
+      "operand_in"
+     ],
+     "properties": {
+      "operand_in": {
+       "$ref": "#/$defs/scratchpads"
+      }
+     },
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "required": [
+      "device",
+      "eq"
+     ],
+     "properties": {
+      "device": {
+       "type": "string"
+      },
+      "eq": {
+       "type": [
+        "string",
+        "integer",
+        "boolean",
+        "null"
+       ]
+      }
+     },
+     "additionalProperties": false
+    }
+   ]
+  },
+  "when": {
+   "type": "array",
+   "items": {
+    "$ref": "#/$defs/atom"
+   },
+   "minItems": 1
+  },
+  "value": {
+   "anyOf": [
+    {
+     "type": [
+      "string",
+      "integer",
+      "boolean",
+      "null"
+     ]
+    },
+    {
+     "type": "object",
+     "required": [
+      "rule"
+     ],
+     "properties": {
+      "rule": {
+       "enum": [
+        "replace",
+        "preserve",
+        "union-rows"
+       ]
+      },
+      "from": {
+       "enum": [
+        "fields"
+       ]
+      },
+      "at": {
+       "enum": [
+        "row0"
+       ]
+      }
+     },
+     "additionalProperties": false
+    }
+   ]
+  },
+  "case": {
+   "type": "object",
+   "required": [
+    "when"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "when": {
+     "$ref": "#/$defs/when"
+    },
+    "status": {
+     "$ref": "#/$defs/status"
+    },
+    "basis": {
+     "$ref": "#/$defs/basis"
+    },
+    "open": {
+     "$ref": "#/$defs/openref"
+    },
+    "default": {
+     "$ref": "#/$defs/value"
+    },
+    "effect": {
+     "enum": [
+      "read",
+      "write",
+      "read-write"
+     ]
+    },
+    "scratchpads": {
+     "$ref": "#/$defs/scratchpads"
+    },
+    "slots": {
+     "type": "integer",
+     "minimum": 1
+    }
+   }
+  },
+  "fact": {
+   "type": "object",
+   "required": [
+    "status"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "status": {
+     "$ref": "#/$defs/status"
+    },
+    "basis": {
+     "$ref": "#/$defs/basis"
+    },
+    "open": {
+     "$ref": "#/$defs/openref"
+    },
+    "default": {
+     "$ref": "#/$defs/value"
+    },
+    "cases": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/case"
+     }
+    },
+    "scratchpads": {
+     "$ref": "#/$defs/scratchpads"
+    },
+    "dtypes": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "applies_when": {
+     "$ref": "#/$defs/when"
+    },
+    "note": {
+     "type": "string"
+    },
+    "statement": {
+     "type": "string"
+    },
+    "class": {
+     "enum": [
+      "decode",
+      "execution",
+      "termination",
+      "simulator-only",
+      null
+     ]
+    }
+   }
+  },
+  "requirement": {
+   "type": "object",
+   "required": [
+    "attribute",
+    "status",
+    "fault"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "attribute": {
+     "enum": [
+      "p-ready",
+      "kind-row",
+      "kind-2d",
+      "valid-entries-at-least"
+     ]
+    },
+    "field": {
+     "type": "string"
+    },
+    "when": {
+     "$ref": "#/$defs/when"
+    },
+    "fault": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "status": {
+     "$ref": "#/$defs/status"
+    },
+    "basis": {
+     "$ref": "#/$defs/basis"
+    },
+    "open": {
+     "$ref": "#/$defs/openref"
+    }
+   }
+  },
+  "operand": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "name",
+    "field",
+    "kind",
+    "role",
+    "domain",
+    "effect",
+    "extent",
+    "slots",
+    "requires",
+    "state"
+   ],
+   "properties": {
+    "name": {
+     "type": "string"
+    },
+    "field": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "kind": {
+     "enum": [
+      "tile"
+     ]
+    },
+    "role": {
+     "type": "string"
+    },
+    "present_when": {
+     "$ref": "#/$defs/when"
+    },
+    "domain": {
+     "$ref": "#/$defs/fact"
+    },
+    "effect": {
+     "$ref": "#/$defs/fact"
+    },
+    "extent": {
+     "$ref": "#/$defs/fact"
+    },
+    "slots": {
+     "$ref": "#/$defs/fact"
+    },
+    "requires": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/requirement"
+     }
+    },
+    "state": {
+     "type": "object",
+     "required": [
+      "valid_region",
+      "p_ready"
+     ],
+     "additionalProperties": false,
+     "properties": {
+      "valid_region": {
+       "$ref": "#/$defs/fact"
+      },
+      "p_ready": {
+       "$ref": "#/$defs/fact"
+      }
+     }
+    }
+   }
+  },
+  "dram": {
+   "type": "object",
+   "required": [
+    "class",
+    "status"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "class": {
+     "enum": [
+      "none",
+      "read",
+      "write"
+     ]
+    },
+    "region_field": {
+     "type": "string"
+    },
+    "footprint": {
+     "enum": [
+      "static",
+      "index-dependent"
+     ]
+    },
+    "index_operand": {
+     "type": "string"
+    },
+    "bytes": {
+     "$ref": "#/$defs/fact"
+    },
+    "scales": {
+     "$ref": "#/$defs/fact"
+    },
+    "status": {
+     "$ref": "#/$defs/status"
+    },
+    "basis": {
+     "$ref": "#/$defs/basis"
+    },
+    "open": {
+     "$ref": "#/$defs/openref"
+    },
+    "note": {
+     "type": "string"
+    }
+   }
+  },
+  "register": {
+   "type": "object",
+   "required": [
+    "field",
+    "effect",
+    "status"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "field": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "effect": {
+     "enum": [
+      "read",
+      "write"
+     ]
+    },
+    "present_when": {
+     "$ref": "#/$defs/when"
+    },
+    "note": {
+     "type": "string"
+    },
+    "status": {
+     "$ref": "#/$defs/status"
+    },
+    "basis": {
+     "$ref": "#/$defs/basis"
+    },
+    "open": {
+     "$ref": "#/$defs/openref"
+    }
+   }
+  },
+  "constraint": {
+   "type": "object",
+   "required": [
+    "id",
+    "kind",
+    "status",
+    "fault"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "id": {
+     "type": "string"
+    },
+    "kind": {
+     "enum": [
+      "edge-legal",
+      "qualifier-destination",
+      "qualifier-store",
+      "multiple-of",
+      "le-device",
+      "described",
+      "index-in-range",
+      "operand-extent",
+      "exactly-one-present",
+      "same-tile",
+      "same-scratchpad"
+     ]
+    },
+    "field": {
+     "type": "string"
+    },
+    "value": {
+     "type": "integer"
+    },
+    "param": {
+     "type": "string"
+    },
+    "table": {
+     "enum": [
+      "load",
+      "store"
+     ]
+    },
+    "operand": {
+     "type": "string"
+    },
+    "operands": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "fields": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "quantity": {
+     "enum": [
+      "K"
+     ]
+    },
+    "relation": {
+     "enum": [
+      "ge",
+      "le"
+     ]
+    },
+    "when": {
+     "$ref": "#/$defs/when"
+    },
+    "statement": {
+     "type": "string"
+    },
+    "checkable": {
+     "type": "boolean"
+    },
+    "skip_value": {
+     "type": "integer"
+    },
+    "bound": {
+     "enum": [
+      "region.shape[0]"
+     ]
+    },
+    "cases": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/case"
+     }
+    },
+    "fault": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "status": {
+     "$ref": "#/$defs/status"
+    },
+    "basis": {
+     "$ref": "#/$defs/basis"
+    },
+    "open": {
+     "$ref": "#/$defs/openref"
+    }
+   }
+  },
+  "instruction": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "class",
+    "completeness",
+    "v1",
+    "basis",
+    "operands",
+    "dram",
+    "registers",
+    "constraints",
+    "faults",
+    "open"
+   ],
+   "properties": {
+    "class": {
+     "enum": [
+      "sync",
+      "dma-load",
+      "dma-store",
+      "matrix",
+      "vector",
+      "comm",
+      "control"
+     ]
+    },
+    "completeness": {
+     "enum": [
+      "complete",
+      "partial",
+      "contradictory",
+      "encoded-undocumented"
+     ]
+    },
+    "v1": {
+     "enum": [
+      "no-statement",
+      "not-implemented"
+     ]
+    },
+    "basis": {
+     "$ref": "#/$defs/basis"
+    },
+    "operands": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/operand"
+     }
+    },
+    "dram": {
+     "$ref": "#/$defs/dram"
+    },
+    "registers": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/register"
+     }
+    },
+    "constraints": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/constraint"
+     }
+    },
+    "faults": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "open": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "pattern": "^[A-Z]+-[0-9]+$"
+     }
+    },
+    "numerics": {
+     "type": "object",
+     "required": [
+      "basis",
+      "note"
+     ],
+     "additionalProperties": false,
+     "properties": {
+      "basis": {
+       "$ref": "#/$defs/basis"
+      },
+      "note": {
+       "type": "string"
+      }
+     }
+    },
+    "element_semantics": {
+     "$ref": "#/$defs/fact"
+    }
+   }
+  },
+  "open_item": {
+   "type": "object",
+   "required": [
+    "kind",
+    "title",
+    "clauses"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "kind": {
+     "enum": [
+      "unresolved",
+      "contradiction",
+      "question"
+     ]
+    },
+    "title": {
+     "type": "string"
+    },
+    "clauses": {
+     "$ref": "#/$defs/basis"
+    },
+    "note": {
+     "type": "string"
+    }
+   }
+  },
+  "general_rule": {
+   "type": "object",
+   "required": [
+    "id",
+    "statement",
+    "status",
+    "basis"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "id": {
+     "type": "string",
+     "pattern": "^GR-[0-9]+$"
+    },
+    "statement": {
+     "type": "string"
+    },
+    "status": {
+     "$ref": "#/$defs/status"
+    },
+    "basis": {
+     "$ref": "#/$defs/basis"
+    }
+   }
+  },
+  "semantics": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "format",
+    "source_version",
+    "status",
+    "specification_revision",
+    "description",
+    "open_items",
+    "general_rules",
+    "fault_classes",
+    "qualifier_destinations",
+    "instructions"
+   ],
+   "properties": {
+    "format": {
+     "const": "aix-isa-semantics-source"
+    },
+    "source_version": {
+     "const": 1
+    },
+    "status": {
+     "enum": [
+      "draft",
+      "accepted"
+     ]
+    },
+    "specification_revision": {
+     "type": "string",
+     "pattern": "^v[0-9]+\\.[0-9]+\\.[0-9]+(-E[0-9]+)?$"
+    },
+    "description": {
+     "type": "string"
+    },
+    "open_items": {
+     "type": "object",
+     "additionalProperties": {
+      "$ref": "#/$defs/open_item"
+     }
+    },
+    "general_rules": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/general_rule"
+     }
+    },
+    "fault_classes": {
+     "type": "object",
+     "additionalProperties": {
+      "$ref": "#/$defs/fact"
+     }
+    },
+    "qualifier_destinations": {
+     "type": "object",
+     "required": [
+      "load",
+      "load_idx_into_acc",
+      "store"
+     ],
+     "additionalProperties": false,
+     "properties": {
+      "load": {
+       "type": "object",
+       "additionalProperties": {
+        "$ref": "#/$defs/fact"
+       }
+      },
+      "load_idx_into_acc": {
+       "$ref": "#/$defs/fact"
+      },
+      "store": {
+       "$ref": "#/$defs/fact"
+      }
+     }
+    },
+    "instructions": {
+     "type": "object",
+     "additionalProperties": {
+      "$ref": "#/$defs/instruction"
+     }
+    }
+   }
+  },
+  "source_ref": {
+   "type": "object",
+   "required": [
+    "name",
+    "sha256",
+    "source_version"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "name": {
+     "type": "string"
+    },
+    "sha256": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{64}$"
+    },
+    "source_version": {
+     "type": "integer",
+     "minimum": 1
+    }
+   }
+  },
+  "access_summary": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "object",
+    "required": [
+     "reads",
+     "writes"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "reads": {
+      "type": "array",
+      "items": {
+       "enum": [
+        "INP",
+        "WGT",
+        "ACC",
+        "VEC",
+        "STATE"
+       ]
+      }
+     },
+     "writes": {
+      "type": "array",
+      "items": {
+       "enum": [
+        "INP",
+        "WGT",
+        "ACC",
+        "VEC",
+        "STATE"
+       ]
+      }
+     }
+    }
+   }
+  }
+ }
+}

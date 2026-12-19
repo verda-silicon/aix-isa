@@ -1,0 +1,123 @@
+"""ISA-S1 S1-D3: the hand-written normative tables of the specification agree with the declarative records.
+
+The specification text is never generated or rewritten. Each check parses one table and compares it. A
+difference is either a failure or one of the explicitly recorded gaps below, so any new difference is caught.
+"""
+import os
+import re
+
+import pytest
+
+from aix_isa import semantics as M
+from aix_isa import source as S
+
+SPEC = open(os.path.join(os.path.dirname(__file__), "..", "spec", "aix-isa-v0.1.md"), encoding="utf-8").read()
+ENC = S.load_encoding_source()
+SEM = M.load_semantics_source()
+SUMMARY = M.access_summary(SEM)
+SPS = ENC["scratchpads"]
+QUEUES = ENC["queues"]
+
+# Recorded gaps: the summary table claims more than the established per-opcode domains support. No VEC
+# instruction has an established operand domain that reads STATE (VGATE acc is open item OD-1).
+KNOWN_TABLE_BROADER = {("VEC", "STATE", "read")}
+
+
+def _section(title_prefix: str) -> str:
+    i = SPEC.index(title_prefix)
+    j = SPEC.index("\n## ", i + 1)
+    return SPEC[i:j]
+
+
+def _table_rows(text: str, header_start: str):
+    lines = text[text.index(header_start):].splitlines()
+    rows = []
+    for ln in lines[2:]:
+        if not ln.startswith("|"):
+            break
+        rows.append([c.strip() for c in ln.strip().strip("|").split("|")])
+    return rows
+
+
+def _names(cell: str, vocab) -> set:
+    cell = re.sub(r"`[^`]*`", "", cell)
+    cell = re.sub(r"\([^)]*\)", "", cell)
+    return {w for w in re.findall(r"[A-Z]+", cell) if w in vocab}
+
+
+def test_opcode_table_of_section_12():
+    rows = _table_rows(_section("## 12."), "| opcode | # |")
+    seen = {}
+    for r in rows:
+        names = re.findall(r"`([^`]+)`", r[0])
+        nums = [int(x) for x in re.findall(r"\d+", r[1])]
+        assert len(names) == len(nums), r
+        seen.update(zip(names, nums))
+    assert seen == {o["op"]: i for i, o in enumerate(ENC["opcodes"])}
+
+
+def test_token_edges_of_section_8_1():
+    rows = _table_rows(_section("## 8."), "| Edge | Meaning |")
+    edges = set()
+    for r in rows:
+        for a, b in re.findall(r"([A-Z]+) → ([A-Z]+)", r[0]):
+            edges.add((a, b))
+    assert edges == {tuple(e) for e in ENC["edges"]}
+
+
+def test_code_lists_of_section_12():
+    sec = _section("## 12.")
+    dt = re.search(r"`u8 dtype` \(([^)]*)\)", sec).group(1)
+    assert [n for n, _ in sorted(re.findall(r"`([^`]+)` (\d+)", dt), key=lambda x: int(x[1]))] == ENC["dtypes"]
+    q = re.search(r"\[127:125\] queue \(([^)]*)\)", sec).group(1)
+    assert [n for n, _ in sorted(re.findall(r"([A-Z]+) (\d+)", q), key=lambda x: int(x[1]))] == QUEUES
+    t = re.search(r"`\[15:12\]` scratchpad \(([^)]*)\)", sec).group(1)
+    assert [n for n, _ in sorted(re.findall(r"([A-Z]+) (\d+)", t), key=lambda x: int(x[1]))] == SPS
+
+
+def _compare(table: set):
+    derived = {(q, sp, k) for q, v in SUMMARY.items() for k, key in (("read", "reads"), ("write", "writes")) for sp in v[key]}
+    contradictions = derived - table             # an established domain the summary table denies
+    broader = table - derived                    # the table claims more than established domains support
+    return contradictions, broader
+
+
+def test_queue_table_of_section_1_against_the_derived_summary():
+    rows = _table_rows(_section("## 1."), "| Queue | Executes |")
+    table = set()
+    for r in rows:
+        q = r[0]
+        table |= {(q, sp, "read") for sp in _names(r[2], SPS)}
+        table |= {(q, sp, "write") for sp in _names(r[3], SPS)}
+    contradictions, broader = _compare(table)
+    assert contradictions == set()
+    assert broader == KNOWN_TABLE_BROADER
+
+
+def test_scratchpad_table_of_section_2_2_against_the_derived_summary():
+    rows = _table_rows(_section("## 2."), "| Name | Element type |")
+    table = set()
+    for r in rows:
+        sp = r[0]
+        table |= {(q, sp, "write") for q in _names(r[4], QUEUES)}
+        table |= {(q, sp, "read") for q in _names(r[5], QUEUES)}
+    contradictions, broader = _compare(table)
+    assert contradictions == set()
+    assert broader == KNOWN_TABLE_BROADER
+
+
+def test_qualifier_destinations_of_section_4():
+    rows = _table_rows(_section("## 4."), "| Qualifier | DRAM layout |")
+    table = {re.search(r"`([^`]+)`", r[0]).group(1): _names(r[3], SPS) for r in rows}
+    meta = {k: set(v["scratchpads"]) for k, v in SEM["qualifier_destinations"]["load"].items()}
+    assert table == meta
+
+
+@pytest.mark.parametrize("op", ["VNEG", "VFILL"])
+def test_e9_rows_for_vneg_and_vfill_exist_in_section_5_3(op):
+    assert f"| `{op} " in _section("### 5.3")
+
+
+def test_vfill_is_marked_encoded_undocumented_in_both_places():
+    assert "encoded-undocumented" in _section("### 5.3")
+    assert SEM["instructions"]["VFILL"]["completeness"] == "encoded-undocumented"

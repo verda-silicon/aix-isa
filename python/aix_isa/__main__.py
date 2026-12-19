@@ -5,6 +5,8 @@
     gen    [dir]       both, into a directory (default generated/)
     dump   <stream>    list the instructions of an encoded stream
     opcodes            print the opcode table
+    export-metadata [path]     write the DRAFT metadata export (default generated/draft/aix_isa_metadata.json)
+    validate-metadata <path>   validate a metadata export (format, version policy, schema)
 """
 from __future__ import annotations
 
@@ -39,6 +41,20 @@ def main(argv: list[str] | None = None) -> int:
     elif cmd == "opcodes":
         for i, op in enumerate(OPCODES):
             print(f"{i:3d} {op:12s} " + ", ".join(f.name for f in FIELD_SPECS[op]))
+    elif cmd == "export-metadata":
+        from . import semantics
+        path = args[0] if args else os.path.join("generated", "draft", "aix_isa_metadata.json")
+        os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+        generate.write(path, semantics.export_text())
+    elif cmd == "validate-metadata":
+        from . import semantics
+        with open(args[0], encoding="utf-8") as fh:
+            try:
+                semantics.read_export(fh.read())
+            except semantics.MetadataError as e:
+                print(f"invalid: {e}", file=sys.stderr)
+                return 1
+        print("valid")
     else:
         print(f"unknown command {cmd!r}", file=sys.stderr)
         print(__doc__.strip(), file=sys.stderr)
