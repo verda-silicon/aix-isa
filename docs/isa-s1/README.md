@@ -9,7 +9,8 @@ v0.1.0-E9). Stop point: **S1-d and S1-e are not started; nothing here is merged 
 | S1-a: accepted E9 specification revision and decision record | main `6783f6a`; `docs/review/E9-decision-record.md` |
 | S1-b: declarative migration; original-table equality and binary-compatibility evidence | `python/aix_isa/data/isa_encoding.json`, `source.py`; `tests/baseline/`; `s1c-metadata-and-schema.md` §2 |
 | S1-c: draft schema, semantic metadata, clause correspondence, spec-table consistency, unresolved records | `isa_semantics.json`, `metadata.schema.json`, `semantics.py`, `generated/draft/aix_isa_metadata.json`; `s1c-metadata-and-schema.md` §3–§7 |
-| VFILL clarification proposal | `vfill-clarification-proposal.md` |
+| VFILL clarification proposal | `vfill-clarification-proposal.md` (§5: status after the compiler's peeling choice) |
+| FlashAttention numerical interface: guarantees, unresolved semantics, NC-1..NC-10, new contradiction M-8 | `fa-numerical-interface-assessment.md` |
 | S1-d, S1-e plans; X-1 to X-9 conformance plan | `s1d-s1e-and-conformance-plans.md` |
 | Compiler, RTL, simulator and checker-owner handoffs | `owner-handoffs.md` |
 | Execution ledger | below |
@@ -46,6 +47,7 @@ plan §7 with its disposition.
 | S1-D10 | rulings on M-1 to M-6 and Q-1; they block releasing the affected records as normative | ISA |
 | S1-D11 | schema review before 1.0 | ISA, compiler, simulator |
 | AT-7 | `VFILL` domain, immediate, extent and state effects (proposal attached); `aixc` emits `VFILL` today | ISA, compiler |
+| M-8, NC-1 to NC-10 | §9 exact-zero rule against the 2-ulp bound; SFU, fused-form, VEC, `VCVT`, `MMA.T` and full-tile clarifications. NC-5 (order), NC-7 and NC-8 are profile decisions | ISA; architecture for the profile decisions; RTL feasibility |
 | OD-1 to OD-4, TS-3, TS-4, G-4 | operand domains, MMA result valid region, VEC kinds, addressing | ISA |
 | S1-D4 | permission to compile C/C++ in `aix-isa` tests (S1-d D-1, S1-e) and the matching CI change, prepared separately | ISA, CI |
 | X-8 | RTL execution correspondence of the corpus | RTL |

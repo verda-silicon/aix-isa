@@ -40,3 +40,15 @@ not as the basis of the proposal.
 3. Should `rows_valid = 0` or `cols_valid = 0` be legal (an empty write that still replaces the valid
    region)? Neither model nor RTL rejects it.
 4. TS-1, which VFILL inherits.
+
+## 5. Status after the compiler's M2-B contract resolution (`aix-compiler` `973888d`)
+
+- **The proposal is not withdrawn.** The compiler recommends peeling the first FlashAttention iteration (D-1).
+  Under that choice its bounded M2-B-0 stream contains no `VFILL`, so AT-7 is not a blocker for that workload.
+  AT-7 continues independently on these grounds:
+  - the reference kernel and the `fa_nkv1/4/8` goldens emit `VFILL` (−1e30, 0, 0);
+  - `aixc` still lowers it;
+  - the VFILL form remains the compiler's alternative to peeling.
+- **A numerical point for question 1.** The compiler's sign-of-zero analysis assumes a fill of +0. A ruling on
+  `imm` representation should state that `VFILL` writes the binary32 value of `imm` bit for bit (so `0` is +0 and
+  `-0.0` is −0), or whatever the owner decides instead. See `fa-numerical-interface-assessment.md` §4.
