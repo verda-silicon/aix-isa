@@ -1,5 +1,7 @@
 # S1-c: proposed dispositions of SC-1 to SC-10, and the non-author review plan
 
+> **Later (review result):** `../s1c-review/README.md`: SC-4 disagreed, every other SC amended; SRV-3 and SRV-6 fail.
+
 > **Later:** SRV-1 to SRV-9 authorized (read only, against E9): `../application/s1c-review-authorization.md`.
 
 **Status. Proposed dispositions for the separate S1-b/S1-c review. Nothing accepted; nothing changed.** No schema,

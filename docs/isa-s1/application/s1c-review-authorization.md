@@ -1,5 +1,7 @@
 # S1-c: authorization of the read-only non-author review (SRV-1 to SRV-9)
 
+> **Later:** SRV-1 to SRV-9 completed and SRV-10 run once (authorized in the next round): `../s1c-review/README.md`. The review does not pass; S1-c is not accepted.
+
 **Status. Authorized by the ISA owner in this round.** The review itself has not taken place; **no S1-c acceptance**
 until its written review record is submitted. S1-d and S1-e are not started.
 
