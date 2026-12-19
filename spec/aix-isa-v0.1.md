@@ -4,6 +4,8 @@ Status: **v0.1.0, frozen**. Date: 2026-12-06. Changes from here need a numbered 
 
 Specification revision: **v0.1.0-E8** (2026-12-18): erratum E8 applied (§8.6, with consequent edits to §1, §5.6, §5.7, §8.1, §8.2, §8.4, §8.5, §10, §11.2). The text before E8 is the specification at commit `773075f`, which remains revision v0.1.0 and keeps its meaning. E8 changes no instruction, opcode, token edge or binary encoding; the encoding version (1) and `ISA_VERSION` (0.1.0) are unchanged. Binary compatibility does not imply an unchanged conformance status: a stream with an unordered DRAM conflict (§8.6.4) encodes and executes as before and is not conformant under v0.1.0-E8.
 
+Specification revision: **v0.1.0-E9** (2026-12-18): erratum E9 (access-table reconciliation) applied on top of v0.1.0-E8. Revision v0.1.0-E8 is the specification at commit `6931515` and keeps its meaning. E9 changes no instruction, opcode, field, token edge or binary encoding; encoding version and `ISA_VERSION` are unchanged. This is the current revision.
+
 Provenance: AIX ISA v0.1.0 is the TCTA ISA v0.1.5 (Gate 1 frozen 2026-10-29) with errata E1–E7 applied, carried into the verda-silicon repositories under the AIX name. The TCTA version history (v0.1.1 `LOOP r, step`, the `VGATE` ACC operand and the `i32` store qualifier; v0.1.2 per-level loop increments, LOAD↔STORE edges, f32 gathers into ACC, the free-sync issue rule; v0.1.3 the ACC→WGT/INP move, `VCOPY`, the multiplicative mask mode, ACC-resident masks, row-offset writes into STATE/ACC; v0.1.4 the §11 descriptor after the cycle model; v0.1.5 config C as 4 cores × one 64×64 array, the arbiter policy, SFU lanes, the gather window) is summarised in §15; the phase reports it cites live in the TCTA repository. The normative encoding is `python/aix_isa/encoding.py` in aix-isa; the functional simulator is aix-sim; the v1 core is aix-rtl.
 Owner: aix-isa. Consumers: aix-sim (functional simulator, cycle model), aix-compiler (tensorize + token insertion), aix-rtl, aix-runtime.
 
@@ -33,11 +35,13 @@ The accelerator is a decoupled access/execute tile processor. A kernel is a line
 
 | Queue | Executes | Reads scratchpads | Writes scratchpads |
 |---|---|---|---|
-| LOAD | `LOAD.*` | VEC (index tiles only) | INP, WGT, VEC, STATE |
-| MMA | `MMA.*` | INP, WGT, ACC, VEC (mask/scale), STATE | ACC, STATE |
-| VEC | `V*`, SFU ops | ACC, VEC, STATE | ACC, VEC, STATE, INP |
+| LOAD | `LOAD.*` | VEC (index tiles only) | INP, WGT, VEC, STATE (`LOAD.2D`/`LOAD.3D`), ACC (`LOAD.IDX` only; E9) |
+| MMA | `MMA.*` | INP, WGT, ACC, VEC (mask; E9), STATE | ACC, STATE |
+| VEC | `V*`, SFU ops | ACC, VEC, STATE | ACC, VEC, STATE, INP, WGT (`VCVT` only; E9) |
 | STORE | `STORE.*` | ACC, VEC | — |
 | COMM | `SEND`, `RECV` | INP, WGT, VEC, ACC | INP, WGT, VEC |
+
+The COMM row is defined by the ISA and not implemented by the v1 core (E6, E9). This table is the queue-level summary of the per-instruction operand domains of §5; those domains are the primary statement (E9).
 
 Control instructions (`LOOP`, `ENDLOOP`, `FINISH`, `SET*`) are executed by the front end and affect all queues.
 
@@ -64,12 +68,14 @@ Tile shapes are per scratchpad (§2.2). Partial tiles are expressed by `rows_val
 | Name | Element type | Tile shape | Purpose | Written by | Read by |
 |---|---|---|---|---|---|
 | INP | BF16 | `[T_M, T_K]` | A operands: activations, P (if not in ACC), chunk inputs | LOAD, VEC, COMM | MMA, COMM |
-| WGT | BF16 | `[T_K, T_N]` | B operands: weights, K, V | LOAD, COMM | MMA, COMM |
-| ACC | FP32 | `[T_M, T_N]` | Accumulators; also holds P after in-place VEC write | MMA, VEC | VEC, STORE, MMA (A operand, §6.3), COMM |
-| VEC | FP32 or INT32 | `[T_M, T_V]` (2-D) or `[1, T_VR]` (row) | Row statistics, masks, gates, rescale factors, **index lists**, router scores | LOAD, VEC | VEC, MMA (mask/scale port), LOAD (index), STORE, COMM |
+| WGT | BF16 | `[T_K, T_N]` | B operands: weights, K, V | LOAD, VEC (`VCVT` only; E9), COMM | MMA, COMM |
+| ACC | FP32 | `[T_M, T_N]` | Accumulators; also holds P after in-place VEC write | MMA, VEC, LOAD (`LOAD.IDX` only; E9) | VEC, STORE, MMA (A operand, §6.3), COMM |
+| VEC | FP32 or INT32 | `[T_M, T_V]` (2-D) or `[1, T_VR]` (row) | Row statistics, masks, gates, rescale factors, **index lists**, router scores | LOAD, VEC, COMM (`RECV`; E9) | VEC, MMA (mask port; E9), LOAD (index), STORE, COMM |
+| STATE | FP32 | `[T_S, T_S]` | Resident recurrent state (KDA S) | MMA, VEC, LOAD (`LOAD.2D`/`LOAD.3D`; E9) | MMA, VEC |
+
+COMM entries are defined by the ISA and not implemented by the v1 core (E6, E9). The "written by / read by" columns are the scratchpad-level summary of the operand domains of §5 (E9).
 
 VEC has two tile kinds. A **2-D VEC tile** is `[T_M, T_V]` and holds per-row vectors (one value per ACC row, or a mask). A **row tile** is `[1, T_VR]` with `T_VR ≥ T_V` (v1: `T_VR = 512`) and holds one long vector: router scores over all experts, a top-k index list, an accept mask. `VTOPK` writes row tiles; `LOAD.IDX` reads them. A slot is either kind; the kind is fixed per slot by the device descriptor.
-| STATE | FP32 | `[T_S, T_S]` | Resident recurrent state (KDA S) | MMA, VEC | MMA, VEC |
 
 `T_M, T_K, T_N, T_V, T_S` and the number of tile slots per scratchpad are implementation parameters (§11). The v1 reference configuration is `T_M = 64, T_K = 128, T_N = 128, T_V = 64, T_S = 128`, with ACC additionally supporting a `[64, 512]` wide tile for MLA decode (`ACC.W`, 4 consecutive ACC slots treated as one tile by `MMA` with `wide=1`).
 
@@ -120,6 +126,7 @@ Rules:
 - `STORE.*` supports `bf16`, `f32` and `i32` destinations in v1 (`i32` for index rows and counts), plus `f4.r16` for writing new KV entries (quantization on egress, scale computed per 16 channels, round-to-nearest-even).
 - The DRAM layout for each block-scaled format is normative and given in Appendix A. Padding to 64-byte rows is mandatory for formats used with `LOAD.IDX` (§6.1).
 - Dequantized values are exact BF16 roundings of `x × scale`; the simulator is the reference.
+- *Open (E9):* §5.1 permits an ACC destination for `LOAD.IDX` ("an ACC/VEC destination keeps FP32"), but no row of the table above lists ACC as an allowed destination. Which qualifiers are legal for `LOAD.IDX` into ACC is not specified; E9 does not decide it.
 
 ---
 
@@ -133,6 +140,8 @@ Operand notation: `tref` tile reference; `region` DRAM descriptor; `imm` immedia
 |---|---|---|
 | `LOAD.2D dst, region, q, rows_valid, cols_valid` | dst ∈ INP/WGT/VEC/STATE | Copy a `[rows_valid, cols_valid]` block from DRAM into `dst`, converting per `q`. |
 | `LOAD.3D dst, region, q, rows_valid, cols_valid` | as above | As `LOAD.2D` with a third stride (head/page dimension). |
+
+`LOAD.2D` and `LOAD.3D` also carry encoded `row0` and `col0` fields (§12). Their addressing meaning is not specified in v0.1 (open item G-4; §8.6.4); E9 records only that they exist.
 | `LOAD.IDX dst, region, idx, q, nrows, row_bytes, col0, cols_valid` | dst ∈ INP/WGT/ACC/VEC; idx ∈ VEC (i32 row tile) | Row gather, §6.1. `col0`/`cols_valid` select the column window of each gathered row that lands in `dst`. Rows are rounded to BF16 only for INP/WGT; an ACC/VEC destination keeps FP32 (partial-sum combine). |
 
 ### 5.2 STORE queue
@@ -141,6 +150,8 @@ Operand notation: `tref` tile reference; `region` DRAM descriptor; `imm` immedia
 |---|---|---|
 | `STORE.2D src, region, q, rows_valid, cols_valid` | src ∈ ACC/VEC | Write a tile to DRAM, converting per `q`. |
 | `STORE.IDX src, region, idx, q, nrows, row_bytes` | src ∈ ACC/VEC; idx ∈ VEC | Row scatter; same index semantics as `LOAD.IDX`. No ordering among rows; duplicate indices are undefined. |
+
+`STORE.2D` also carries encoded `row0` and `col0` fields (§12), whose addressing meaning is not specified in v0.1 (open item G-4; E9).
 
 ### 5.3 VEC queue
 
@@ -159,6 +170,8 @@ Index tiles are ordinary VEC tiles of type `i32` written by `VTOPK` (or loaded b
 | `VTOPK idx, val, src, k, axis` | idx, val ∈ VEC (i32, f32); src ∈ ACC | Top-k along `axis`; writes indices (row-relative or absolute per `SETBASE`) and values. `k ≤ T_V`. |
 | `VCOUNT r, idx, bound` | r ∈ R; idx ∈ VEC | Count entries of `idx` in `[0, bound)`; writes a front-end register for `LOOP`. |
 | `VSEL dst, a, b, mask` | VEC/ACC | Select. |
+| `VNEG src` (E9) | src ∈ ACC/VEC in place | `src = −src` for every element of the valid region: IEEE 754 *negate*, which inverts the sign bit and leaves every other bit unchanged (NaN and ±0 included; exact, no rounding). The valid region is unchanged. Its effect on the `P-ready` attribute of an ACC tile is that of any VEC write into ACC, which v0.1 does not yet specify (open item TS-1). |
+| `VFILL dst, imm, rows_valid, cols_valid` (E9) | **not specified** | Encoded (§12, opcode 27). Its operand domain, written extent and tile-state effects are not specified; it is *encoded-undocumented* (E9). An encodable `VFILL` is not thereby a conformant executable instruction. |
 | `VEXP2 t` / `VRCP t` / `VLOG2 t` / `VSIGMOID t` | t ∈ ACC/VEC in place | SFU ops; accuracy ≤ 2 ulp BF16 after convert. `VEXP2` optionally fuses `VSUB` (`VEXP2 t, vec` computes `exp2(t − vec[r])`) and `VROWSUM` (`VEXP2.SUM t, vec, dst`). |
 
 ### 5.4 MMA queue
@@ -544,7 +557,7 @@ Recorded here so the freeze reflects them; details in the TCTA repository's `doc
 
 ## 16. Errata
 
-E1–E7 were issued against AIX v0.1.5 and are part of AIX v0.1.0; they are kept as the record of why the text reads as it does. E8 is the first erratum against AIX v0.1.0 and defines specification revision v0.1.0-E8. New errata start at E9.
+E1–E7 were issued against AIX v0.1.5 and are part of AIX v0.1.0; they are kept as the record of why the text reads as it does. E8 is the first erratum against AIX v0.1.0 and defines specification revision v0.1.0-E8; E9 defines v0.1.0-E9. New errata start at E10.
 
 | # | Date | Kind | Change |
 |---|---|---|---|
@@ -554,8 +567,9 @@ E1–E7 were issued against AIX v0.1.5 and are part of AIX v0.1.0; they are kept
 | E3 | 2026-10-28 | text (§8.5) | Sync instructions cost no *issue* slot at the queue; their *dispatch* cost at the front end is implementation-defined (v0 core: 3 cycles per stream word, like any word). |
 | E4 | 2026-10-28 | text (§8.4) | The `UNTOKENED_*` checks are on the operand **reference** at issue, not on bytes read: an instruction that names an untokened tile faults even if its valid region is empty and no data is read. The RTL token checker takes operand tiles at issue for this reason. |
 | E6 | 2026-10-28 | text (settled by the v0 RTL, consistent with the spec) | `MMA` with `K = 0` is `BAD_SHAPE`; `K > 128` is `BAD_SHAPE` under `fixed48` (the window assumes ≤ 128 products; the compiler splits K). `LOAD.IDX` on block-scaled formats and `STORE.2D f4.r16` were `BAD_QUALIFIER` in the v0 core and are implemented in phase 8 K1 (both are on the V4.1-Flash KV path). `SEND`/`RECV` are `BAD_OPCODE` until COMM exists. `VROWMAX` uses the `+0 > −0` tie rule (`np.maximum`). |
-| E7 | 2026-10-29 | text (§1, §2.2, §5 are normative for hardware) | The scratchpad access table (which queue reads and writes which scratchpad: §1's queue table, §2.2's "written by / read by" columns, and the per-instruction operand domains in §5) is **hardware**: the v1 core instantiates exactly the 12 reading and 12 writing (scratchpad, client) pairs the table names (`aix_pkg::SP_READERS / SP_WRITERS`), and the bank-arbiter proof covers that set. An instruction or extension that reads or writes a scratchpad outside the table is an ISA change (new erratum) that also extends the table; the RTL faults it in simulation. Removing the unused pairs was worth 31 k LUTs (phase 8 L2), which is why the table is now load-bearing. |
+| E7 | 2026-10-29 | text (§1, §2.2, §5 are normative for hardware) | The scratchpad access table (which queue reads and writes which scratchpad: §1's queue table, §2.2's "written by / read by" columns, and the per-instruction operand domains in §5) is **hardware**: the v1 core instantiates exactly the 12 reading and 12 writing (scratchpad, client) pairs the table names (`aix_pkg::SP_READERS / SP_WRITERS`), and the bank-arbiter proof covers that set. An instruction or extension that reads or writes a scratchpad outside the table is an ISA change (new erratum) that also extends the table; the RTL faults it in simulation. Removing the unused pairs was worth 31 k LUTs (phase 8 L2), which is why the table is now load-bearing. *Amended by E9 (AT-6): the architectural content of this erratum is the (scratchpad, queue) permission set; client and port counts are v1 implementation facts.* |
 | E8 | 2026-12-18 | clarification (§1, §5.6, §5.7, §8.1, §8.2, §8.4, §8.5, §10, §11.2; new §8.6). No instruction, opcode, edge or encoding change | Defines the events of an instruction (issue and completion; token publication, consumption and retirement), the producer-prefix rule for `PUSH`, happens-before by queue order and matched tokens with transitive chains, and DRAM ordering: accessed bytes and footprint bounds, store visibility at completion, load completion as finished sampling, program order of overlapping stores in the STORE queue, and the obligation to order cross-queue read-after-write and write-after-read pairs. §8.2's "once per write" wording becomes cumulative for tiles and DRAM. A successful `FINISH` implies every store has completed; a fault does not roll back completed stores and leaves bytes an incomplete store may have modified unspecified. Scope: one program on one core, and successive programs on that core under stated conditions; nothing for the host, other cores, COMM, translation aliases or durability. Adds the simulator/verifier diagnostic `UNORDERED_DRAM_ACCESS` (not a fault code). Reason: tokens were defined over tiles only and completion was undefined, so a stream missing a STORE→LOAD dependency passed the simulator's checks and read stale data (found by aix-compiler C2.1-R). Acceptance of this contract is not evidence that an implementation conforms: the open implementation obligations are recorded in `docs/review/E8-decision-record.md`. |
+| E9 | 2026-12-18 | access-table reconciliation (§1, §2.2, §4, §5.1, §5.2, §5.3, E7). No instruction, opcode, field, edge or encoding change | **Clarified existing permissions**, each already granted by an instruction in §5: AT-1 WGT is written by VEC through `VCVT` only (§5.3; v0.1.3 "ACC→WGT/INP move"); AT-2 ACC is written by LOAD through `LOAD.IDX` only, `LOAD.2D`/`LOAD.3D` into ACC remain illegal (§5.1; v0.1.2 "f32 gathers into ACC"); AT-3 STATE is written by LOAD through `LOAD.2D`/`LOAD.3D` (§1, §5.1); AT-4 VEC is written by COMM through `RECV` (§1, §5.5); AT-5 the COMM accesses are defined and identified as not implemented in v1 (E6). The queue and scratchpad tables of §1 and §2.2 become summaries of the per-instruction operand domains of §5. **E7 clarified** (AT-6): E7's architectural content is the set of (scratchpad, queue) permissions; the number of physical clients, ports or pairs an implementation instantiates is not an ISA invariant. **Editorial** (AT-9): v1 MMA reads VEC for masks only (no scale operand exists in v1; `MMA.MX` is reserved, §13); the §2.2 table, which a paragraph split in two, is rejoined. **Newly established** (AT-7): `VNEG` operand domain ACC/VEC in place, IEEE 754 negate over the valid region, valid region unchanged; its `P-ready` effect stays open (TS-1). **Recorded as open, not decided**: `VFILL` is encoded-undocumented (AT-7); `row0`/`col0` of `LOAD.2D`/`LOAD.3D`/`STORE.2D` exist and have no specified addressing meaning (AT-8, G-4); the legal qualifier for `LOAD.IDX` into ACC (§4). Implemented RTL behaviour was used as evidence only, never as the basis of a permission. Decision record: `docs/review/E9-decision-record.md`. |
 
 Numbering note: the table is in erratum order, not date order.
 
