@@ -2,6 +2,8 @@
 
 Status: **v0.1.0, frozen**. Date: 2026-12-06. Changes from here need a numbered erratum in §16.
 
+Specification revision: **v0.1.0-E8** (2026-12-18): erratum E8 applied (§8.6, with consequent edits to §1, §5.6, §5.7, §8.1, §8.2, §8.4, §8.5, §10, §11.2). The text before E8 is the specification at commit `773075f`, which remains revision v0.1.0 and keeps its meaning. E8 changes no instruction, opcode, token edge or binary encoding; the encoding version (1) and `ISA_VERSION` (0.1.0) are unchanged. Binary compatibility does not imply an unchanged conformance status: a stream with an unordered DRAM conflict (§8.6.4) encodes and executes as before and is not conformant under v0.1.0-E8.
+
 Provenance: AIX ISA v0.1.0 is the TCTA ISA v0.1.5 (Gate 1 frozen 2026-10-29) with errata E1–E7 applied, carried into the verda-silicon repositories under the AIX name. The TCTA version history (v0.1.1 `LOOP r, step`, the `VGATE` ACC operand and the `i32` store qualifier; v0.1.2 per-level loop increments, LOAD↔STORE edges, f32 gathers into ACC, the free-sync issue rule; v0.1.3 the ACC→WGT/INP move, `VCOPY`, the multiplicative mask mode, ACC-resident masks, row-offset writes into STATE/ACC; v0.1.4 the §11 descriptor after the cycle model; v0.1.5 config C as 4 cores × one 64×64 array, the arbiter policy, SFU lanes, the gather window) is summarised in §15; the phase reports it cites live in the TCTA repository. The normative encoding is `python/aix_isa/encoding.py` in aix-isa; the functional simulator is aix-sim; the v1 core is aix-rtl.
 Owner: aix-isa. Consumers: aix-sim (functional simulator, cycle model), aix-compiler (tensorize + token insertion), aix-rtl, aix-runtime.
 
@@ -41,7 +43,7 @@ Control instructions (`LOOP`, `ENDLOOP`, `FINISH`, `SET*`) are executed by the f
 
 There is **no implicit ordering** between queues. A read of a tile written by another queue without an intervening token pair is a programming error; the functional simulator faults on it (§8.4), the RTL may return stale data.
 
-Within one queue, instructions execute in program order and later instructions observe earlier ones.
+Within one queue, instructions execute in program order and later instructions observe earlier ones. This includes DRAM (§8.6.4). An implementation may overlap instructions of one queue where that cannot be observed (§8.6.2). Order between instructions of different queues, DRAM accesses included, exists only where tokens establish it (§8.6.3).
 
 ---
 
@@ -184,10 +186,10 @@ v1 hardware emulates the link through DRAM between two accelerator instances; th
 
 | Instruction | Semantics |
 |---|---|
-| `PUSH q_from → q_to` | Enqueue one token on the FIFO from `q_from` to `q_to`. Issued in `q_from`'s stream after the producing instruction. |
+| `PUSH q_from → q_to` | Enqueue one token on the FIFO from `q_from` to `q_to`. Issued in `q_from`'s stream after the producing instruction. The token becomes consumable as §8.6.2 defines. |
 | `POP q_to ← q_from` | Dequeue one token; blocks `q_to` until available. Issued in `q_to`'s stream before the consuming instruction. |
 
-Valid edges are listed in §8.1. A token carries no payload; it is a promise that the next tile the consumer was told about is ready (or free).
+Valid edges are listed in §8.1. A token carries no payload; it is a promise that the next tile the consumer was told about is ready (or free). Precisely (§8.6, erratum E8): it certifies that every work instruction before its `PUSH` in the producer queue has completed and every earlier `PUSH`/`POP` of that queue has retired.
 
 ### 5.7 Control (front end)
 
@@ -197,7 +199,7 @@ Valid edges are listed in §8.1. A token carries no payload; it is a promise tha
 | `SETSCALE r, imm` | Softmax scale, etc. |
 | `SETBASE r, imm64` | Base for absolute indices produced by `VTOPK`. |
 | `SETMASK r, imm` | Band width / tile mask select. |
-| `FINISH` | All queues drain; all token FIFOs must be empty (§8.3); status written. |
+| `FINISH` | All queues drain: every work instruction has completed and every `PUSH`/`POP` has retired (§8.6.5); all token FIFOs must be empty (§8.3); status written. |
 
 ---
 
@@ -276,18 +278,26 @@ Tokens flow only along these edges. Each edge is a FIFO; depth is an implementat
 | COMM → MMA, COMM → VEC | received tile is full | expert inputs, combine partials |
 | MMA → COMM, VEC → COMM | tile ready to send / bank free to receive | dispatch, combine |
 | LOAD → COMM | tile loaded for send | — |
-| LOAD → STORE, STORE → LOAD | a loaded index row or tile is consumed directly by `STORE.IDX`/`STORE.2D`; STORE releases it | scatter index rows, pass-through copies |
+| LOAD → STORE, STORE → LOAD | a loaded index row or tile is consumed directly by `STORE.IDX`/`STORE.2D`; STORE releases it. Also: a DRAM access of the producer has completed (§8.6.4) | scatter index rows, pass-through copies, DRAM round trips |
 
 Any `PUSH`/`POP` on an edge not in this table is an encoding error.
 
-### 8.2 The two obligations
+The "Meaning" column describes what a token on the edge is typically used to say. What every token guarantees, whatever the edge, is defined in §8.6.
 
-1. **Full before read.** A queue may read a tile only after `POP`ping on the edge from the tile's most recent writer, once per write.
-2. **Free before overwrite.** A queue may overwrite a tile only after `POP`ping on the edge from every reader that the compiler scheduled against the previous contents, once per such reader.
+### 8.2 The obligations
+
+Obligations 1, 2 and 4 are stated with *happens-before* (§8.6.3). They are cumulative (erratum E8, replacing the earlier "once per write" / "once per such reader" wording): every conflicting access must be ordered, and one token may discharge any number of obligations that the producer prefix it certifies, and transitive ordering, cover. A direct edge between the two queues is not required where a chain of legal edges establishes the order.
+
+1. **Full before read.** A queue may read a tile only when the tile's most recent write, if made by another queue, happens-before the read.
+2. **Free before overwrite.** A queue may overwrite a tile only when every read of the previous contents by another queue that the compiler scheduled happens-before the overwrite.
 
 Tokens are counted, not named. The compiler guarantees that the k-th `POP` on an edge corresponds to the k-th `PUSH`, and that the tile each side has in mind is the same. The hardware does not check this; the simulator does (§8.4).
 
 3. **Per-edge FIFO order.** Because tokens carry no tile identity, the consumer's `POP`s on an edge must occur in the same order as the producer's `PUSH`es of the tokens they stand for. A dependency analysis that emits pops in consumer program order can violate this when one producer feeds two consumer sites in reverse order (found in the TCTA TileLang FA prototype: "S ready (k+1)" popped before "O ready (k)"); the compiler must reorder such pops earlier. Moving a pop earlier is always safe; moving it later is not. Tile-tagged dependencies (scoreboard mode, §13) remove this obligation in v2.
+
+4. **Ordered before a conflicting DRAM access** (erratum E8). For every pair of conflicting DRAM accesses in different queues, the access intended to be first must happen-before the other (§8.6.4).
+
+Tile validity (§6.2), the legal access domains (§1, §2.2, §5, erratum E7), FIFO capacity (§8.1), per-edge FIFO order (obligation 3) and deadlock freedom (§8.3) are unchanged by the cumulative reading.
 
 ### 8.3 Termination and deadlock
 
@@ -297,7 +307,7 @@ Tokens are counted, not named. The compiler guarantees that the k-th `POP` on an
 
 ### 8.5 Issue cost of SYNC
 
-`PUSH` and `POP` do not occupy an issue slot. A queue retires every leading `PUSH`/`POP` that can proceed in the same cycle as its next work instruction, and a `POP` costs time only while it blocks. In hardware this is the queue's dependency check, not an instruction; an encoding may fold the sync fields into the work instruction (§12). The functional simulator follows this rule so that its step count is a first-order issue-slot proxy (MMA queue: one GEMM per step when not blocked).
+`PUSH` and `POP` do not occupy an issue slot. A queue retires every leading `PUSH`/`POP` that can proceed in the same cycle as its next work instruction, and a `POP` costs time only while it blocks. In hardware this is the queue's dependency check, not an instruction; an encoding may fold the sync fields into the work instruction (§12). The functional simulator follows this rule so that its step count is a first-order issue-slot proxy (MMA queue: one GEMM per step when not blocked). A `PUSH` "can proceed" only when the condition of §8.6.2 holds (erratum E8); it still occupies no issue slot.
 
 ### 8.4 Simulator obligations
 
@@ -309,6 +319,80 @@ The functional simulator tracks, per tile slot, its last writer queue and a set 
 - `LOAD.IDX` / `STORE.IDX` with an index out of range or an index tile with fewer valid entries than `nrows` (`IDX_RANGE`, `IDX_SHORT`).
 
 A kernel that passes the simulator with these checks enabled is **conformant**; RTL is tested only with conformant streams.
+
+Erratum E8 adds:
+
+- **Unordered DRAM conflicts.** In conformance-checking mode the reference simulator detects a pair of conflicting DRAM accesses (§8.6.4) that happens-before (§8.6.3, transitive chains included) does not order, and reports `UNORDERED_DRAM_ACCESS`. A run with this diagnostic is not reported as a conformant success. The simulator decides on the bytes actually accessed. A static verifier may report the same identifier for footprints it knows exactly; an overlap of conservative footprint bounds is a *potential* conflict and must be reported as such, not as an observed one.
+- `UNORDERED_DRAM_ACCESS` is a simulator and verifier diagnostic identifier. It is not a fault code of §10, does not appear in the status word, and hardware is not required to detect the condition.
+- A kernel with an unordered DRAM conflict is not conformant, whether or not a particular simulator version detects it.
+- The tile checks above are sufficient, not necessary: they test for a `POP` on the direct edge from the other queue. A tile access ordered only through a chain of edges satisfies §8.2 and may still be rejected by them.
+
+### 8.6 Completion, token effect and memory ordering (erratum E8)
+
+This section applies to the instruction instances of one program on one core, as dispatched (a loop body contributes one instance per iteration). Its scope is limited by §8.6.6.
+
+#### 8.6.1 Events
+
+| Instruction | Events |
+|---|---|
+| work instruction | **issue**: its queue hands it to the execution unit. **Completion**: all of its architectural effects have taken place — every scratchpad element and tile attribute it writes is observable by any instruction of the same core issued afterwards; every DRAM read it performs has sampled memory; every DRAM write it performs is visible as §8.6.4 defines; every front-end register it writes holds its value. |
+| `PUSH` | **publication**: its token becomes consumable on the edge. **Retirement**: the token has been published and accepted by the edge FIFO, and the `PUSH` leaves its queue; not earlier than its publication (§8.1: a `PUSH` to a full FIFO stalls). |
+| `POP` | **consumption**: it dequeues one token. **Retirement**: it leaves its queue, not earlier than its consumption. |
+
+Dispatch (the front end placing an instruction in its queue) precedes all of these and implies none of them. The time between any two events is implementation-defined. Completion is not program retirement, and neither implies visibility outside the core.
+
+#### 8.6.2 Ordering guarantees within a queue and across a token
+
+For instructions of one queue, in stream order:
+
+1. A work instruction is issued not earlier than the issue of every preceding work instruction and the retirement of every preceding `POP`.
+2. The token of a `PUSH` is published not earlier than the completion of every preceding work instruction and the retirement of every preceding `PUSH` and `POP` (the *producer-prefix rule*).
+3. For two work instructions `x` before `y`, the effects on any state that both access and at least one writes are as if `x` completed before `y` was issued.
+
+For an edge:
+
+4. The k-th `POP` on an edge consumes the token of the k-th `PUSH` on that edge, not earlier than that token's publication.
+
+Work instructions of one queue need not complete in program order. An implementation may overlap them, and may complete them in any order, provided guarantees 1–4 hold. Whether a `PUSH` that has not yet retired holds back the work instructions behind it is implementation-defined, except that a `PUSH` to a full FIFO stalls its queue (§8.1).
+
+#### 8.6.3 Happens-before
+
+*Happens-before* is the transitive closure, over instruction instances, of:
+
+- **queue order**: `x` precedes `y` in the same queue's stream;
+- **matched-token order**: the k-th `PUSH` on an edge and the k-th `POP` on that edge.
+
+If a work instruction `x` happens-before a work instruction `y` through a chain that contains at least one matched token, then `x` completes before `y` is issued. If the chain is queue order alone, guarantee 3 of §8.6.2 applies.
+
+The chain may pass through any number of queues along legal edges; no direct edge between the queues of `x` and `y` is required. It holds when a `POP` is followed by a `PUSH` with no work instruction between them: by guarantee 2 that `PUSH` is published only after the `POP` has retired, so the order carries through.
+
+A token is counted, not named. It certifies the whole prefix of its producer queue's stream, and one token may therefore discharge any number of obligations (§8.2) on instructions that precede its `PUSH`, tile and DRAM alike.
+
+#### 8.6.4 DRAM accesses
+
+**Accessed bytes.** A `LOAD.*` or `STORE.*` instance accesses a set of DRAM bytes, identified by device virtual address from its region descriptor as the front end presents it (a loop-variant base included, §12). The set contains the data elements the instruction reads or writes, bounded by the valid region (§6.2), together with every scale byte and every format-padding byte that the qualifier makes the DMA read or write (§4, Appendix A), wherever `scales_base` places them. For `LOAD.IDX` / `STORE.IDX` the rows are those the index tile selects when the instruction executes; a skipped row (index −1) accesses no DRAM.
+
+**Footprint bound.** A compiler or verifier that cannot determine the accessed bytes may use any superset of them. For an indexed access, the rows addressable by indices in `[0, region.shape[0])` are such a bound. A bound is not a statement of effect: an instruction does not read or write every byte of its bound, and a `STORE.IDX` writes only the rows its indices select.
+
+This erratum does not complete the addressing rules of the instruction forms whose rules §3 and §5 leave open (the third dimension of `LOAD.3D`, zero strides in a store, accesses beyond `region.shape`). For those forms this section governs whatever bytes the instruction accesses and does not define which bytes those are.
+
+1. **Store visibility.** When a `STORE.*` completes, every byte it wrote holds the stored value for every `LOAD.*` of the same core issued after that completion, until a later write changes it.
+2. **Load completion.** When a `LOAD.*` completes it has finished sampling DRAM: no `STORE.*` issued after that completion affects the data it delivered.
+3. **Same queue.** `STORE.*` instructions whose accessed bytes overlap take effect in program order: once both have completed, the overlapping bytes hold the later instruction's values. The treatment of duplicate indices within one `STORE.IDX` is unchanged (§5.2: undefined). `LOAD.*` instructions do not modify DRAM and need no order among themselves.
+4. **Conflict and obligation.** Two DRAM accesses *conflict* when their accessed bytes overlap and at least one is a `STORE.*`. Conflicting accesses in different queues are a read-after-write pair (a `STORE.*` intended first, then a `LOAD.*`) or a write-after-read pair (the reverse). For every such pair the stream must make the access intended to be first happen-before the other (§8.2 obligation 4). The `STORE → LOAD` and `LOAD → STORE` edges may carry the token, as may any chain of legal edges; DRAM and tile tokens on one edge share its FIFO, and §8.2 obligation 3 applies to them together. A compiler that works from footprint bounds must order every pair whose bounds overlap.
+5. **Unordered conflict.** If the obligation is not met, the bytes the `LOAD.*` observes in the overlap are unspecified. This is a programming error. It is not a hardware fault, and hardware is not required to detect it (§8.4).
+
+#### 8.6.5 `FINISH` and faults
+
+`FINISH` succeeds (status `ok`) only when every work instruction of every queue has completed, every `PUSH` and `POP` has retired, and every token FIFO is empty (§8.3). A successful `FINISH` therefore establishes, for every `STORE.*` of the program, the same-core visibility of §8.6.4.
+
+When a fault stops the queues (§10), a `STORE.*` that had completed is not rolled back by the fault. Bytes that an incomplete `STORE.*` may have modified are unspecified. No store is atomic, no rollback is provided, and nothing here is a fault-recovery guarantee. Fault codes and the status word are unchanged.
+
+#### 8.6.6 Scope
+
+§8.6 orders the instructions of one program on one core. It extends to successive programs on that core only as follows: a `LOAD.*` of a later program observes the stores of an earlier program that ended with a successful `FINISH`, provided both programs reach the bytes through the same address mapping and the memory has not, in between, been modified by or passed to the ownership of anything outside this scope.
+
+§8.6 defines no ordering and no visibility with respect to: the host; other cores, including cores that share the DMA channels (§11.2); other chips and `SEND` / `RECV`, including the v1 link emulated through DRAM (§5.5); distinct virtual address ranges that address translation maps to the same memory (§3); durability. `FINISH` is not a release fence for the host, another core or the system. These remain obligations of the system outside ISA v0.1.
 
 ---
 
@@ -333,7 +417,9 @@ A kernel that passes the simulator with these checks enabled is **conformant**; 
 | `PAGE_FAULT` | DMA translation |
 | `BAD_EDGE`, `BAD_QUALIFIER`, `BAD_SHAPE` | decode |
 
-Hardware faults stop all queues; the host reads status and resets.
+Hardware faults stop all queues; the host reads status and resets. The state of DRAM after a fault is described in §8.6.5.
+
+`UNORDERED_DRAM_ACCESS` (§8.4) is a simulator and verifier diagnostic identifier, not a fault code: it has no status-word encoding and is not in the table above.
 
 ---
 
@@ -374,7 +460,7 @@ For 8 KB WGT tiles at config C that is ≥ 12 slots per stream, which is why the
 
 ### 11.2 Cores
 
-A core is one instruction stream with its own five queues, scratchpads and token FIFOs. Cores share the DMA channels through an arbiter and nothing else; there is no inter-core token edge in v1 (cross-core dependencies go through DRAM or, in v2, through COMM). A chip with `c` cores runs `c` independent programs, which is the second lever on bytes in flight and the natural unit for expert parallelism within a chip (each core streams different experts). Phase 6 decided config C as 4 cores × one array: decode tiles are serial chains (softmax, accumulation, SFU) that one in-order stream cannot spread over four arrays, while four streams hide each other's chains against the channels. η_bw for the MoE decode tile moved 0.146 → 0.644 (two thirds from cores, a quarter from the ring, the rest from striping/broadcast/FIFO); Module 0 replica size 255 → 58 chips, $0.249 → $0.096 per Mtoken, within 10 % of the original planning placeholders.
+A core is one instruction stream with its own five queues, scratchpads and token FIFOs. Cores share the DMA channels through an arbiter and nothing else; there is no inter-core token edge in v1 (cross-core dependencies go through DRAM or, in v2, through COMM; this names a data path, and the ISA does not order DRAM accesses of different cores, §8.6.6). A chip with `c` cores runs `c` independent programs, which is the second lever on bytes in flight and the natural unit for expert parallelism within a chip (each core streams different experts). Phase 6 decided config C as 4 cores × one array: decode tiles are serial chains (softmax, accumulation, SFU) that one in-order stream cannot spread over four arrays, while four streams hide each other's chains against the channels. η_bw for the MoE decode tile moved 0.146 → 0.644 (two thirds from cores, a quarter from the ring, the rest from striping/broadcast/FIFO); Module 0 replica size 255 → 58 chips, $0.249 → $0.096 per Mtoken, within 10 % of the original planning placeholders.
 
 ## 12. Encoding (normative; `python/aix_isa/encoding.py` in aix-isa is the reference implementation)
 
@@ -458,7 +544,7 @@ Recorded here so the freeze reflects them; details in the TCTA repository's `doc
 
 ## 16. Errata
 
-E1–E7 were issued against AIX v0.1.5 and are part of AIX v0.1.0; they are kept as the record of why the text reads as it does. New errata start at E8.
+E1–E7 were issued against AIX v0.1.5 and are part of AIX v0.1.0; they are kept as the record of why the text reads as it does. E8 is the first erratum against AIX v0.1.0 and defines specification revision v0.1.0-E8. New errata start at E9.
 
 | # | Date | Kind | Change |
 |---|---|---|---|
@@ -469,6 +555,7 @@ E1–E7 were issued against AIX v0.1.5 and are part of AIX v0.1.0; they are kept
 | E4 | 2026-10-28 | text (§8.4) | The `UNTOKENED_*` checks are on the operand **reference** at issue, not on bytes read: an instruction that names an untokened tile faults even if its valid region is empty and no data is read. The RTL token checker takes operand tiles at issue for this reason. |
 | E6 | 2026-10-28 | text (settled by the v0 RTL, consistent with the spec) | `MMA` with `K = 0` is `BAD_SHAPE`; `K > 128` is `BAD_SHAPE` under `fixed48` (the window assumes ≤ 128 products; the compiler splits K). `LOAD.IDX` on block-scaled formats and `STORE.2D f4.r16` were `BAD_QUALIFIER` in the v0 core and are implemented in phase 8 K1 (both are on the V4.1-Flash KV path). `SEND`/`RECV` are `BAD_OPCODE` until COMM exists. `VROWMAX` uses the `+0 > −0` tie rule (`np.maximum`). |
 | E7 | 2026-10-29 | text (§1, §2.2, §5 are normative for hardware) | The scratchpad access table (which queue reads and writes which scratchpad: §1's queue table, §2.2's "written by / read by" columns, and the per-instruction operand domains in §5) is **hardware**: the v1 core instantiates exactly the 12 reading and 12 writing (scratchpad, client) pairs the table names (`aix_pkg::SP_READERS / SP_WRITERS`), and the bank-arbiter proof covers that set. An instruction or extension that reads or writes a scratchpad outside the table is an ISA change (new erratum) that also extends the table; the RTL faults it in simulation. Removing the unused pairs was worth 31 k LUTs (phase 8 L2), which is why the table is now load-bearing. |
+| E8 | 2026-12-18 | clarification (§1, §5.6, §5.7, §8.1, §8.2, §8.4, §8.5, §10, §11.2; new §8.6). No instruction, opcode, edge or encoding change | Defines the events of an instruction (issue and completion; token publication, consumption and retirement), the producer-prefix rule for `PUSH`, happens-before by queue order and matched tokens with transitive chains, and DRAM ordering: accessed bytes and footprint bounds, store visibility at completion, load completion as finished sampling, program order of overlapping stores in the STORE queue, and the obligation to order cross-queue read-after-write and write-after-read pairs. §8.2's "once per write" wording becomes cumulative for tiles and DRAM. A successful `FINISH` implies every store has completed; a fault does not roll back completed stores and leaves bytes an incomplete store may have modified unspecified. Scope: one program on one core, and successive programs on that core under stated conditions; nothing for the host, other cores, COMM, translation aliases or durability. Adds the simulator/verifier diagnostic `UNORDERED_DRAM_ACCESS` (not a fault code). Reason: tokens were defined over tiles only and completion was undefined, so a stream missing a STORE→LOAD dependency passed the simulator's checks and read stale data (found by aix-compiler C2.1-R). Acceptance of this contract is not evidence that an implementation conforms: the open implementation obligations are recorded in `docs/review/E8-decision-record.md`. |
 
 Numbering note: the table is in erratum order, not date order.
 
