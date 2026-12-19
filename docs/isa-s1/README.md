@@ -17,6 +17,8 @@ v0.1.0-E9). Stop point: **S1-d and S1-e are not started; nothing here is merged 
 | **Priority: K-3 disposition record (`MMA` with N = 0); owner decisions in §7** | `k3-mma-n0-disposition.md` |
 | **K-3 proposed normative clarification (standalone; for wording review)** | `k3-mma-n0-clarification.md` |
 | **K-3 handoff to the RTL owner (repair gate released)** | `k3-rtl-handoff.md` |
+| **M2-B P1: ISA dispositions of the E10/E11 dependencies; proposed provisional authorization PA-1 to PA-3; architecture r1.1 record** | `fa-clarification/p1-isa-dependency-dispositions.md` |
+| **Reset and recovery: instruction-visible questions for the architecture owner (RC-1 to RC-8)** | `reset-recovery-coordination.md` |
 | S1-d, S1-e plans; X-1 to X-9 conformance plan | `s1d-s1e-and-conformance-plans.md` |
 | Compiler, RTL, simulator and checker-owner handoffs | `owner-handoffs.md` |
 | Execution ledger | below |
@@ -51,8 +53,10 @@ plan §7 with its disposition.
 | S1-D8 | accept `isa_encoding.json` as authoritative in scope; amend the spec's provenance sentence at merge | ISA |
 | S1-D9 | errata for TS-1 (`P-ready` clearing) and TS-2 (valid-region effects): wording proposed in `fa-clarification/proposed-E11-s1d9.md` | ISA |
 | S1-D10 | rulings on M-1 to M-6 and Q-1; they block releasing the affected records as normative | ISA |
-| S1-D11 | schema review before 1.0 (checklist SC-1 to SC-9 in `s1c-review-package.md`) | ISA, compiler, simulator |
-| K-3 | historical status: unspecified (accepted). Approved: legal zero-work form, `acc` unchanged (D-K1 to D-K4). Wording under review: `k3-mma-n0-clarification.md` (K-R1, K-R2). RTL repair gate released (`k3-rtl-handoff.md`) | ISA wording; RTL |
+| S1-D11 | schema review before 1.0 (checklist SC-1 to SC-10 in `s1c-review-package.md`) | ISA, compiler, simulator |
+| K-3 | historical status: unspecified (accepted). Approved: legal zero-work form for established forms; `acc` data, valid region and `P-ready` unchanged; ordering classification as for N ≥ 1 (D-K1 to D-K4, K-R1, K-R2). Final wording review: `k3-mma-n0-clarification.md` revision 2 and E11 amendment A-K1. RTL repair gate released (`k3-rtl-handoff.md`) | ISA wording; RTL |
+| M2-B P1 ISA gate | grant or decline PA-1 to PA-3 (`fa-clarification/p1-isa-dependency-dispositions.md` §3), or accept the E11 text; PA-4 declined; G-4 not authorized | ISA |
+| Reset and recovery | RC-1 to RC-8; architecture owner first (`reset-recovery-coordination.md`) | architecture, ISA |
 | AT-7 | `VFILL` domain, immediate, extent and state effects (proposal attached); `aixc` emits `VFILL` today | ISA, compiler |
 | M-8, NC-1 to NC-10 (dispositions: `fa-clarification/nc-decision-record.md`) | §9 exact-zero rule against the 2-ulp bound; SFU, fused-form, VEC, `VCVT`, `MMA.T` and full-tile clarifications. NC-5 (order), NC-7 and NC-8 are profile decisions | ISA; architecture for the profile decisions; RTL feasibility |
 | OD-1 to OD-4, TS-3, TS-4, G-4 | operand domains, MMA result valid region, VEC kinds, addressing | ISA |

@@ -26,6 +26,8 @@
 | Updated owner handoffs | `owner-requests.md` revision 2; `../owner-handoffs.md` pointer |
 | NC dispositions of this review; corrections A-6 to A-9 | `nc-decision-record.md` §5 |
 | S1-c independent schema and migration review package (separate) | `../s1c-review-package.md` |
+| **Later:** E11 amendment A-K1 (K-3 `P-ready` exception) | `proposed-E11-s1d9.md` §0, §3 rule 2 |
+| **Later:** M2-B P1 dispositions (compiler `0fcf7c5`, architecture r1.1 `cbb0f476`); proposed PA-1 to PA-3 | `p1-isa-dependency-dispositions.md` |
 
 ## Normative-impact assessment (revision 2)
 

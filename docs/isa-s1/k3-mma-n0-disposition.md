@@ -159,3 +159,18 @@ M2-B-0 contains no N = 0 `MMA`.
   they differ by §4 of this record (`c48b762`).
 - §4 of this record is superseded by `k3-mma-n0-clarification.md`. The substantive change is D-K3.
 - All three texts are kept.
+
+## 8. Final decision addendum (review of `499260d`)
+
+| # | Decision | Effect |
+|---|---|---|
+| Historical finding and core clarification | **accepted** | unchanged |
+| K-R1 | **approved**: ordinary `MMA` access classification for token ordering. Non-accumulating: an accumulator write. Accumulating: an accumulator read and write. It requires no data access and no tile-state update | clarification revision 2, item 2 |
+| K-R2 | **approved**: `P-ready` of `acc` preserved; data, valid region and `P-ready` unchanged. The ordering write classification does not clear `P-ready` | item 4; E11 amendment A-K1 (rule 2 exception) |
+| Scope | the zero-work rule applies only to otherwise legal and established forms. It establishes nothing for `MMA.MASKED`, `row0`, `wide` or partial tiles. `MMA.T` keeps T_K = T_N. The narrow valid-region exceptions stay | item 1; `k3-rtl-handoff.md` §2 bounds the repair obligation |
+| RTL | the repair authorization remains in effect. A `P-ready` issue outside it is reported separately | `k3-rtl-handoff.md` §4 |
+| S1-c | SC-10 kept as a metadata-expressiveness limitation; no schema or metadata change | `s1c-review-package.md` |
+
+**Supersession.** Revision 1 of the clarification (`499260d`) is superseded by revision 2 where they differ. The
+revision 1 statement that `MMA.MASKED`, `row0` and `wide` are in scope is withdrawn by the scope decision. It is
+kept in the history.
