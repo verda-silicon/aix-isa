@@ -1,5 +1,7 @@
 # Errata application record: E10 to E13 (application candidate v0.1.0-E13)
 
+> **Later:** accepted as submitted, not a clean validated release, not to be merged yet; option 2 selected (`acceptance-record.md`; `../migration/E9-to-E13-metadata-migration-plan.md`).
+
 **Status. Applied on `isa-s1/implementation` for application acceptance; not merged.** Main stays at `6783f6a`
 (v0.1.0-E9). No binary encoding version, ISA encoding, `ISA_VERSION`, generated file, metadata, schema, codec or
 decoder change. No remote CI. Inputs read only: `aix-arch` `555ac006` (`docs/151`), `7aa94583` (`docs/153`);
