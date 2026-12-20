@@ -1360,9 +1360,9 @@
  "format": "aix-isa-metadata",
  "isa_version": "0.1.0",
  "schema_status": "draft",
- "schema_version": "0.1.0",
+ "schema_version": "0.2.0",
  "semantics": {
-  "description": "Draft compiler-independent semantic metadata of AIX ISA v0.1 instructions (ISA-S1 S1-c). Every fact carries a status: established facts cite the clauses they come from; unresolved and contradictory facts cite an open item and assert nothing. Not accepted; the consumer-facing schema is not frozen.",
+  "description": "Draft compiler-independent semantic metadata of AIX ISA v0.1 instructions (ISA-S1 S1-c, corrective revision against v0.1.0-E9). Every fact carries a status. Consumer rules: (1) only an established fact, with its clause basis, may be relied on; unresolved and contradictory facts cite an open item and assert nothing, whatever values they hold; not-applicable means that the attribute does not exist for the operand and asserts nothing else; (2) the absence of a fact, constraint, requirement or fault is never permission and never a statement that nothing applies, in any record, a complete record included; (3) a complete record holds no unresolved or contradictory fact among those recorded; it is not a claim that the instruction is fully specified. element_semantics holds only exact, clause-backed selection or copy rules; numerics holds clause references and never values. Modelling convention (not an ISA statement): data effects (effect, extent) and tile-state effects (valid_region, p_ready) are recorded as separate facts. Not accepted; the consumer-facing schema is not frozen.",
   "fault_classes": {
    "ACC_NOT_CONVERTED": {
     "basis": [
@@ -1473,7 +1473,7 @@
      "\u00a72.1"
     ],
     "id": "GR-1",
-    "statement": "Elements outside the valid region of a tile are undefined after the instruction that wrote it.",
+    "statement": "Elements outside the valid region are undefined after the instruction.",
     "status": "established"
    },
    {
@@ -1512,15 +1512,6 @@
    },
    {
     "basis": [
-     "\u00a72.1",
-     "\u00a76.3"
-    ],
-    "id": "GR-6",
-    "statement": "A data effect (read / write of tile elements) and a state effect (valid region, P-ready) are distinct; neither implies the other.",
-    "status": "established"
-   },
-   {
-    "basis": [
      "E7",
      "E9"
     ],
@@ -1547,8 +1538,8 @@
     "constraints": [],
     "dram": {
      "basis": [
-      "\u00a71",
-      "\u00a75"
+      "\u00a73",
+      "\u00a78.6.4"
      ],
      "class": "none",
      "status": "established"
@@ -1570,8 +1561,8 @@
     "constraints": [],
     "dram": {
      "basis": [
-      "\u00a71",
-      "\u00a75"
+      "\u00a73",
+      "\u00a78.6.4"
      ],
      "class": "none",
      "status": "established"
@@ -1594,7 +1585,8 @@
     "constraints": [
      {
       "basis": [
-       "\u00a74"
+       "\u00a74",
+       "\u00a710"
       ],
       "fault": "BAD_QUALIFIER",
       "id": "qualifier-destination",
@@ -1610,38 +1602,10 @@
       "\u00a78.6.4"
      ],
      "bytes": {
-      "basis": [
-       "\u00a76.2",
-       "\u00a78.6.4"
+      "open": [
+       "G-4"
       ],
-      "cases": [
-       {
-        "open": [
-         "G-4"
-        ],
-        "status": "unresolved",
-        "when": [
-         {
-          "field": "row0",
-          "ne": 0
-         }
-        ]
-       },
-       {
-        "open": [
-         "G-4"
-        ],
-        "status": "unresolved",
-        "when": [
-         {
-          "field": "col0",
-          "ne": 0
-         }
-        ]
-       }
-      ],
-      "default": "valid-fields",
-      "status": "established"
+      "status": "unresolved"
      },
      "class": "read",
      "footprint": "static",
@@ -1661,8 +1625,16 @@
      "PAGE_FAULT",
      "BAD_QUALIFIER"
     ],
+    "numerics": {
+     "basis": [
+      "\u00a74",
+      "\u00a79"
+     ],
+     "note": "Conversion on load (dequantization) is given by \u00a74 and \u00a79 and is not represented as data."
+    },
     "open": [
-     "G-4"
+     "G-4",
+     "TS-4"
     ],
     "operands": [
      {
@@ -1686,43 +1658,32 @@
        "status": "established"
       },
       "extent": {
-       "basis": [
-        "\u00a75.1",
-        "\u00a76.2"
+       "open": [
+        "G-4"
        ],
-       "cases": [
-        {
-         "open": [
-          "G-4"
-         ],
-         "status": "unresolved",
-         "when": [
-          {
-           "field": "row0",
-           "ne": 0
-          }
-         ]
-        },
-        {
-         "open": [
-          "G-4"
-         ],
-         "status": "unresolved",
-         "when": [
-          {
-           "field": "col0",
-           "ne": 0
-          }
-         ]
-        }
-       ],
-       "default": "valid-fields",
-       "status": "established"
+       "status": "unresolved"
       },
       "field": "dst",
       "kind": "tile",
       "name": "dst",
-      "requires": [],
+      "requires": [
+       {
+        "attribute": "kind-2d",
+        "fault": null,
+        "open": [
+         "TS-4"
+        ],
+        "status": "unresolved",
+        "when": [
+         {
+          "in": [
+           "VEC"
+          ],
+          "operand": "dst"
+         }
+        ]
+       }
+      ],
       "role": "destination",
       "slots": {
        "basis": [
@@ -1736,41 +1697,10 @@
         "status": "not-applicable"
        },
        "valid_region": {
-        "basis": [
-         "\u00a72.1",
-         "\u00a76.2"
+        "open": [
+         "G-4"
         ],
-        "cases": [
-         {
-          "open": [
-           "G-4"
-          ],
-          "status": "unresolved",
-          "when": [
-           {
-            "field": "row0",
-            "ne": 0
-           }
-          ]
-         },
-         {
-          "open": [
-           "G-4"
-          ],
-          "status": "unresolved",
-          "when": [
-           {
-            "field": "col0",
-            "ne": 0
-           }
-          ]
-         }
-        ],
-        "default": {
-         "from": "fields",
-         "rule": "replace"
-        },
-        "status": "established"
+        "status": "unresolved"
        }
       }
      }
@@ -1789,7 +1719,8 @@
     "constraints": [
      {
       "basis": [
-       "\u00a74"
+       "\u00a74",
+       "\u00a710"
       ],
       "fault": "BAD_QUALIFIER",
       "id": "qualifier-destination",
@@ -1829,8 +1760,16 @@
      "PAGE_FAULT",
      "BAD_QUALIFIER"
     ],
+    "numerics": {
+     "basis": [
+      "\u00a74",
+      "\u00a79"
+     ],
+     "note": "Conversion on load (dequantization) is given by \u00a74 and \u00a79 and is not represented as data."
+    },
     "open": [
-     "G-4"
+     "G-4",
+     "TS-4"
     ],
     "operands": [
      {
@@ -1862,7 +1801,24 @@
       "field": "dst",
       "kind": "tile",
       "name": "dst",
-      "requires": [],
+      "requires": [
+       {
+        "attribute": "kind-2d",
+        "fault": null,
+        "open": [
+         "TS-4"
+        ],
+        "status": "unresolved",
+        "when": [
+         {
+          "in": [
+           "VEC"
+          ],
+          "operand": "dst"
+         }
+        ]
+       }
+      ],
       "role": "destination",
       "slots": {
        "basis": [
@@ -1942,7 +1898,8 @@
      },
      {
       "basis": [
-       "\u00a74"
+       "\u00a74",
+       "\u00a710"
       ],
       "cases": [
        {
@@ -1987,6 +1944,7 @@
      "region_field": "region",
      "scales": {
       "basis": [
+       "\u00a74",
        "\u00a76.1",
        "Appendix A"
       ],
@@ -2016,7 +1974,7 @@
         ]
        }
       ],
-      "default": "in-row",
+      "default": "per-qualifier",
       "status": "established"
      },
      "status": "established"
@@ -2025,14 +1983,22 @@
      "IDX_RANGE",
      "IDX_SHORT",
      "PAGE_FAULT",
-     "BAD_QUALIFIER",
-     "BAD_SHAPE"
+     "BAD_QUALIFIER"
     ],
+    "numerics": {
+     "basis": [
+      "\u00a74",
+      "\u00a79"
+     ],
+     "note": "Conversion on load (dequantization) is given by \u00a74 and \u00a79 and is not represented as data."
+    },
     "open": [
      "Q-1",
      "TS-1",
      "TS-2",
-     "M-6"
+     "M-6",
+     "TS-4",
+     "OQ-6"
     ],
     "operands": [
      {
@@ -2067,7 +2033,24 @@
       "field": "dst",
       "kind": "tile",
       "name": "dst",
-      "requires": [],
+      "requires": [
+       {
+        "attribute": "kind-2d",
+        "fault": null,
+        "open": [
+         "TS-4"
+        ],
+        "status": "unresolved",
+        "when": [
+         {
+          "in": [
+           "VEC"
+          ],
+          "operand": "dst"
+         }
+        ]
+       }
+      ],
       "role": "destination",
       "slots": {
        "basis": [
@@ -2133,7 +2116,7 @@
          "\u00a72.2",
          "\u00a75.1"
         ],
-        "fault": "BAD_SHAPE",
+        "fault": null,
         "status": "established"
        },
        {
@@ -2160,7 +2143,10 @@
         "status": "not-applicable"
        },
        "valid_region": {
-        "status": "not-applicable"
+        "open": [
+         "OQ-6"
+        ],
+        "status": "unresolved"
        }
       }
      }
@@ -2174,7 +2160,7 @@
      "\u00a77"
     ],
     "class": "control",
-    "completeness": "complete",
+    "completeness": "partial",
     "constraints": [
      {
       "basis": [
@@ -2184,20 +2170,64 @@
       "fault": null,
       "id": "loop-depth",
       "kind": "described",
-      "statement": "Nesting depth at least 2; the maximum is an implementation parameter",
+      "statement": "Nesting depth at least 2",
       "status": "established"
+     },
+     {
+      "checkable": false,
+      "fault": null,
+      "id": "step-zero",
+      "kind": "described",
+      "open": [
+       "OQ-3"
+      ],
+      "statement": "Register form with step = 0",
+      "status": "unresolved",
+      "when": [
+       {
+        "field": "r",
+        "present": true
+       },
+       {
+        "eq": 0,
+        "field": "step"
+       }
+      ]
+     },
+     {
+      "checkable": false,
+      "fault": null,
+      "id": "static-count-zero",
+      "kind": "described",
+      "open": [
+       "OQ-3"
+      ],
+      "statement": "Static form with n = 0",
+      "status": "unresolved",
+      "when": [
+       {
+        "field": "r",
+        "present": false
+       },
+       {
+        "eq": 0,
+        "field": "n"
+       }
+      ]
      }
     ],
     "dram": {
      "basis": [
-      "\u00a71",
-      "\u00a75"
+      "\u00a73",
+      "\u00a78.6.4"
      ],
      "class": "none",
      "status": "established"
     },
     "faults": [],
-    "open": [],
+    "open": [
+     "OQ-3"
+    ],
     "operands": [],
     "registers": [
      {
@@ -2241,6 +2271,7 @@
      },
      {
       "basis": [
+       "E5",
        "E6"
       ],
       "fault": "BAD_SHAPE",
@@ -2268,12 +2299,23 @@
       "kind": "described",
       "statement": "A consumer MMA uses the valid bounds of the producing load",
       "status": "established"
+     },
+     {
+      "basis": [
+       "\u00a75.4"
+      ],
+      "checkable": false,
+      "fault": null,
+      "id": "row0-addendum",
+      "kind": "described",
+      "statement": "MMA acc, a, b, accumulate, row0: acc \u2208 STATE or ACC with row0 \u2208 {0, T_M, \u2026}; writes a T_M-row product into rows [row0, row0+T_M) of a taller destination; the tile's valid rows grow to cover the union.",
+      "status": "established"
      }
     ],
     "dram": {
      "basis": [
-      "\u00a71",
-      "\u00a75"
+      "\u00a73",
+      "\u00a78.6.4"
      ],
      "class": "none",
      "status": "established"
@@ -2293,7 +2335,10 @@
     },
     "open": [
      "TS-1",
-     "TS-3"
+     "TS-3",
+     "XP-1",
+     "OQ-4",
+     "OQ-6"
     ],
     "operands": [
      {
@@ -2309,6 +2354,7 @@
          "scratchpads": [
           "ACC"
          ],
+         "status": "established",
          "when": [
           {
            "eq": true,
@@ -2329,7 +2375,11 @@
        ],
        "cases": [
         {
+         "basis": [
+          "\u00a75.4"
+         ],
          "effect": "read-write",
+         "status": "established",
          "when": [
           {
            "eq": true,
@@ -2344,11 +2394,10 @@
       "extent": {
        "cases": [
         {
-         "basis": [
-          "\u00a75.4"
+         "open": [
+          "XP-1"
          ],
-         "default": "rows-at-row0",
-         "status": "established",
+         "status": "unresolved",
          "when": [
           {
            "field": "row0",
@@ -2373,7 +2422,11 @@
        ],
        "cases": [
         {
+         "basis": [
+          "\u00a76.5"
+         ],
          "slots": 4,
+         "status": "established",
          "when": [
           {
            "eq": true,
@@ -2402,14 +2455,10 @@
        "valid_region": {
         "cases": [
          {
-          "basis": [
-           "\u00a75.4"
+          "open": [
+           "XP-1"
           ],
-          "default": {
-           "at": "row0",
-           "rule": "union-rows"
-          },
-          "status": "established",
+          "status": "unresolved",
           "when": [
            {
             "field": "row0",
@@ -2445,11 +2494,10 @@
        "status": "established"
       },
       "extent": {
-       "basis": [
-        "\u00a72.1"
+       "open": [
+        "OQ-4"
        ],
-       "default": "operand-valid",
-       "status": "established"
+       "status": "unresolved"
       },
       "field": "a",
       "kind": "tile",
@@ -2482,10 +2530,23 @@
       },
       "state": {
        "p_ready": {
-        "status": "not-applicable"
+        "applies_when": [
+         {
+          "operand_in": [
+           "ACC"
+          ]
+         }
+        ],
+        "open": [
+         "TS-1"
+        ],
+        "status": "unresolved"
        },
        "valid_region": {
-        "status": "not-applicable"
+        "open": [
+         "OQ-6"
+        ],
+        "status": "unresolved"
        }
       }
      },
@@ -2507,11 +2568,10 @@
        "status": "established"
       },
       "extent": {
-       "basis": [
-        "\u00a72.1"
+       "open": [
+        "OQ-4"
        ],
-       "default": "operand-valid",
-       "status": "established"
+       "status": "unresolved"
       },
       "field": "b",
       "kind": "tile",
@@ -2530,7 +2590,10 @@
         "status": "not-applicable"
        },
        "valid_region": {
-        "status": "not-applicable"
+        "open": [
+         "OQ-6"
+        ],
+        "status": "unresolved"
        }
       }
      }
@@ -2560,6 +2623,7 @@
      },
      {
       "basis": [
+       "E5",
        "E6"
       ],
       "fault": "BAD_SHAPE",
@@ -2591,8 +2655,8 @@
     ],
     "dram": {
      "basis": [
-      "\u00a71",
-      "\u00a75"
+      "\u00a73",
+      "\u00a78.6.4"
      ],
      "class": "none",
      "status": "established"
@@ -2612,7 +2676,10 @@
     },
     "open": [
      "TS-1",
-     "TS-3"
+     "TS-3",
+     "OQ-5",
+     "OQ-4",
+     "OQ-6"
     ],
     "operands": [
      {
@@ -2633,7 +2700,11 @@
        ],
        "cases": [
         {
+         "basis": [
+          "\u00a75.4"
+         ],
          "effect": "read-write",
+         "status": "established",
          "when": [
           {
            "eq": true,
@@ -2648,11 +2719,10 @@
       "extent": {
        "cases": [
         {
-         "basis": [
-          "\u00a75.4"
+         "open": [
+          "OQ-5"
          ],
-         "default": "rows-at-row0",
-         "status": "established",
+         "status": "unresolved",
          "when": [
           {
            "field": "row0",
@@ -2695,14 +2765,10 @@
        "valid_region": {
         "cases": [
          {
-          "basis": [
-           "\u00a75.4"
+          "open": [
+           "OQ-5"
           ],
-          "default": {
-           "at": "row0",
-           "rule": "union-rows"
-          },
-          "status": "established",
+          "status": "unresolved",
           "when": [
            {
             "field": "row0",
@@ -2738,11 +2804,10 @@
        "status": "established"
       },
       "extent": {
-       "basis": [
-        "\u00a72.1"
+       "open": [
+        "OQ-4"
        ],
-       "default": "operand-valid",
-       "status": "established"
+       "status": "unresolved"
       },
       "field": "a",
       "kind": "tile",
@@ -2775,10 +2840,23 @@
       },
       "state": {
        "p_ready": {
-        "status": "not-applicable"
+        "applies_when": [
+         {
+          "operand_in": [
+           "ACC"
+          ]
+         }
+        ],
+        "open": [
+         "TS-1"
+        ],
+        "status": "unresolved"
        },
        "valid_region": {
-        "status": "not-applicable"
+        "open": [
+         "OQ-6"
+        ],
+        "status": "unresolved"
        }
       }
      },
@@ -2800,11 +2878,10 @@
        "status": "established"
       },
       "extent": {
-       "basis": [
-        "\u00a72.1"
+       "open": [
+        "OQ-4"
        ],
-       "default": "operand-valid",
-       "status": "established"
+       "status": "unresolved"
       },
       "field": "b",
       "kind": "tile",
@@ -2823,7 +2900,10 @@
         "status": "not-applicable"
        },
        "valid_region": {
-        "status": "not-applicable"
+        "open": [
+         "OQ-6"
+        ],
+        "status": "unresolved"
        }
       }
      },
@@ -2846,11 +2926,10 @@
        "status": "established"
       },
       "extent": {
-       "basis": [
-        "\u00a72.1"
+       "open": [
+        "OQ-4"
        ],
-       "default": "operand-valid",
-       "status": "established"
+       "status": "unresolved"
       },
       "field": "mask",
       "kind": "tile",
@@ -2883,10 +2962,23 @@
       },
       "state": {
        "p_ready": {
-        "status": "not-applicable"
+        "applies_when": [
+         {
+          "operand_in": [
+           "ACC"
+          ]
+         }
+        ],
+        "open": [
+         "TS-1"
+        ],
+        "status": "unresolved"
        },
        "valid_region": {
-        "status": "not-applicable"
+        "open": [
+         "OQ-6"
+        ],
+        "status": "unresolved"
        }
       }
      }
@@ -2916,6 +3008,7 @@
      },
      {
       "basis": [
+       "E5",
        "E6"
       ],
       "fault": "BAD_SHAPE",
@@ -2947,8 +3040,8 @@
     ],
     "dram": {
      "basis": [
-      "\u00a71",
-      "\u00a75"
+      "\u00a73",
+      "\u00a78.6.4"
      ],
      "class": "none",
      "status": "established"
@@ -2968,7 +3061,9 @@
     },
     "open": [
      "TS-1",
-     "TS-3"
+     "TS-3",
+     "OQ-4",
+     "OQ-6"
     ],
     "operands": [
      {
@@ -2989,7 +3084,11 @@
        ],
        "cases": [
         {
+         "basis": [
+          "\u00a75.4"
+         ],
          "effect": "read-write",
+         "status": "established",
          "when": [
           {
            "eq": true,
@@ -3063,11 +3162,10 @@
        "status": "established"
       },
       "extent": {
-       "basis": [
-        "\u00a72.1"
+       "open": [
+        "OQ-4"
        ],
-       "default": "operand-valid",
-       "status": "established"
+       "status": "unresolved"
       },
       "field": "a",
       "kind": "tile",
@@ -3100,10 +3198,23 @@
       },
       "state": {
        "p_ready": {
-        "status": "not-applicable"
+        "applies_when": [
+         {
+          "operand_in": [
+           "ACC"
+          ]
+         }
+        ],
+        "open": [
+         "TS-1"
+        ],
+        "status": "unresolved"
        },
        "valid_region": {
-        "status": "not-applicable"
+        "open": [
+         "OQ-6"
+        ],
+        "status": "unresolved"
        }
       }
      },
@@ -3125,11 +3236,10 @@
        "status": "established"
       },
       "extent": {
-       "basis": [
-        "\u00a72.1"
+       "open": [
+        "OQ-4"
        ],
-       "default": "operand-valid",
-       "status": "established"
+       "status": "unresolved"
       },
       "field": "b",
       "kind": "tile",
@@ -3148,7 +3258,10 @@
         "status": "not-applicable"
        },
        "valid_region": {
-        "status": "not-applicable"
+        "open": [
+         "OQ-6"
+        ],
+        "status": "unresolved"
        }
       }
      }
@@ -3167,7 +3280,8 @@
     "constraints": [
      {
       "basis": [
-       "\u00a78.1"
+       "\u00a78.1",
+       "\u00a710"
       ],
       "fault": "BAD_EDGE",
       "id": "edge-legal",
@@ -3177,8 +3291,8 @@
     ],
     "dram": {
      "basis": [
-      "\u00a71",
-      "\u00a75"
+      "\u00a73",
+      "\u00a78.6.4"
      ],
      "class": "none",
      "status": "established"
@@ -3202,7 +3316,8 @@
     "constraints": [
      {
       "basis": [
-       "\u00a78.1"
+       "\u00a78.1",
+       "\u00a710"
       ],
       "fault": "BAD_EDGE",
       "id": "edge-legal",
@@ -3212,8 +3327,8 @@
     ],
     "dram": {
      "basis": [
-      "\u00a71",
-      "\u00a75"
+      "\u00a73",
+      "\u00a78.6.4"
      ],
      "class": "none",
      "status": "established"
@@ -3248,7 +3363,8 @@
     ],
     "open": [
      "TS-2",
-     "M-5"
+     "M-5",
+     "TS-4"
     ],
     "operands": [
      {
@@ -3279,7 +3395,24 @@
       "field": "dst",
       "kind": "tile",
       "name": "dst",
-      "requires": [],
+      "requires": [
+       {
+        "attribute": "kind-2d",
+        "fault": null,
+        "open": [
+         "TS-4"
+        ],
+        "status": "unresolved",
+        "when": [
+         {
+          "in": [
+           "VEC"
+          ],
+          "operand": "dst"
+         }
+        ]
+       }
+      ],
       "role": "destination",
       "slots": {
        "basis": [
@@ -3365,7 +3498,10 @@
       },
       "state": {
        "p_ready": {
-        "status": "not-applicable"
+        "open": [
+         "OD-4"
+        ],
+        "status": "unresolved"
        },
        "valid_region": {
         "open": [
@@ -3411,7 +3547,10 @@
     ],
     "open": [
      "M-2",
-     "M-5"
+     "M-5",
+     "TS-1",
+     "TS-4",
+     "OQ-6"
     ],
     "operands": [
      {
@@ -3443,7 +3582,24 @@
       "field": "src",
       "kind": "tile",
       "name": "src",
-      "requires": [],
+      "requires": [
+       {
+        "attribute": "kind-2d",
+        "fault": null,
+        "open": [
+         "TS-4"
+        ],
+        "status": "unresolved",
+        "when": [
+         {
+          "in": [
+           "VEC"
+          ],
+          "operand": "src"
+         }
+        ]
+       }
+      ],
       "role": "source",
       "slots": {
        "basis": [
@@ -3454,10 +3610,23 @@
       },
       "state": {
        "p_ready": {
-        "status": "not-applicable"
+        "applies_when": [
+         {
+          "operand_in": [
+           "ACC"
+          ]
+         }
+        ],
+        "open": [
+         "TS-1"
+        ],
+        "status": "unresolved"
        },
        "valid_region": {
-        "status": "not-applicable"
+        "open": [
+         "OQ-6"
+        ],
+        "status": "unresolved"
        }
       }
      }
@@ -3468,21 +3637,36 @@
    "SETBASE": {
     "basis": [
      "\u00a75.7",
-     "\u00a77"
+     "\u00a77",
+     "\u00a712"
     ],
     "class": "control",
-    "completeness": "complete",
-    "constraints": [],
+    "completeness": "contradictory",
+    "constraints": [
+     {
+      "checkable": false,
+      "fault": null,
+      "id": "immediate-width",
+      "kind": "described",
+      "open": [
+       "OQ-1"
+      ],
+      "statement": "Immediate: imm64 (\u00a75.7) against s32 imm (\u00a712) with 32-bit registers (\u00a75, \u00a77)",
+      "status": "contradictory"
+     }
+    ],
     "dram": {
      "basis": [
-      "\u00a71",
-      "\u00a75"
+      "\u00a73",
+      "\u00a78.6.4"
      ],
      "class": "none",
      "status": "established"
     },
     "faults": [],
-    "open": [],
+    "open": [
+     "OQ-1"
+    ],
     "operands": [],
     "registers": [
      {
@@ -3507,8 +3691,8 @@
     "constraints": [],
     "dram": {
      "basis": [
-      "\u00a71",
-      "\u00a75"
+      "\u00a73",
+      "\u00a78.6.4"
      ],
      "class": "none",
      "status": "established"
@@ -3539,8 +3723,8 @@
     "constraints": [],
     "dram": {
      "basis": [
-      "\u00a71",
-      "\u00a75"
+      "\u00a73",
+      "\u00a78.6.4"
      ],
      "class": "none",
      "status": "established"
@@ -3571,7 +3755,8 @@
     "constraints": [
      {
       "basis": [
-       "\u00a74"
+       "\u00a74",
+       "\u00a710"
       ],
       "fault": "BAD_QUALIFIER",
       "id": "qualifier-store",
@@ -3586,37 +3771,10 @@
       "\u00a78.6.4"
      ],
      "bytes": {
-      "basis": [
-       "\u00a78.6.4"
+      "open": [
+       "G-4"
       ],
-      "cases": [
-       {
-        "open": [
-         "G-4"
-        ],
-        "status": "unresolved",
-        "when": [
-         {
-          "field": "row0",
-          "ne": 0
-         }
-        ]
-       },
-       {
-        "open": [
-         "G-4"
-        ],
-        "status": "unresolved",
-        "when": [
-         {
-          "field": "col0",
-          "ne": 0
-         }
-        ]
-       }
-      ],
-      "default": "valid-fields",
-      "status": "established"
+      "status": "unresolved"
      },
      "class": "write",
      "footprint": "static",
@@ -3636,8 +3794,17 @@
      "PAGE_FAULT",
      "BAD_QUALIFIER"
     ],
+    "numerics": {
+     "basis": [
+      "\u00a74"
+     ],
+     "note": "The store qualifiers and the f4.r16 quantization on store are given by \u00a74; nothing more is represented as data."
+    },
     "open": [
-     "G-4"
+     "G-4",
+     "TS-1",
+     "TS-4",
+     "OQ-6"
     ],
     "operands": [
      {
@@ -3653,6 +3820,7 @@
          "scratchpads": [
           "ACC"
          ],
+         "status": "established",
          "when": [
           {
            "eq": true,
@@ -3675,43 +3843,32 @@
        "status": "established"
       },
       "extent": {
-       "basis": [
-        "\u00a75.2",
-        "\u00a72.1"
+       "open": [
+        "G-4"
        ],
-       "cases": [
-        {
-         "open": [
-          "G-4"
-         ],
-         "status": "unresolved",
-         "when": [
-          {
-           "field": "row0",
-           "ne": 0
-          }
-         ]
-        },
-        {
-         "open": [
-          "G-4"
-         ],
-         "status": "unresolved",
-         "when": [
-          {
-           "field": "col0",
-           "ne": 0
-          }
-         ]
-        }
-       ],
-       "default": "valid-fields",
-       "status": "established"
+       "status": "unresolved"
       },
       "field": "src",
       "kind": "tile",
       "name": "src",
-      "requires": [],
+      "requires": [
+       {
+        "attribute": "kind-2d",
+        "fault": null,
+        "open": [
+         "TS-4"
+        ],
+        "status": "unresolved",
+        "when": [
+         {
+          "in": [
+           "VEC"
+          ],
+          "operand": "src"
+         }
+        ]
+       }
+      ],
       "role": "source",
       "slots": {
        "basis": [
@@ -3719,7 +3876,11 @@
        ],
        "cases": [
         {
+         "basis": [
+          "\u00a76.5"
+         ],
          "slots": 4,
+         "status": "established",
          "when": [
           {
            "eq": true,
@@ -3733,10 +3894,23 @@
       },
       "state": {
        "p_ready": {
-        "status": "not-applicable"
+        "applies_when": [
+         {
+          "operand_in": [
+           "ACC"
+          ]
+         }
+        ],
+        "open": [
+         "TS-1"
+        ],
+        "status": "unresolved"
        },
        "valid_region": {
-        "status": "not-applicable"
+        "open": [
+         "OQ-6"
+        ],
+        "status": "unresolved"
        }
       }
      }
@@ -3777,7 +3951,8 @@
      },
      {
       "basis": [
-       "\u00a74"
+       "\u00a74",
+       "\u00a710"
       ],
       "fault": "BAD_QUALIFIER",
       "id": "qualifier-store",
@@ -3816,8 +3991,17 @@
      "PAGE_FAULT",
      "BAD_QUALIFIER"
     ],
+    "numerics": {
+     "basis": [
+      "\u00a74"
+     ],
+     "note": "The store qualifiers and the f4.r16 quantization on store are given by \u00a74; nothing more is represented as data."
+    },
     "open": [
-     "M-1"
+     "M-1",
+     "TS-1",
+     "TS-4",
+     "OQ-6"
     ],
     "operands": [
      {
@@ -3847,7 +4031,24 @@
       "field": "src",
       "kind": "tile",
       "name": "src",
-      "requires": [],
+      "requires": [
+       {
+        "attribute": "kind-2d",
+        "fault": null,
+        "open": [
+         "TS-4"
+        ],
+        "status": "unresolved",
+        "when": [
+         {
+          "in": [
+           "VEC"
+          ],
+          "operand": "src"
+         }
+        ]
+       }
+      ],
       "role": "source",
       "slots": {
        "basis": [
@@ -3858,10 +4059,23 @@
       },
       "state": {
        "p_ready": {
-        "status": "not-applicable"
+        "applies_when": [
+         {
+          "operand_in": [
+           "ACC"
+          ]
+         }
+        ],
+        "open": [
+         "TS-1"
+        ],
+        "status": "unresolved"
        },
        "valid_region": {
-        "status": "not-applicable"
+        "open": [
+         "OQ-6"
+        ],
+        "status": "unresolved"
        }
       }
      },
@@ -3898,9 +4112,10 @@
         "attribute": "kind-row",
         "basis": [
          "\u00a72.2",
+         "\u00a75.1",
          "\u00a75.2"
         ],
-        "fault": "BAD_SHAPE",
+        "fault": null,
         "status": "established"
        },
        {
@@ -3927,7 +4142,10 @@
         "status": "not-applicable"
        },
        "valid_region": {
-        "status": "not-applicable"
+        "open": [
+         "OQ-6"
+        ],
+        "status": "unresolved"
        }
       }
      }
@@ -3959,8 +4177,8 @@
     ],
     "dram": {
      "basis": [
-      "\u00a71",
-      "\u00a75"
+      "\u00a73",
+      "\u00a78.6.4"
      ],
      "class": "none",
      "status": "established"
@@ -3968,7 +4186,10 @@
     "faults": [],
     "open": [
      "TS-1",
-     "TS-2"
+     "TS-2",
+     "TS-4",
+     "OQ-4",
+     "OQ-6"
     ],
     "operands": [
      {
@@ -3990,16 +4211,32 @@
        "status": "established"
       },
       "extent": {
-       "basis": [
-        "\u00a75.3"
+       "open": [
+        "TS-2"
        ],
-       "default": "operand-valid",
-       "status": "established"
+       "status": "unresolved"
       },
       "field": "src",
       "kind": "tile",
       "name": "src",
-      "requires": [],
+      "requires": [
+       {
+        "attribute": "kind-2d",
+        "fault": null,
+        "open": [
+         "TS-4"
+        ],
+        "status": "unresolved",
+        "when": [
+         {
+          "in": [
+           "VEC"
+          ],
+          "operand": "src"
+         }
+        ]
+       }
+      ],
       "role": "in-place operand",
       "slots": {
        "basis": [
@@ -4048,11 +4285,10 @@
        "status": "established"
       },
       "extent": {
-       "basis": [
-        "\u00a72.1"
+       "open": [
+        "OQ-4"
        ],
-       "default": "operand-valid",
-       "status": "established"
+       "status": "unresolved"
       },
       "field": "vec",
       "kind": "tile",
@@ -4063,7 +4299,16 @@
         "present": true
        }
       ],
-      "requires": [],
+      "requires": [
+       {
+        "attribute": "kind-2d",
+        "fault": null,
+        "open": [
+         "TS-4"
+        ],
+        "status": "unresolved"
+       }
+      ],
       "role": "per-row vector",
       "slots": {
        "basis": [
@@ -4077,7 +4322,10 @@
         "status": "not-applicable"
        },
        "valid_region": {
-        "status": "not-applicable"
+        "open": [
+         "OQ-6"
+        ],
+        "status": "unresolved"
        }
       }
      }
@@ -4108,8 +4356,8 @@
     ],
     "dram": {
      "basis": [
-      "\u00a71",
-      "\u00a75"
+      "\u00a73",
+      "\u00a78.6.4"
      ],
      "class": "none",
      "status": "established"
@@ -4117,7 +4365,10 @@
     "faults": [],
     "open": [
      "TS-1",
-     "TS-2"
+     "TS-2",
+     "TS-4",
+     "OQ-4",
+     "OQ-6"
     ],
     "operands": [
      {
@@ -4139,16 +4390,32 @@
        "status": "established"
       },
       "extent": {
-       "basis": [
-        "\u00a75.3"
+       "open": [
+        "TS-2"
        ],
-       "default": "source-valid",
-       "status": "established"
+       "status": "unresolved"
       },
       "field": "dst",
       "kind": "tile",
       "name": "dst",
-      "requires": [],
+      "requires": [
+       {
+        "attribute": "kind-2d",
+        "fault": null,
+        "open": [
+         "TS-4"
+        ],
+        "status": "unresolved",
+        "when": [
+         {
+          "in": [
+           "VEC"
+          ],
+          "operand": "dst"
+         }
+        ]
+       }
+      ],
       "role": "destination",
       "slots": {
        "basis": [
@@ -4198,16 +4465,32 @@
        "status": "established"
       },
       "extent": {
-       "basis": [
-        "\u00a72.1"
+       "open": [
+        "OQ-4"
        ],
-       "default": "operand-valid",
-       "status": "established"
+       "status": "unresolved"
       },
       "field": "src",
       "kind": "tile",
       "name": "src",
-      "requires": [],
+      "requires": [
+       {
+        "attribute": "kind-2d",
+        "fault": null,
+        "open": [
+         "TS-4"
+        ],
+        "status": "unresolved",
+        "when": [
+         {
+          "in": [
+           "VEC"
+          ],
+          "operand": "src"
+         }
+        ]
+       }
+      ],
       "role": "source",
       "slots": {
        "basis": [
@@ -4218,10 +4501,23 @@
       },
       "state": {
        "p_ready": {
-        "status": "not-applicable"
+        "applies_when": [
+         {
+          "operand_in": [
+           "ACC"
+          ]
+         }
+        ],
+        "open": [
+         "TS-1"
+        ],
+        "status": "unresolved"
        },
        "valid_region": {
-        "status": "not-applicable"
+        "open": [
+         "OQ-6"
+        ],
+        "status": "unresolved"
        }
       }
      }
@@ -4239,15 +4535,17 @@
     "constraints": [],
     "dram": {
      "basis": [
-      "\u00a71",
-      "\u00a75"
+      "\u00a73",
+      "\u00a78.6.4"
      ],
      "class": "none",
      "status": "established"
     },
     "faults": [],
     "open": [
-     "TS-4"
+     "TS-4",
+     "OQ-4",
+     "OQ-6"
     ],
     "operands": [
      {
@@ -4268,11 +4566,10 @@
        "status": "established"
       },
       "extent": {
-       "basis": [
-        "\u00a72.1"
+       "open": [
+        "OQ-4"
        ],
-       "default": "operand-valid",
-       "status": "established"
+       "status": "unresolved"
       },
       "field": "idx",
       "kind": "tile",
@@ -4300,7 +4597,10 @@
         "status": "not-applicable"
        },
        "valid_region": {
-        "status": "not-applicable"
+        "open": [
+         "OQ-6"
+        ],
+        "status": "unresolved"
        }
       }
      }
@@ -4327,17 +4627,17 @@
     "completeness": "partial",
     "constraints": [
      {
-      "basis": [
-       "\u00a75.3"
-      ],
       "fault": null,
       "id": "inplace-same-tile",
       "kind": "same-tile",
+      "open": [
+       "OQ-2"
+      ],
       "operands": [
        "dst",
        "src"
       ],
-      "status": "established",
+      "status": "unresolved",
       "when": [
        {
         "eq": true,
@@ -4350,7 +4650,7 @@
        "\u00a75.3"
       ],
       "checkable": false,
-      "fault": "BAD_SHAPE",
+      "fault": null,
       "id": "row0-taller-destination",
       "kind": "described",
       "statement": "row0 places a T_M-row result at a row offset of a taller STATE / ACC tile",
@@ -4359,16 +4659,27 @@
     ],
     "dram": {
      "basis": [
-      "\u00a71",
-      "\u00a75"
+      "\u00a73",
+      "\u00a78.6.4"
      ],
      "class": "none",
      "status": "established"
     },
     "faults": [],
+    "numerics": {
+     "basis": [
+      "\u00a75.3",
+      "\u00a76.3"
+     ],
+     "note": "The BF16 conversion is given by \u00a75.3 and \u00a76.3 and is not represented as data."
+    },
     "open": [
      "TS-1",
-     "TS-2"
+     "TS-2",
+     "OQ-4",
+     "OQ-2",
+     "OQ-6",
+     "XP-2"
     ],
     "operands": [
      {
@@ -4386,6 +4697,7 @@
          "scratchpads": [
           "ACC"
          ],
+         "status": "established",
          "when": [
           {
            "eq": true,
@@ -4412,11 +4724,10 @@
       "extent": {
        "cases": [
         {
-         "basis": [
-          "\u00a75.3"
+         "open": [
+          "XP-2"
          ],
-         "default": "rows-at-row0",
-         "status": "established",
+         "status": "unresolved",
          "when": [
           {
            "field": "row0",
@@ -4504,7 +4815,12 @@
        ],
        "cases": [
         {
+         "basis": [
+          "\u00a75.3",
+          "\u00a76.3"
+         ],
          "effect": "read-write",
+         "status": "established",
          "when": [
           {
            "eq": true,
@@ -4517,11 +4833,10 @@
        "status": "established"
       },
       "extent": {
-       "basis": [
-        "\u00a72.1"
+       "open": [
+        "OQ-4"
        ],
-       "default": "operand-valid",
-       "status": "established"
+       "status": "unresolved"
       },
       "field": "src",
       "kind": "tile",
@@ -4537,10 +4852,24 @@
       },
       "state": {
        "p_ready": {
-        "status": "not-applicable"
+        "applies_when": [
+         {
+          "operand_in": [
+           "ACC"
+          ]
+         }
+        ],
+        "open": [
+         "TS-1"
+        ],
+        "status": "unresolved"
        },
        "valid_region": {
-        "status": "not-applicable"
+        "open": [
+         "OQ-6",
+         "TS-2"
+        ],
+        "status": "unresolved"
        }
       }
      }
@@ -4557,16 +4886,26 @@
     "constraints": [],
     "dram": {
      "basis": [
-      "\u00a71",
-      "\u00a75"
+      "\u00a73",
+      "\u00a78.6.4"
      ],
      "class": "none",
      "status": "established"
     },
     "faults": [],
+    "numerics": {
+     "basis": [
+      "\u00a75.3",
+      "\u00a79"
+     ],
+     "note": "SFU accuracy, and the VEXP2 rules for large negative inputs and \u2212inf, are given by \u00a75.3 and \u00a79 and are not represented as data."
+    },
     "open": [
      "TS-1",
-     "TS-2"
+     "TS-2",
+     "TS-4",
+     "OQ-4",
+     "OQ-6"
     ],
     "operands": [
      {
@@ -4588,16 +4927,32 @@
        "status": "established"
       },
       "extent": {
-       "basis": [
-        "\u00a75.3"
+       "open": [
+        "TS-2"
        ],
-       "default": "operand-valid",
-       "status": "established"
+       "status": "unresolved"
       },
       "field": "t",
       "kind": "tile",
       "name": "t",
-      "requires": [],
+      "requires": [
+       {
+        "attribute": "kind-2d",
+        "fault": null,
+        "open": [
+         "TS-4"
+        ],
+        "status": "unresolved",
+        "when": [
+         {
+          "in": [
+           "VEC"
+          ],
+          "operand": "t"
+         }
+        ]
+       }
+      ],
       "role": "in-place operand",
       "slots": {
        "basis": [
@@ -4646,11 +5001,10 @@
        "status": "established"
       },
       "extent": {
-       "basis": [
-        "\u00a72.1"
+       "open": [
+        "OQ-4"
        ],
-       "default": "operand-valid",
-       "status": "established"
+       "status": "unresolved"
       },
       "field": "vec",
       "kind": "tile",
@@ -4661,7 +5015,16 @@
         "present": true
        }
       ],
-      "requires": [],
+      "requires": [
+       {
+        "attribute": "kind-2d",
+        "fault": null,
+        "open": [
+         "TS-4"
+        ],
+        "status": "unresolved"
+       }
+      ],
       "role": "fused subtrahend",
       "slots": {
        "basis": [
@@ -4675,7 +5038,10 @@
         "status": "not-applicable"
        },
        "valid_region": {
-        "status": "not-applicable"
+        "open": [
+         "OQ-6"
+        ],
+        "status": "unresolved"
        }
       }
      }
@@ -4692,17 +5058,28 @@
     "constraints": [],
     "dram": {
      "basis": [
-      "\u00a71",
-      "\u00a75"
+      "\u00a73",
+      "\u00a78.6.4"
      ],
      "class": "none",
      "status": "established"
     },
     "faults": [],
+    "numerics": {
+     "basis": [
+      "\u00a75.3",
+      "\u00a79",
+      "E1"
+     ],
+     "note": "SFU accuracy is given by \u00a75.3 and \u00a79, and the summation order of the row sum by E1; neither is represented as data."
+    },
     "open": [
      "OD-3",
      "TS-1",
-     "TS-2"
+     "TS-2",
+     "TS-4",
+     "OQ-4",
+     "OQ-6"
     ],
     "operands": [
      {
@@ -4724,16 +5101,32 @@
        "status": "established"
       },
       "extent": {
-       "basis": [
-        "\u00a75.3"
+       "open": [
+        "TS-2"
        ],
-       "default": "operand-valid",
-       "status": "established"
+       "status": "unresolved"
       },
       "field": "t",
       "kind": "tile",
       "name": "t",
-      "requires": [],
+      "requires": [
+       {
+        "attribute": "kind-2d",
+        "fault": null,
+        "open": [
+         "TS-4"
+        ],
+        "status": "unresolved",
+        "when": [
+         {
+          "in": [
+           "VEC"
+          ],
+          "operand": "t"
+         }
+        ]
+       }
+      ],
       "role": "in-place operand",
       "slots": {
        "basis": [
@@ -4798,7 +5191,10 @@
       },
       "state": {
        "p_ready": {
-        "status": "not-applicable"
+        "open": [
+         "OD-3"
+        ],
+        "status": "unresolved"
        },
        "valid_region": {
         "open": [
@@ -4826,11 +5222,10 @@
        "status": "established"
       },
       "extent": {
-       "basis": [
-        "\u00a72.1"
+       "open": [
+        "OQ-4"
        ],
-       "default": "operand-valid",
-       "status": "established"
+       "status": "unresolved"
       },
       "field": "vec",
       "kind": "tile",
@@ -4841,7 +5236,16 @@
         "present": true
        }
       ],
-      "requires": [],
+      "requires": [
+       {
+        "attribute": "kind-2d",
+        "fault": null,
+        "open": [
+         "TS-4"
+        ],
+        "status": "unresolved"
+       }
+      ],
       "role": "fused subtrahend",
       "slots": {
        "basis": [
@@ -4855,7 +5259,10 @@
         "status": "not-applicable"
        },
        "valid_region": {
-        "status": "not-applicable"
+        "open": [
+         "OQ-6"
+        ],
+        "status": "unresolved"
        }
       }
      }
@@ -4872,12 +5279,11 @@
     "completeness": "encoded-undocumented",
     "constraints": [],
     "dram": {
-     "basis": [
-      "\u00a71",
-      "\u00a75"
-     ],
      "class": "none",
-     "status": "established"
+     "open": [
+      "AT-7"
+     ],
+     "status": "unresolved"
     },
     "faults": [],
     "open": [
@@ -4942,8 +5348,8 @@
     "constraints": [],
     "dram": {
      "basis": [
-      "\u00a71",
-      "\u00a75"
+      "\u00a73",
+      "\u00a78.6.4"
      ],
      "class": "none",
      "status": "established"
@@ -4952,7 +5358,9 @@
     "open": [
      "OD-1",
      "TS-1",
-     "TS-2"
+     "TS-2",
+     "OQ-4",
+     "OQ-6"
     ],
     "operands": [
      {
@@ -5028,11 +5436,10 @@
        "status": "established"
       },
       "extent": {
-       "basis": [
-        "\u00a72.1"
+       "open": [
+        "OQ-4"
        ],
-       "default": "operand-valid",
-       "status": "established"
+       "status": "unresolved"
       },
       "field": "vec",
       "kind": "tile",
@@ -5065,10 +5472,23 @@
       },
       "state": {
        "p_ready": {
-        "status": "not-applicable"
+        "applies_when": [
+         {
+          "operand_in": [
+           "ACC"
+          ]
+         }
+        ],
+        "open": [
+         "TS-1"
+        ],
+        "status": "unresolved"
        },
        "valid_region": {
-        "status": "not-applicable"
+        "open": [
+         "OQ-6"
+        ],
+        "status": "unresolved"
        }
       }
      }
@@ -5085,16 +5505,24 @@
     "constraints": [],
     "dram": {
      "basis": [
-      "\u00a71",
-      "\u00a75"
+      "\u00a73",
+      "\u00a78.6.4"
      ],
      "class": "none",
      "status": "established"
     },
     "faults": [],
+    "numerics": {
+     "basis": [
+      "\u00a75.3",
+      "\u00a79"
+     ],
+     "note": "SFU accuracy is given by \u00a75.3 and \u00a79 and is not represented as data."
+    },
     "open": [
      "TS-1",
-     "TS-2"
+     "TS-2",
+     "TS-4"
     ],
     "operands": [
      {
@@ -5116,16 +5544,32 @@
        "status": "established"
       },
       "extent": {
-       "basis": [
-        "\u00a75.3"
+       "open": [
+        "TS-2"
        ],
-       "default": "operand-valid",
-       "status": "established"
+       "status": "unresolved"
       },
       "field": "t",
       "kind": "tile",
       "name": "t",
-      "requires": [],
+      "requires": [
+       {
+        "attribute": "kind-2d",
+        "fault": null,
+        "open": [
+         "TS-4"
+        ],
+        "status": "unresolved",
+        "when": [
+         {
+          "in": [
+           "VEC"
+          ],
+          "operand": "t"
+         }
+        ]
+       }
+      ],
       "role": "in-place operand",
       "slots": {
        "basis": [
@@ -5169,8 +5613,8 @@
     "constraints": [],
     "dram": {
      "basis": [
-      "\u00a71",
-      "\u00a75"
+      "\u00a73",
+      "\u00a78.6.4"
      ],
      "class": "none",
      "status": "established"
@@ -5180,7 +5624,9 @@
      "OD-2",
      "M-4",
      "TS-1",
-     "TS-2"
+     "TS-2",
+     "TS-4",
+     "OQ-6"
     ],
     "operands": [
      {
@@ -5194,7 +5640,7 @@
        "basis": [
         "\u00a75.3"
        ],
-       "default": "read-write",
+       "default": "write",
        "status": "established"
       },
       "extent": {
@@ -5269,7 +5715,16 @@
         "present": true
        }
       ],
-      "requires": [],
+      "requires": [
+       {
+        "attribute": "kind-2d",
+        "fault": null,
+        "open": [
+         "TS-4"
+        ],
+        "status": "unresolved"
+       }
+      ],
       "role": "mask source",
       "slots": {
        "basis": [
@@ -5283,7 +5738,10 @@
         "status": "not-applicable"
        },
        "valid_region": {
-        "status": "not-applicable"
+        "open": [
+         "OQ-6"
+        ],
+        "status": "unresolved"
        }
       }
      }
@@ -5315,8 +5773,8 @@
     ],
     "dram": {
      "basis": [
-      "\u00a71",
-      "\u00a75"
+      "\u00a73",
+      "\u00a78.6.4"
      ],
      "class": "none",
      "status": "established"
@@ -5324,7 +5782,10 @@
     "faults": [],
     "open": [
      "TS-1",
-     "TS-2"
+     "TS-2",
+     "TS-4",
+     "OQ-4",
+     "OQ-6"
     ],
     "operands": [
      {
@@ -5346,16 +5807,32 @@
        "status": "established"
       },
       "extent": {
-       "basis": [
-        "\u00a75.3"
+       "open": [
+        "TS-2"
        ],
-       "default": "operand-valid",
-       "status": "established"
+       "status": "unresolved"
       },
       "field": "src",
       "kind": "tile",
       "name": "src",
-      "requires": [],
+      "requires": [
+       {
+        "attribute": "kind-2d",
+        "fault": null,
+        "open": [
+         "TS-4"
+        ],
+        "status": "unresolved",
+        "when": [
+         {
+          "in": [
+           "VEC"
+          ],
+          "operand": "src"
+         }
+        ]
+       }
+      ],
       "role": "in-place operand",
       "slots": {
        "basis": [
@@ -5404,11 +5881,10 @@
        "status": "established"
       },
       "extent": {
-       "basis": [
-        "\u00a72.1"
+       "open": [
+        "OQ-4"
        ],
-       "default": "operand-valid",
-       "status": "established"
+       "status": "unresolved"
       },
       "field": "vec",
       "kind": "tile",
@@ -5419,7 +5895,16 @@
         "present": true
        }
       ],
-      "requires": [],
+      "requires": [
+       {
+        "attribute": "kind-2d",
+        "fault": null,
+        "open": [
+         "TS-4"
+        ],
+        "status": "unresolved"
+       }
+      ],
       "role": "per-row vector",
       "slots": {
        "basis": [
@@ -5433,7 +5918,10 @@
         "status": "not-applicable"
        },
        "valid_region": {
-        "status": "not-applicable"
+        "open": [
+         "OQ-6"
+        ],
+        "status": "unresolved"
        }
       }
      }
@@ -5465,8 +5953,8 @@
     ],
     "dram": {
      "basis": [
-      "\u00a71",
-      "\u00a75"
+      "\u00a73",
+      "\u00a78.6.4"
      ],
      "class": "none",
      "status": "established"
@@ -5474,7 +5962,10 @@
     "faults": [],
     "open": [
      "TS-1",
-     "TS-2"
+     "TS-2",
+     "TS-4",
+     "OQ-4",
+     "OQ-6"
     ],
     "operands": [
      {
@@ -5496,16 +5987,32 @@
        "status": "established"
       },
       "extent": {
-       "basis": [
-        "\u00a75.3"
+       "open": [
+        "TS-2"
        ],
-       "default": "operand-valid",
-       "status": "established"
+       "status": "unresolved"
       },
       "field": "src",
       "kind": "tile",
       "name": "src",
-      "requires": [],
+      "requires": [
+       {
+        "attribute": "kind-2d",
+        "fault": null,
+        "open": [
+         "TS-4"
+        ],
+        "status": "unresolved",
+        "when": [
+         {
+          "in": [
+           "VEC"
+          ],
+          "operand": "src"
+         }
+        ]
+       }
+      ],
       "role": "in-place operand",
       "slots": {
        "basis": [
@@ -5554,11 +6061,10 @@
        "status": "established"
       },
       "extent": {
-       "basis": [
-        "\u00a72.1"
+       "open": [
+        "OQ-4"
        ],
-       "default": "operand-valid",
-       "status": "established"
+       "status": "unresolved"
       },
       "field": "vec",
       "kind": "tile",
@@ -5569,7 +6075,16 @@
         "present": true
        }
       ],
-      "requires": [],
+      "requires": [
+       {
+        "attribute": "kind-2d",
+        "fault": null,
+        "open": [
+         "TS-4"
+        ],
+        "status": "unresolved"
+       }
+      ],
       "role": "per-row vector",
       "slots": {
        "basis": [
@@ -5583,7 +6098,10 @@
         "status": "not-applicable"
        },
        "valid_region": {
-        "status": "not-applicable"
+        "open": [
+         "OQ-6"
+        ],
+        "status": "unresolved"
        }
       }
      }
@@ -5601,8 +6119,8 @@
     "constraints": [],
     "dram": {
      "basis": [
-      "\u00a71",
-      "\u00a75"
+      "\u00a73",
+      "\u00a78.6.4"
      ],
      "class": "none",
      "status": "established"
@@ -5616,7 +6134,8 @@
     },
     "faults": [],
     "open": [
-     "TS-1"
+     "TS-1",
+     "TS-4"
     ],
     "operands": [
      {
@@ -5649,7 +6168,24 @@
       "field": "src",
       "kind": "tile",
       "name": "src",
-      "requires": [],
+      "requires": [
+       {
+        "attribute": "kind-2d",
+        "fault": null,
+        "open": [
+         "TS-4"
+        ],
+        "status": "unresolved",
+        "when": [
+         {
+          "in": [
+           "VEC"
+          ],
+          "operand": "src"
+         }
+        ]
+       }
+      ],
       "role": "in-place operand",
       "slots": {
        "basis": [
@@ -5696,16 +6232,24 @@
     "constraints": [],
     "dram": {
      "basis": [
-      "\u00a71",
-      "\u00a75"
+      "\u00a73",
+      "\u00a78.6.4"
      ],
      "class": "none",
      "status": "established"
     },
     "faults": [],
+    "numerics": {
+     "basis": [
+      "\u00a75.3",
+      "\u00a79"
+     ],
+     "note": "SFU accuracy is given by \u00a75.3 and \u00a79 and is not represented as data."
+    },
     "open": [
      "TS-1",
-     "TS-2"
+     "TS-2",
+     "TS-4"
     ],
     "operands": [
      {
@@ -5727,16 +6271,32 @@
        "status": "established"
       },
       "extent": {
-       "basis": [
-        "\u00a75.3"
+       "open": [
+        "TS-2"
        ],
-       "default": "operand-valid",
-       "status": "established"
+       "status": "unresolved"
       },
       "field": "t",
       "kind": "tile",
       "name": "t",
-      "requires": [],
+      "requires": [
+       {
+        "attribute": "kind-2d",
+        "fault": null,
+        "open": [
+         "TS-4"
+        ],
+        "status": "unresolved",
+        "when": [
+         {
+          "in": [
+           "VEC"
+          ],
+          "operand": "t"
+         }
+        ]
+       }
+      ],
       "role": "in-place operand",
       "slots": {
        "basis": [
@@ -5773,23 +6333,33 @@
    },
    "VROWMAX": {
     "basis": [
-     "\u00a75.3"
+     "\u00a75.3",
+     "E6"
     ],
     "class": "vector",
     "completeness": "partial",
     "constraints": [],
     "dram": {
      "basis": [
-      "\u00a71",
-      "\u00a75"
+      "\u00a73",
+      "\u00a78.6.4"
      ],
      "class": "none",
+     "status": "established"
+    },
+    "element_semantics": {
+     "basis": [
+      "E6"
+     ],
+     "statement": "Uses the +0 > \u22120 tie rule: a tie between +0 and \u22120 gives +0.",
      "status": "established"
     },
     "faults": [],
     "open": [
      "TS-2",
-     "TS-4"
+     "TS-4",
+     "TS-1",
+     "OQ-6"
     ],
     "operands": [
      {
@@ -5886,10 +6456,23 @@
       },
       "state": {
        "p_ready": {
-        "status": "not-applicable"
+        "applies_when": [
+         {
+          "operand_in": [
+           "ACC"
+          ]
+         }
+        ],
+        "open": [
+         "TS-1"
+        ],
+        "status": "unresolved"
        },
        "valid_region": {
-        "status": "not-applicable"
+        "open": [
+         "OQ-6"
+        ],
+        "status": "unresolved"
        }
       }
      }
@@ -5906,16 +6489,25 @@
     "constraints": [],
     "dram": {
      "basis": [
-      "\u00a71",
-      "\u00a75"
+      "\u00a73",
+      "\u00a78.6.4"
      ],
      "class": "none",
      "status": "established"
     },
     "faults": [],
+    "numerics": {
+     "basis": [
+      "E1"
+     ],
+     "note": "The summation order is given by E1 and is not represented as data."
+    },
     "open": [
      "TS-2",
-     "TS-4"
+     "TS-4",
+     "TS-1",
+     "OQ-4",
+     "OQ-6"
     ],
     "operands": [
      {
@@ -5992,11 +6584,10 @@
        "status": "established"
       },
       "extent": {
-       "basis": [
-        "\u00a75.3"
+       "open": [
+        "OQ-4"
        ],
-       "default": "operand-valid",
-       "status": "established"
+       "status": "unresolved"
       },
       "field": "src",
       "kind": "tile",
@@ -6012,10 +6603,23 @@
       },
       "state": {
        "p_ready": {
-        "status": "not-applicable"
+        "applies_when": [
+         {
+          "operand_in": [
+           "ACC"
+          ]
+         }
+        ],
+        "open": [
+         "TS-1"
+        ],
+        "status": "unresolved"
        },
        "valid_region": {
-        "status": "not-applicable"
+        "open": [
+         "OQ-6"
+        ],
+        "status": "unresolved"
        }
       }
      }
@@ -6033,8 +6637,8 @@
     "constraints": [],
     "dram": {
      "basis": [
-      "\u00a71",
-      "\u00a75"
+      "\u00a73",
+      "\u00a78.6.4"
      ],
      "class": "none",
      "status": "established"
@@ -6042,7 +6646,10 @@
     "faults": [],
     "open": [
      "TS-1",
-     "TS-2"
+     "TS-2",
+     "TS-4",
+     "OQ-4",
+     "OQ-6"
     ],
     "operands": [
      {
@@ -6063,11 +6670,10 @@
        "status": "established"
       },
       "extent": {
-       "basis": [
-        "\u00a75.3"
+       "open": [
+        "TS-2"
        ],
-       "default": "operand-valid",
-       "status": "established"
+       "status": "unresolved"
       },
       "field": "acc",
       "kind": "tile",
@@ -6080,7 +6686,11 @@
        ],
        "cases": [
         {
+         "basis": [
+          "\u00a76.5"
+         ],
          "slots": 4,
+         "status": "established",
          "when": [
           {
            "eq": true,
@@ -6132,16 +6742,24 @@
        "status": "established"
       },
       "extent": {
-       "basis": [
-        "\u00a72.1"
+       "open": [
+        "OQ-4"
        ],
-       "default": "operand-valid",
-       "status": "established"
+       "status": "unresolved"
       },
       "field": "vec",
       "kind": "tile",
       "name": "vec",
-      "requires": [],
+      "requires": [
+       {
+        "attribute": "kind-2d",
+        "fault": null,
+        "open": [
+         "TS-4"
+        ],
+        "status": "unresolved"
+       }
+      ],
       "role": "per-row scale",
       "slots": {
        "basis": [
@@ -6155,7 +6773,10 @@
         "status": "not-applicable"
        },
        "valid_region": {
-        "status": "not-applicable"
+        "open": [
+         "OQ-6"
+        ],
+        "status": "unresolved"
        }
       }
      }
@@ -6172,8 +6793,8 @@
     "constraints": [],
     "dram": {
      "basis": [
-      "\u00a71",
-      "\u00a75"
+      "\u00a73",
+      "\u00a78.6.4"
      ],
      "class": "none",
      "status": "established"
@@ -6181,7 +6802,10 @@
     "faults": [],
     "open": [
      "TS-1",
-     "TS-2"
+     "TS-2",
+     "TS-4",
+     "OQ-4",
+     "OQ-6"
     ],
     "operands": [
      {
@@ -6211,7 +6835,24 @@
       "field": "dst",
       "kind": "tile",
       "name": "dst",
-      "requires": [],
+      "requires": [
+       {
+        "attribute": "kind-2d",
+        "fault": null,
+        "open": [
+         "TS-4"
+        ],
+        "status": "unresolved",
+        "when": [
+         {
+          "in": [
+           "VEC"
+          ],
+          "operand": "dst"
+         }
+        ]
+       }
+      ],
       "role": "destination",
       "slots": {
        "basis": [
@@ -6261,16 +6902,32 @@
        "status": "established"
       },
       "extent": {
-       "basis": [
-        "\u00a72.1"
+       "open": [
+        "OQ-4"
        ],
-       "default": "operand-valid",
-       "status": "established"
+       "status": "unresolved"
       },
       "field": "a",
       "kind": "tile",
       "name": "a",
-      "requires": [],
+      "requires": [
+       {
+        "attribute": "kind-2d",
+        "fault": null,
+        "open": [
+         "TS-4"
+        ],
+        "status": "unresolved",
+        "when": [
+         {
+          "in": [
+           "VEC"
+          ],
+          "operand": "a"
+         }
+        ]
+       }
+      ],
       "role": "a",
       "slots": {
        "basis": [
@@ -6281,10 +6938,23 @@
       },
       "state": {
        "p_ready": {
-        "status": "not-applicable"
+        "applies_when": [
+         {
+          "operand_in": [
+           "ACC"
+          ]
+         }
+        ],
+        "open": [
+         "TS-1"
+        ],
+        "status": "unresolved"
        },
        "valid_region": {
-        "status": "not-applicable"
+        "open": [
+         "OQ-6"
+        ],
+        "status": "unresolved"
        }
       }
      },
@@ -6307,16 +6977,32 @@
        "status": "established"
       },
       "extent": {
-       "basis": [
-        "\u00a72.1"
+       "open": [
+        "OQ-4"
        ],
-       "default": "operand-valid",
-       "status": "established"
+       "status": "unresolved"
       },
       "field": "b",
       "kind": "tile",
       "name": "b",
-      "requires": [],
+      "requires": [
+       {
+        "attribute": "kind-2d",
+        "fault": null,
+        "open": [
+         "TS-4"
+        ],
+        "status": "unresolved",
+        "when": [
+         {
+          "in": [
+           "VEC"
+          ],
+          "operand": "b"
+         }
+        ]
+       }
+      ],
       "role": "b",
       "slots": {
        "basis": [
@@ -6327,10 +7013,23 @@
       },
       "state": {
        "p_ready": {
-        "status": "not-applicable"
+        "applies_when": [
+         {
+          "operand_in": [
+           "ACC"
+          ]
+         }
+        ],
+        "open": [
+         "TS-1"
+        ],
+        "status": "unresolved"
        },
        "valid_region": {
-        "status": "not-applicable"
+        "open": [
+         "OQ-6"
+        ],
+        "status": "unresolved"
        }
       }
      },
@@ -6353,16 +7052,32 @@
        "status": "established"
       },
       "extent": {
-       "basis": [
-        "\u00a72.1"
+       "open": [
+        "OQ-4"
        ],
-       "default": "operand-valid",
-       "status": "established"
+       "status": "unresolved"
       },
       "field": "mask",
       "kind": "tile",
       "name": "mask",
-      "requires": [],
+      "requires": [
+       {
+        "attribute": "kind-2d",
+        "fault": null,
+        "open": [
+         "TS-4"
+        ],
+        "status": "unresolved",
+        "when": [
+         {
+          "in": [
+           "VEC"
+          ],
+          "operand": "mask"
+         }
+        ]
+       }
+      ],
       "role": "mask",
       "slots": {
        "basis": [
@@ -6373,10 +7088,23 @@
       },
       "state": {
        "p_ready": {
-        "status": "not-applicable"
+        "applies_when": [
+         {
+          "operand_in": [
+           "ACC"
+          ]
+         }
+        ],
+        "open": [
+         "TS-1"
+        ],
+        "status": "unresolved"
        },
        "valid_region": {
-        "status": "not-applicable"
+        "open": [
+         "OQ-6"
+        ],
+        "status": "unresolved"
        }
       }
      }
@@ -6393,16 +7121,24 @@
     "constraints": [],
     "dram": {
      "basis": [
-      "\u00a71",
-      "\u00a75"
+      "\u00a73",
+      "\u00a78.6.4"
      ],
      "class": "none",
      "status": "established"
     },
     "faults": [],
+    "numerics": {
+     "basis": [
+      "\u00a75.3",
+      "\u00a79"
+     ],
+     "note": "SFU accuracy is given by \u00a75.3 and \u00a79 and is not represented as data."
+    },
     "open": [
      "TS-1",
-     "TS-2"
+     "TS-2",
+     "TS-4"
     ],
     "operands": [
      {
@@ -6424,16 +7160,32 @@
        "status": "established"
       },
       "extent": {
-       "basis": [
-        "\u00a75.3"
+       "open": [
+        "TS-2"
        ],
-       "default": "operand-valid",
-       "status": "established"
+       "status": "unresolved"
       },
       "field": "t",
       "kind": "tile",
       "name": "t",
-      "requires": [],
+      "requires": [
+       {
+        "attribute": "kind-2d",
+        "fault": null,
+        "open": [
+         "TS-4"
+        ],
+        "status": "unresolved",
+        "when": [
+         {
+          "in": [
+           "VEC"
+          ],
+          "operand": "t"
+         }
+        ]
+       }
+      ],
       "role": "in-place operand",
       "slots": {
        "basis": [
@@ -6492,8 +7244,8 @@
     ],
     "dram": {
      "basis": [
-      "\u00a71",
-      "\u00a75"
+      "\u00a73",
+      "\u00a78.6.4"
      ],
      "class": "none",
      "status": "established"
@@ -6501,7 +7253,10 @@
     "faults": [],
     "open": [
      "TS-1",
-     "TS-2"
+     "TS-2",
+     "TS-4",
+     "OQ-4",
+     "OQ-6"
     ],
     "operands": [
      {
@@ -6523,16 +7278,32 @@
        "status": "established"
       },
       "extent": {
-       "basis": [
-        "\u00a75.3"
+       "open": [
+        "TS-2"
        ],
-       "default": "operand-valid",
-       "status": "established"
+       "status": "unresolved"
       },
       "field": "src",
       "kind": "tile",
       "name": "src",
-      "requires": [],
+      "requires": [
+       {
+        "attribute": "kind-2d",
+        "fault": null,
+        "open": [
+         "TS-4"
+        ],
+        "status": "unresolved",
+        "when": [
+         {
+          "in": [
+           "VEC"
+          ],
+          "operand": "src"
+         }
+        ]
+       }
+      ],
       "role": "in-place operand",
       "slots": {
        "basis": [
@@ -6581,11 +7352,10 @@
        "status": "established"
       },
       "extent": {
-       "basis": [
-        "\u00a72.1"
+       "open": [
+        "OQ-4"
        ],
-       "default": "operand-valid",
-       "status": "established"
+       "status": "unresolved"
       },
       "field": "vec",
       "kind": "tile",
@@ -6596,7 +7366,16 @@
         "present": true
        }
       ],
-      "requires": [],
+      "requires": [
+       {
+        "attribute": "kind-2d",
+        "fault": null,
+        "open": [
+         "TS-4"
+        ],
+        "status": "unresolved"
+       }
+      ],
       "role": "per-row vector",
       "slots": {
        "basis": [
@@ -6610,7 +7389,10 @@
         "status": "not-applicable"
        },
        "valid_region": {
-        "status": "not-applicable"
+        "open": [
+         "OQ-6"
+        ],
+        "status": "unresolved"
        }
       }
      }
@@ -6624,7 +7406,7 @@
      "\u00a72.2"
     ],
     "class": "vector",
-    "completeness": "partial",
+    "completeness": "contradictory",
     "constraints": [
      {
       "basis": [
@@ -6640,8 +7422,8 @@
     ],
     "dram": {
      "basis": [
-      "\u00a71",
-      "\u00a75"
+      "\u00a73",
+      "\u00a78.6.4"
      ],
      "class": "none",
      "status": "established"
@@ -6649,7 +7431,10 @@
     "faults": [],
     "open": [
      "TS-2",
-     "M-7"
+     "M-7",
+     "TS-1",
+     "OQ-4",
+     "OQ-6"
     ],
     "operands": [
      {
@@ -6710,13 +7495,10 @@
      },
      {
       "domain": {
-       "basis": [
-        "\u00a75.3"
+       "open": [
+        "M-7"
        ],
-       "scratchpads": [
-        "ACC"
-       ],
-       "status": "established"
+       "status": "contradictory"
       },
       "effect": {
        "basis": [
@@ -6726,11 +7508,10 @@
        "status": "established"
       },
       "extent": {
-       "basis": [
-        "\u00a72.1"
+       "open": [
+        "OQ-4"
        ],
-       "default": "operand-valid",
-       "status": "established"
+       "status": "unresolved"
       },
       "field": "src",
       "kind": "tile",
@@ -6746,10 +7527,23 @@
       },
       "state": {
        "p_ready": {
-        "status": "not-applicable"
+        "applies_when": [
+         {
+          "operand_in": [
+           "ACC"
+          ]
+         }
+        ],
+        "open": [
+         "TS-1"
+        ],
+        "status": "unresolved"
        },
        "valid_region": {
-        "status": "not-applicable"
+        "open": [
+         "OQ-6"
+        ],
+        "status": "unresolved"
        }
       }
      },
@@ -6912,7 +7706,8 @@
      "\u00a72.2",
      "\u00a75.3"
     ],
-    "kind": "question",
+    "kind": "contradiction",
+    "note": "Listed among the prose / encoding mismatches of the E9 decision record (docs/review/E9-decision-record.md).",
     "title": "VTOPK src is ACC (\u00a75.3) while router scores are described as VEC row tiles (\u00a72.2)"
    },
    "OD-1": {
@@ -6920,6 +7715,7 @@
      "\u00a75.3"
     ],
     "kind": "unresolved",
+    "note": "Defined by this metadata (S1-c); no E9 record defines it.",
     "title": "Operand domain of VGATE acc"
    },
    "OD-2": {
@@ -6927,6 +7723,7 @@
      "\u00a75.3"
     ],
     "kind": "unresolved",
+    "note": "Defined by this metadata (S1-c); no E9 record defines it.",
     "title": "Operand domain of VMASK acc"
    },
    "OD-3": {
@@ -6934,6 +7731,7 @@
      "\u00a75.3"
     ],
     "kind": "unresolved",
+    "note": "Defined by this metadata (S1-c); no E9 record defines it.",
     "title": "Operand domain of VEXP2.SUM dst"
    },
    "OD-4": {
@@ -6941,7 +7739,63 @@
      "\u00a75.5"
     ],
     "kind": "unresolved",
+    "note": "Defined by this metadata (S1-c); no E9 record defines it.",
     "title": "Operand domain of RECV.ANY dst"
+   },
+   "OQ-1": {
+    "clauses": [
+     "\u00a75",
+     "\u00a75.7",
+     "\u00a77",
+     "\u00a712"
+    ],
+    "kind": "contradiction",
+    "note": "Raised by the S1-c review (RVF-7).",
+    "title": "SETBASE immediate: imm64 (\u00a75.7) against s32 imm (\u00a712) and 32-bit registers (\u00a75, \u00a77)"
+   },
+   "OQ-2": {
+    "clauses": [
+     "\u00a75.3",
+     "\u00a76.3"
+    ],
+    "kind": "unresolved",
+    "note": "\u00a75.3 describes the form with dst = src and q = bf16.inplace; it does not state that the other combination is illegal. Raised by the S1-c review (RVF-23).",
+    "title": "VCVT with the in-place qualifier and dst different from src"
+   },
+   "OQ-3": {
+    "clauses": [
+     "\u00a75.7",
+     "\u00a77"
+    ],
+    "kind": "unresolved",
+    "note": "\u00a75.7 gives the register form as the ceiling of R[r] / step; \u00a77 states zero iterations for a count register of 0 only. Raised by the S1-c review (RVF-35).",
+    "title": "LOOP: register form with step = 0; static form with n = 0"
+   },
+   "OQ-4": {
+    "clauses": [
+     "\u00a72.1",
+     "\u00a76.2",
+     "\u00a78.4"
+    ],
+    "kind": "unresolved",
+    "note": "\u00a72.1 states that elements outside the valid region are undefined after the instruction; it does not state which elements an instruction reads. Raised by the S1-c review (RVF-34).",
+    "title": "Read extent of source operands: which elements an instruction reads"
+   },
+   "OQ-5": {
+    "clauses": [
+     "\u00a75.4"
+    ],
+    "kind": "unresolved",
+    "note": "\u00a75.4 gives MMA.MASKED a row0 operand and the semantics 'As MMA'; the row0 addendum names MMA only. Raised by the S1-c review (RVF-6).",
+    "title": "MMA.MASKED with row0"
+   },
+   "OQ-6": {
+    "clauses": [
+     "\u00a72.1"
+    ],
+    "kind": "unresolved",
+    "note": "\u00a72.1 states that elements outside the valid region are undefined after the instruction; no clause states that a read leaves the operand's valid region unchanged. Raised by the correction review (CRV-2).",
+    "title": "Valid region of an operand that an instruction only reads"
    },
    "Q-1": {
     "clauses": [
@@ -6958,7 +7812,7 @@
      "E9"
     ],
     "kind": "unresolved",
-    "note": "\u00a76.3 states when P-ready is set and that MMA A-from-ACC requires it; no clause states that a later write clears it.",
+    "note": "\u00a76.3 states when P-ready is set and that MMA A-from-ACC requires it; no clause states that a later write clears it. The metadata also uses TS-1 for operands that an instruction only reads: no clause states that a read leaves P-ready unchanged.",
     "title": "When the P-ready attribute of an ACC tile is cleared"
    },
    "TS-2": {
@@ -6967,7 +7821,7 @@
      "\u00a76.2"
     ],
     "kind": "unresolved",
-    "note": "\u00a72.1 makes elements outside the valid region undefined; the attribute an instruction leaves is stated only for LOAD.2D/3D (\u00a76.2), MMA with row0 (\u00a75.4), VCVT in place (\u00a76.3) and VNEG (E9).",
+    "note": "Defined by this metadata (S1-c); no E9 record defines it. \u00a72.1 makes elements outside the valid region undefined. The valid region an instruction leaves is stated for VNEG (E9). For MMA with row0 the \u00a75.4 addendum is recorded as a described constraint (XP-1); for LOAD.2D and LOAD.3D it depends on the open meaning of row0 / col0 (G-4).",
     "title": "Valid-region attribute and written extent of instructions without rows_valid / cols_valid fields"
    },
    "TS-3": {
@@ -6976,6 +7830,7 @@
      "\u00a76.2"
     ],
     "kind": "unresolved",
+    "note": "Defined by this metadata (S1-c); no E9 record defines it.",
     "title": "Valid region of an MMA result written at row 0"
    },
    "TS-4": {
@@ -6983,7 +7838,24 @@
      "\u00a72.2"
     ],
     "kind": "unresolved",
+    "note": "Defined by this metadata (S1-c); no E9 record defines it. A requirement recorded as kind-2d with status unresolved and this item means that the tile-kind requirement is open; it implies neither kind. An operand whose domain is itself open carries its domain item instead. For a vec operand described in \u00a75.3 as 'per-row', \u00a72.2 says that a 2-D VEC tile holds per-row vectors; it does not say that only a 2-D tile may, so the requirement is kept open (fail closed).",
     "title": "Row / 2-D VEC tile-kind requirements of instructions whose operand text does not name a kind"
+   },
+   "XP-1": {
+    "clauses": [
+     "\u00a75.4"
+    ],
+    "kind": "unresolved",
+    "note": "The bounded predicates compare a field with a constant, and multiple-of takes an integer. The addendum is recorded as a described constraint; the row0 cases fail closed. For S1-D11.",
+    "title": "Not expressible: MMA row0 \u2208 {0, T_M, \u2026} (a multiple of a device parameter)"
+   },
+   "XP-2": {
+    "clauses": [
+     "\u00a75.3"
+    ],
+    "kind": "unresolved",
+    "note": "The atoms cannot compare a destination tile shape with T_M. The rule is recorded as the described constraint row0-taller-destination; the row0 extent case fails closed. Raised by the correction review (CRV-7). For S1-D11.",
+    "title": "Not expressible: VCVT row0 into a taller STATE / ACC tile (a destination shape relative to T_M)"
    }
   },
   "qualifier_destinations": {
@@ -7088,7 +7960,7 @@
   },
   {
    "name": "isa_semantics.json",
-   "sha256": "505fca527e451005641e3137d5d8c538b4c3faf9aa021917b715fd37993ed062",
+   "sha256": "3339a6aa89d4ad6b8eb93b4bc4ce0a14a15211a14089aa08771ce2aa0d09f276",
    "source_version": 1
   }
  ],

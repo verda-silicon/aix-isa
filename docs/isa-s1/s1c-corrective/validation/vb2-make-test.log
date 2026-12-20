@@ -1,0 +1,12 @@
+# VB-2 make test
+# HEAD b549a50f71f9af1e880df9c98d9f23ea53dbe73a + regenerated draft export (uncommitted, from VB-1)
+# date 2026-12-20T03:41:15Z
+# python3: /Users/kevinli/miniconda3/bin/python3; Python 3.11.4; pytest 9.2.0
+# command: make test
+
+python3 -m pytest -q
+........................................................................ [ 44%]
+........................................................................ [ 88%]
+..................                                                       [100%]
+162 passed in 0.69s
+# exit status: 0

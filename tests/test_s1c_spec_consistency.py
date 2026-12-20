@@ -121,3 +121,8 @@ def test_e9_rows_for_vneg_and_vfill_exist_in_section_5_3(op):
 def test_vfill_is_marked_encoded_undocumented_in_both_places():
     assert "encoded-undocumented" in _section("### 5.3")
     assert SEM["instructions"]["VFILL"]["completeness"] == "encoded-undocumented"
+
+
+def test_specification_revision_matches_the_specification():                    # SCR-29 (RVF-29, SC-5)
+    revs = re.findall(r"^Specification revision: \*\*(v[0-9]+\.[0-9]+\.[0-9]+-E[0-9]+)\*\*", SPEC, re.M)
+    assert revs and revs[-1] == SEM["specification_revision"]

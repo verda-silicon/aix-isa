@@ -3,7 +3,7 @@
  "source_version": 1,
  "status": "draft",
  "specification_revision": "v0.1.0-E9",
- "description": "Draft compiler-independent semantic metadata of AIX ISA v0.1 instructions (ISA-S1 S1-c). Every fact carries a status: established facts cite the clauses they come from; unresolved and contradictory facts cite an open item and assert nothing. Not accepted; the consumer-facing schema is not frozen.",
+ "description": "Draft compiler-independent semantic metadata of AIX ISA v0.1 instructions (ISA-S1 S1-c, corrective revision against v0.1.0-E9). Every fact carries a status. Consumer rules: (1) only an established fact, with its clause basis, may be relied on; unresolved and contradictory facts cite an open item and assert nothing, whatever values they hold; not-applicable means that the attribute does not exist for the operand and asserts nothing else; (2) the absence of a fact, constraint, requirement or fault is never permission and never a statement that nothing applies, in any record, a complete record included; (3) a complete record holds no unresolved or contradictory fact among those recorded; it is not a claim that the instruction is fully specified. element_semantics holds only exact, clause-backed selection or copy rules; numerics holds clause references and never values. Modelling convention (not an ISA statement): data effects (effect, extent) and tile-state effects (valid_region, p_ready) are recorded as separate facts. Not accepted; the consumer-facing schema is not frozen.",
  "open_items": {
   "TS-1": {
    "kind": "unresolved",
@@ -12,7 +12,7 @@
     "§6.3",
     "E9"
    ],
-   "note": "§6.3 states when P-ready is set and that MMA A-from-ACC requires it; no clause states that a later write clears it."
+   "note": "§6.3 states when P-ready is set and that MMA A-from-ACC requires it; no clause states that a later write clears it. The metadata also uses TS-1 for operands that an instruction only reads: no clause states that a read leaves P-ready unchanged."
   },
   "TS-2": {
    "kind": "unresolved",
@@ -21,7 +21,7 @@
     "§2.1",
     "§6.2"
    ],
-   "note": "§2.1 makes elements outside the valid region undefined; the attribute an instruction leaves is stated only for LOAD.2D/3D (§6.2), MMA with row0 (§5.4), VCVT in place (§6.3) and VNEG (E9)."
+   "note": "Defined by this metadata (S1-c); no E9 record defines it. §2.1 makes elements outside the valid region undefined. The valid region an instruction leaves is stated for VNEG (E9). For MMA with row0 the §5.4 addendum is recorded as a described constraint (XP-1); for LOAD.2D and LOAD.3D it depends on the open meaning of row0 / col0 (G-4)."
   },
   "TS-3": {
    "kind": "unresolved",
@@ -29,42 +29,48 @@
    "clauses": [
     "§5.4",
     "§6.2"
-   ]
+   ],
+   "note": "Defined by this metadata (S1-c); no E9 record defines it."
   },
   "TS-4": {
    "kind": "unresolved",
    "title": "Row / 2-D VEC tile-kind requirements of instructions whose operand text does not name a kind",
    "clauses": [
     "§2.2"
-   ]
+   ],
+   "note": "Defined by this metadata (S1-c); no E9 record defines it. A requirement recorded as kind-2d with status unresolved and this item means that the tile-kind requirement is open; it implies neither kind. An operand whose domain is itself open carries its domain item instead. For a vec operand described in §5.3 as 'per-row', §2.2 says that a 2-D VEC tile holds per-row vectors; it does not say that only a 2-D tile may, so the requirement is kept open (fail closed)."
   },
   "OD-1": {
    "kind": "unresolved",
    "title": "Operand domain of VGATE acc",
    "clauses": [
     "§5.3"
-   ]
+   ],
+   "note": "Defined by this metadata (S1-c); no E9 record defines it."
   },
   "OD-2": {
    "kind": "unresolved",
    "title": "Operand domain of VMASK acc",
    "clauses": [
     "§5.3"
-   ]
+   ],
+   "note": "Defined by this metadata (S1-c); no E9 record defines it."
   },
   "OD-3": {
    "kind": "unresolved",
    "title": "Operand domain of VEXP2.SUM dst",
    "clauses": [
     "§5.3"
-   ]
+   ],
+   "note": "Defined by this metadata (S1-c); no E9 record defines it."
   },
   "OD-4": {
    "kind": "unresolved",
    "title": "Operand domain of RECV.ANY dst",
    "clauses": [
     "§5.5"
-   ]
+   ],
+   "note": "Defined by this metadata (S1-c); no E9 record defines it."
   },
   "Q-1": {
    "kind": "contradiction",
@@ -146,18 +152,90 @@
    ]
   },
   "M-7": {
-   "kind": "question",
+   "kind": "contradiction",
    "title": "VTOPK src is ACC (§5.3) while router scores are described as VEC row tiles (§2.2)",
    "clauses": [
     "§2.2",
     "§5.3"
-   ]
+   ],
+   "note": "Listed among the prose / encoding mismatches of the E9 decision record (docs/review/E9-decision-record.md)."
+  },
+  "OQ-1": {
+   "kind": "contradiction",
+   "title": "SETBASE immediate: imm64 (§5.7) against s32 imm (§12) and 32-bit registers (§5, §7)",
+   "clauses": [
+    "§5",
+    "§5.7",
+    "§7",
+    "§12"
+   ],
+   "note": "Raised by the S1-c review (RVF-7)."
+  },
+  "OQ-2": {
+   "kind": "unresolved",
+   "title": "VCVT with the in-place qualifier and dst different from src",
+   "clauses": [
+    "§5.3",
+    "§6.3"
+   ],
+   "note": "§5.3 describes the form with dst = src and q = bf16.inplace; it does not state that the other combination is illegal. Raised by the S1-c review (RVF-23)."
+  },
+  "OQ-3": {
+   "kind": "unresolved",
+   "title": "LOOP: register form with step = 0; static form with n = 0",
+   "clauses": [
+    "§5.7",
+    "§7"
+   ],
+   "note": "§5.7 gives the register form as the ceiling of R[r] / step; §7 states zero iterations for a count register of 0 only. Raised by the S1-c review (RVF-35)."
+  },
+  "OQ-4": {
+   "kind": "unresolved",
+   "title": "Read extent of source operands: which elements an instruction reads",
+   "clauses": [
+    "§2.1",
+    "§6.2",
+    "§8.4"
+   ],
+   "note": "§2.1 states that elements outside the valid region are undefined after the instruction; it does not state which elements an instruction reads. Raised by the S1-c review (RVF-34)."
+  },
+  "OQ-5": {
+   "kind": "unresolved",
+   "title": "MMA.MASKED with row0",
+   "clauses": [
+    "§5.4"
+   ],
+   "note": "§5.4 gives MMA.MASKED a row0 operand and the semantics 'As MMA'; the row0 addendum names MMA only. Raised by the S1-c review (RVF-6)."
+  },
+  "XP-1": {
+   "kind": "unresolved",
+   "title": "Not expressible: MMA row0 ∈ {0, T_M, …} (a multiple of a device parameter)",
+   "clauses": [
+    "§5.4"
+   ],
+   "note": "The bounded predicates compare a field with a constant, and multiple-of takes an integer. The addendum is recorded as a described constraint; the row0 cases fail closed. For S1-D11."
+  },
+  "OQ-6": {
+   "kind": "unresolved",
+   "title": "Valid region of an operand that an instruction only reads",
+   "clauses": [
+    "§2.1"
+   ],
+   "note": "§2.1 states that elements outside the valid region are undefined after the instruction; no clause states that a read leaves the operand's valid region unchanged. Raised by the correction review (CRV-2)."
+  },
+  "XP-2": {
+   "kind": "unresolved",
+   "title": "Not expressible: VCVT row0 into a taller STATE / ACC tile (a destination shape relative to T_M)",
+   "clauses": [
+    "§5.3"
+   ],
+   "note": "The atoms cannot compare a destination tile shape with T_M. The rule is recorded as the described constraint row0-taller-destination; the row0 extent case fails closed. Raised by the correction review (CRV-7). For S1-D11."
   }
  },
  "general_rules": [
   {
    "id": "GR-1",
-   "statement": "Elements outside the valid region of a tile are undefined after the instruction that wrote it.",
+   "statement": "Elements outside the valid region are undefined after the instruction.",
    "status": "established",
    "basis": [
     "§2.1"
@@ -195,15 +273,6 @@
    "basis": [
     "§6.3",
     "§10"
-   ]
-  },
-  {
-   "id": "GR-6",
-   "statement": "A data effect (read / write of tile elements) and a state effect (valid region, P-ready) are distinct; neither implies the other.",
-   "status": "established",
-   "basis": [
-    "§2.1",
-    "§6.3"
    ]
   },
   {
@@ -432,8 +501,8 @@
     "class": "none",
     "status": "established",
     "basis": [
-     "§1",
-     "§5"
+     "§3",
+     "§8.6.4"
     ]
    },
    "registers": [],
@@ -444,7 +513,8 @@
      "fault": "BAD_EDGE",
      "status": "established",
      "basis": [
-      "§8.1"
+      "§8.1",
+      "§10"
      ]
     }
    ],
@@ -467,8 +537,8 @@
     "class": "none",
     "status": "established",
     "basis": [
-     "§1",
-     "§5"
+     "§3",
+     "§8.6.4"
     ]
    },
    "registers": [],
@@ -479,7 +549,8 @@
      "fault": "BAD_EDGE",
      "status": "established",
      "basis": [
-      "§8.1"
+      "§8.1",
+      "§10"
      ]
     }
    ],
@@ -522,37 +593,9 @@
       "default": "write"
      },
      "extent": {
-      "status": "established",
-      "basis": [
-       "§5.1",
-       "§6.2"
-      ],
-      "default": "valid-fields",
-      "cases": [
-       {
-        "when": [
-         {
-          "field": "row0",
-          "ne": 0
-         }
-        ],
-        "status": "unresolved",
-        "open": [
-         "G-4"
-        ]
-       },
-       {
-        "when": [
-         {
-          "field": "col0",
-          "ne": 0
-         }
-        ],
-        "status": "unresolved",
-        "open": [
-         "G-4"
-        ]
-       }
+      "status": "unresolved",
+      "open": [
+       "G-4"
       ]
      },
      "slots": {
@@ -562,43 +605,29 @@
       ],
       "default": 1
      },
-     "requires": [],
-     "state": {
-      "valid_region": {
-       "status": "established",
-       "basis": [
-        "§2.1",
-        "§6.2"
-       ],
-       "default": {
-        "rule": "replace",
-        "from": "fields"
-       },
-       "cases": [
+     "requires": [
+      {
+       "attribute": "kind-2d",
+       "when": [
         {
-         "when": [
-          {
-           "field": "row0",
-           "ne": 0
-          }
-         ],
-         "status": "unresolved",
-         "open": [
-          "G-4"
-         ]
-        },
-        {
-         "when": [
-          {
-           "field": "col0",
-           "ne": 0
-          }
-         ],
-         "status": "unresolved",
-         "open": [
-          "G-4"
+         "operand": "dst",
+         "in": [
+          "VEC"
          ]
         }
+       ],
+       "fault": null,
+       "status": "unresolved",
+       "open": [
+        "TS-4"
+       ]
+      }
+     ],
+     "state": {
+      "valid_region": {
+       "status": "unresolved",
+       "open": [
+        "G-4"
        ]
       },
       "p_ready": {
@@ -612,37 +641,9 @@
     "region_field": "region",
     "footprint": "static",
     "bytes": {
-     "status": "established",
-     "basis": [
-      "§6.2",
-      "§8.6.4"
-     ],
-     "default": "valid-fields",
-     "cases": [
-      {
-       "when": [
-        {
-         "field": "row0",
-         "ne": 0
-        }
-       ],
-       "status": "unresolved",
-       "open": [
-        "G-4"
-       ]
-      },
-      {
-       "when": [
-        {
-         "field": "col0",
-         "ne": 0
-        }
-       ],
-       "status": "unresolved",
-       "open": [
-        "G-4"
-       ]
-      }
+     "status": "unresolved",
+     "open": [
+      "G-4"
      ]
     },
     "scales": {
@@ -670,7 +671,8 @@
      "fault": "BAD_QUALIFIER",
      "status": "established",
      "basis": [
-      "§4"
+      "§4",
+      "§10"
      ]
     }
    ],
@@ -679,8 +681,16 @@
     "BAD_QUALIFIER"
    ],
    "open": [
-    "G-4"
-   ]
+    "G-4",
+    "TS-4"
+   ],
+   "numerics": {
+    "basis": [
+     "§4",
+     "§9"
+    ],
+    "note": "Conversion on load (dequantization) is given by §4 and §9 and is not represented as data."
+   }
   },
   "LOAD.3D": {
    "class": "dma-load",
@@ -729,7 +739,24 @@
       ],
       "default": 1
      },
-     "requires": [],
+     "requires": [
+      {
+       "attribute": "kind-2d",
+       "when": [
+        {
+         "operand": "dst",
+         "in": [
+          "VEC"
+         ]
+        }
+       ],
+       "fault": null,
+       "status": "unresolved",
+       "open": [
+        "TS-4"
+       ]
+      }
+     ],
      "state": {
       "valid_region": {
        "status": "unresolved",
@@ -779,7 +806,8 @@
      "fault": "BAD_QUALIFIER",
      "status": "established",
      "basis": [
-      "§4"
+      "§4",
+      "§10"
      ]
     }
    ],
@@ -788,8 +816,16 @@
     "BAD_QUALIFIER"
    ],
    "open": [
-    "G-4"
-   ]
+    "G-4",
+    "TS-4"
+   ],
+   "numerics": {
+    "basis": [
+     "§4",
+     "§9"
+    ],
+    "note": "Conversion on load (dequantization) is given by §4 and §9 and is not represented as data."
+   }
   },
   "LOAD.IDX": {
    "class": "dma-load",
@@ -840,7 +876,24 @@
       ],
       "default": 1
      },
-     "requires": [],
+     "requires": [
+      {
+       "attribute": "kind-2d",
+       "when": [
+        {
+         "operand": "dst",
+         "in": [
+          "VEC"
+         ]
+        }
+       ],
+       "fault": null,
+       "status": "unresolved",
+       "open": [
+        "TS-4"
+       ]
+      }
+     ],
      "state": {
       "valid_region": {
        "status": "unresolved",
@@ -902,7 +955,7 @@
      "requires": [
       {
        "attribute": "kind-row",
-       "fault": "BAD_SHAPE",
+       "fault": null,
        "status": "established",
        "basis": [
         "§2.2",
@@ -922,7 +975,10 @@
      ],
      "state": {
       "valid_region": {
-       "status": "not-applicable"
+       "status": "unresolved",
+       "open": [
+        "OQ-6"
+       ]
       },
       "p_ready": {
        "status": "not-applicable"
@@ -946,10 +1002,11 @@
     "scales": {
      "status": "established",
      "basis": [
+      "§4",
       "§6.1",
       "Appendix A"
      ],
-     "default": "in-row",
+     "default": "per-qualifier",
      "cases": [
       {
        "when": [
@@ -1038,7 +1095,8 @@
      "fault": "BAD_QUALIFIER",
      "status": "established",
      "basis": [
-      "§4"
+      "§4",
+      "§10"
      ],
      "cases": [
       {
@@ -1062,15 +1120,23 @@
     "IDX_RANGE",
     "IDX_SHORT",
     "PAGE_FAULT",
-    "BAD_QUALIFIER",
-    "BAD_SHAPE"
+    "BAD_QUALIFIER"
    ],
    "open": [
     "Q-1",
     "TS-1",
     "TS-2",
-    "M-6"
-   ]
+    "M-6",
+    "TS-4",
+    "OQ-6"
+   ],
+   "numerics": {
+    "basis": [
+     "§4",
+     "§9"
+    ],
+    "note": "Conversion on load (dequantization) is given by §4 and §9 and is not represented as data."
+   }
   },
   "STORE.2D": {
    "class": "dma-store",
@@ -1108,7 +1174,8 @@
         ],
         "basis": [
          "§6.5"
-        ]
+        ],
+        "status": "established"
        }
       ]
      },
@@ -1120,37 +1187,9 @@
       "default": "read"
      },
      "extent": {
-      "status": "established",
-      "basis": [
-       "§5.2",
-       "§2.1"
-      ],
-      "default": "valid-fields",
-      "cases": [
-       {
-        "when": [
-         {
-          "field": "row0",
-          "ne": 0
-         }
-        ],
-        "status": "unresolved",
-        "open": [
-         "G-4"
-        ]
-       },
-       {
-        "when": [
-         {
-          "field": "col0",
-          "ne": 0
-         }
-        ],
-        "status": "unresolved",
-        "open": [
-         "G-4"
-        ]
-       }
+      "status": "unresolved",
+      "open": [
+       "G-4"
       ]
      },
      "slots": {
@@ -1167,17 +1206,51 @@
           "eq": true
          }
         ],
-        "slots": 4
+        "slots": 4,
+        "status": "established",
+        "basis": [
+         "§6.5"
+        ]
        }
       ]
      },
-     "requires": [],
+     "requires": [
+      {
+       "attribute": "kind-2d",
+       "when": [
+        {
+         "operand": "src",
+         "in": [
+          "VEC"
+         ]
+        }
+       ],
+       "fault": null,
+       "status": "unresolved",
+       "open": [
+        "TS-4"
+       ]
+      }
+     ],
      "state": {
       "valid_region": {
-       "status": "not-applicable"
+       "status": "unresolved",
+       "open": [
+        "OQ-6"
+       ]
       },
       "p_ready": {
-       "status": "not-applicable"
+       "status": "unresolved",
+       "open": [
+        "TS-1"
+       ],
+       "applies_when": [
+        {
+         "operand_in": [
+          "ACC"
+         ]
+        }
+       ]
       }
      }
     }
@@ -1187,36 +1260,9 @@
     "region_field": "region",
     "footprint": "static",
     "bytes": {
-     "status": "established",
-     "basis": [
-      "§8.6.4"
-     ],
-     "default": "valid-fields",
-     "cases": [
-      {
-       "when": [
-        {
-         "field": "row0",
-         "ne": 0
-        }
-       ],
-       "status": "unresolved",
-       "open": [
-        "G-4"
-       ]
-      },
-      {
-       "when": [
-        {
-         "field": "col0",
-         "ne": 0
-        }
-       ],
-       "status": "unresolved",
-       "open": [
-        "G-4"
-       ]
-      }
+     "status": "unresolved",
+     "open": [
+      "G-4"
      ]
     },
     "scales": {
@@ -1243,7 +1289,8 @@
      "fault": "BAD_QUALIFIER",
      "status": "established",
      "basis": [
-      "§4"
+      "§4",
+      "§10"
      ]
     }
    ],
@@ -1252,8 +1299,17 @@
     "BAD_QUALIFIER"
    ],
    "open": [
-    "G-4"
-   ]
+    "G-4",
+    "TS-1",
+    "TS-4",
+    "OQ-6"
+   ],
+   "numerics": {
+    "basis": [
+     "§4"
+    ],
+    "note": "The store qualifiers and the f4.r16 quantization on store are given by §4; nothing more is represented as data."
+   }
   },
   "STORE.IDX": {
    "class": "dma-store",
@@ -1298,13 +1354,43 @@
       ],
       "default": 1
      },
-     "requires": [],
+     "requires": [
+      {
+       "attribute": "kind-2d",
+       "when": [
+        {
+         "operand": "src",
+         "in": [
+          "VEC"
+         ]
+        }
+       ],
+       "fault": null,
+       "status": "unresolved",
+       "open": [
+        "TS-4"
+       ]
+      }
+     ],
      "state": {
       "valid_region": {
-       "status": "not-applicable"
+       "status": "unresolved",
+       "open": [
+        "OQ-6"
+       ]
       },
       "p_ready": {
-       "status": "not-applicable"
+       "status": "unresolved",
+       "open": [
+        "TS-1"
+       ],
+       "applies_when": [
+        {
+         "operand_in": [
+          "ACC"
+         ]
+        }
+       ]
       }
      }
     },
@@ -1347,10 +1433,11 @@
      "requires": [
       {
        "attribute": "kind-row",
-       "fault": "BAD_SHAPE",
+       "fault": null,
        "status": "established",
        "basis": [
         "§2.2",
+        "§5.1",
         "§5.2"
        ]
       },
@@ -1367,7 +1454,10 @@
      ],
      "state": {
       "valid_region": {
-       "status": "not-applicable"
+       "status": "unresolved",
+       "open": [
+        "OQ-6"
+       ]
       },
       "p_ready": {
        "status": "not-applicable"
@@ -1432,7 +1522,8 @@
      "fault": "BAD_QUALIFIER",
      "status": "established",
      "basis": [
-      "§4"
+      "§4",
+      "§10"
      ]
     }
    ],
@@ -1443,8 +1534,17 @@
     "BAD_QUALIFIER"
    ],
    "open": [
-    "M-1"
-   ]
+    "M-1",
+    "TS-1",
+    "TS-4",
+    "OQ-6"
+   ],
+   "numerics": {
+    "basis": [
+     "§4"
+    ],
+    "note": "The store qualifiers and the f4.r16 quantization on store are given by §4; nothing more is represented as data."
+   }
   },
   "MMA": {
    "class": "matrix",
@@ -1483,7 +1583,8 @@
         ],
         "basis": [
          "§6.5"
-        ]
+        ],
+        "status": "established"
        }
       ]
      },
@@ -1501,7 +1602,11 @@
           "eq": true
          }
         ],
-        "effect": "read-write"
+        "effect": "read-write",
+        "status": "established",
+        "basis": [
+         "§5.4"
+        ]
        }
       ]
      },
@@ -1518,10 +1623,9 @@
           "ne": 0
          }
         ],
-        "default": "rows-at-row0",
-        "status": "established",
-        "basis": [
-         "§5.4"
+        "status": "unresolved",
+        "open": [
+         "XP-1"
         ]
        }
       ]
@@ -1540,7 +1644,11 @@
           "eq": true
          }
         ],
-        "slots": 4
+        "slots": 4,
+        "status": "established",
+        "basis": [
+         "§6.5"
+        ]
        }
       ]
      },
@@ -1559,13 +1667,9 @@
            "ne": 0
           }
          ],
-         "default": {
-          "rule": "union-rows",
-          "at": "row0"
-         },
-         "status": "established",
-         "basis": [
-          "§5.4"
+         "status": "unresolved",
+         "open": [
+          "XP-1"
          ]
         }
        ]
@@ -1609,11 +1713,10 @@
       "default": "read"
      },
      "extent": {
-      "status": "established",
-      "basis": [
-       "§2.1"
-      ],
-      "default": "operand-valid"
+      "status": "unresolved",
+      "open": [
+       "OQ-4"
+      ]
      },
      "slots": {
       "status": "established",
@@ -1642,10 +1745,23 @@
      ],
      "state": {
       "valid_region": {
-       "status": "not-applicable"
+       "status": "unresolved",
+       "open": [
+        "OQ-6"
+       ]
       },
       "p_ready": {
-       "status": "not-applicable"
+       "status": "unresolved",
+       "open": [
+        "TS-1"
+       ],
+       "applies_when": [
+        {
+         "operand_in": [
+          "ACC"
+         ]
+        }
+       ]
       }
      }
     },
@@ -1671,11 +1787,10 @@
       "default": "read"
      },
      "extent": {
-      "status": "established",
-      "basis": [
-       "§2.1"
-      ],
-      "default": "operand-valid"
+      "status": "unresolved",
+      "open": [
+       "OQ-4"
+      ]
      },
      "slots": {
       "status": "established",
@@ -1687,7 +1802,10 @@
      "requires": [],
      "state": {
       "valid_region": {
-       "status": "not-applicable"
+       "status": "unresolved",
+       "open": [
+        "OQ-6"
+       ]
       },
       "p_ready": {
        "status": "not-applicable"
@@ -1699,8 +1817,8 @@
     "class": "none",
     "status": "established",
     "basis": [
-     "§1",
-     "§5"
+     "§3",
+     "§8.6.4"
     ]
    },
    "registers": [],
@@ -1732,6 +1850,7 @@
      "fault": "BAD_SHAPE",
      "status": "established",
      "basis": [
+      "E5",
       "E6"
      ]
     },
@@ -1745,6 +1864,17 @@
      "basis": [
       "§6.2",
       "§8.4"
+     ]
+    },
+    {
+     "id": "row0-addendum",
+     "kind": "described",
+     "checkable": false,
+     "statement": "MMA acc, a, b, accumulate, row0: acc ∈ STATE or ACC with row0 ∈ {0, T_M, …}; writes a T_M-row product into rows [row0, row0+T_M) of a taller destination; the tile's valid rows grow to cover the union.",
+     "fault": null,
+     "status": "established",
+     "basis": [
+      "§5.4"
      ]
     }
    ],
@@ -1763,7 +1893,10 @@
    ],
    "open": [
     "TS-1",
-    "TS-3"
+    "TS-3",
+    "XP-1",
+    "OQ-4",
+    "OQ-6"
    ]
   },
   "MMA.T": {
@@ -1805,7 +1938,11 @@
           "eq": true
          }
         ],
-        "effect": "read-write"
+        "effect": "read-write",
+        "status": "established",
+        "basis": [
+         "§5.4"
+        ]
        }
       ]
      },
@@ -1871,11 +2008,10 @@
       "default": "read"
      },
      "extent": {
-      "status": "established",
-      "basis": [
-       "§2.1"
-      ],
-      "default": "operand-valid"
+      "status": "unresolved",
+      "open": [
+       "OQ-4"
+      ]
      },
      "slots": {
       "status": "established",
@@ -1904,10 +2040,23 @@
      ],
      "state": {
       "valid_region": {
-       "status": "not-applicable"
+       "status": "unresolved",
+       "open": [
+        "OQ-6"
+       ]
       },
       "p_ready": {
-       "status": "not-applicable"
+       "status": "unresolved",
+       "open": [
+        "TS-1"
+       ],
+       "applies_when": [
+        {
+         "operand_in": [
+          "ACC"
+         ]
+        }
+       ]
       }
      }
     },
@@ -1933,11 +2082,10 @@
       "default": "read"
      },
      "extent": {
-      "status": "established",
-      "basis": [
-       "§2.1"
-      ],
-      "default": "operand-valid"
+      "status": "unresolved",
+      "open": [
+       "OQ-4"
+      ]
      },
      "slots": {
       "status": "established",
@@ -1949,7 +2097,10 @@
      "requires": [],
      "state": {
       "valid_region": {
-       "status": "not-applicable"
+       "status": "unresolved",
+       "open": [
+        "OQ-6"
+       ]
       },
       "p_ready": {
        "status": "not-applicable"
@@ -1961,8 +2112,8 @@
     "class": "none",
     "status": "established",
     "basis": [
-     "§1",
-     "§5"
+     "§3",
+     "§8.6.4"
     ]
    },
    "registers": [],
@@ -1994,6 +2145,7 @@
      "fault": "BAD_SHAPE",
      "status": "established",
      "basis": [
+      "E5",
       "E6"
      ]
     },
@@ -2025,7 +2177,9 @@
    ],
    "open": [
     "TS-1",
-    "TS-3"
+    "TS-3",
+    "OQ-4",
+    "OQ-6"
    ]
   },
   "MMA.MASKED": {
@@ -2067,7 +2221,11 @@
           "eq": true
          }
         ],
-        "effect": "read-write"
+        "effect": "read-write",
+        "status": "established",
+        "basis": [
+         "§5.4"
+        ]
        }
       ]
      },
@@ -2084,10 +2242,9 @@
           "ne": 0
          }
         ],
-        "default": "rows-at-row0",
-        "status": "established",
-        "basis": [
-         "§5.4"
+        "status": "unresolved",
+        "open": [
+         "OQ-5"
         ]
        }
       ]
@@ -2114,13 +2271,9 @@
            "ne": 0
           }
          ],
-         "default": {
-          "rule": "union-rows",
-          "at": "row0"
-         },
-         "status": "established",
-         "basis": [
-          "§5.4"
+         "status": "unresolved",
+         "open": [
+          "OQ-5"
          ]
         }
        ]
@@ -2164,11 +2317,10 @@
       "default": "read"
      },
      "extent": {
-      "status": "established",
-      "basis": [
-       "§2.1"
-      ],
-      "default": "operand-valid"
+      "status": "unresolved",
+      "open": [
+       "OQ-4"
+      ]
      },
      "slots": {
       "status": "established",
@@ -2197,10 +2349,23 @@
      ],
      "state": {
       "valid_region": {
-       "status": "not-applicable"
+       "status": "unresolved",
+       "open": [
+        "OQ-6"
+       ]
       },
       "p_ready": {
-       "status": "not-applicable"
+       "status": "unresolved",
+       "open": [
+        "TS-1"
+       ],
+       "applies_when": [
+        {
+         "operand_in": [
+          "ACC"
+         ]
+        }
+       ]
       }
      }
     },
@@ -2226,11 +2391,10 @@
       "default": "read"
      },
      "extent": {
-      "status": "established",
-      "basis": [
-       "§2.1"
-      ],
-      "default": "operand-valid"
+      "status": "unresolved",
+      "open": [
+       "OQ-4"
+      ]
      },
      "slots": {
       "status": "established",
@@ -2242,7 +2406,10 @@
      "requires": [],
      "state": {
       "valid_region": {
-       "status": "not-applicable"
+       "status": "unresolved",
+       "open": [
+        "OQ-6"
+       ]
       },
       "p_ready": {
        "status": "not-applicable"
@@ -2272,11 +2439,10 @@
       "default": "read"
      },
      "extent": {
-      "status": "established",
-      "basis": [
-       "§2.1"
-      ],
-      "default": "operand-valid"
+      "status": "unresolved",
+      "open": [
+       "OQ-4"
+      ]
      },
      "slots": {
       "status": "established",
@@ -2305,10 +2471,23 @@
      ],
      "state": {
       "valid_region": {
-       "status": "not-applicable"
+       "status": "unresolved",
+       "open": [
+        "OQ-6"
+       ]
       },
       "p_ready": {
-       "status": "not-applicable"
+       "status": "unresolved",
+       "open": [
+        "TS-1"
+       ],
+       "applies_when": [
+        {
+         "operand_in": [
+          "ACC"
+         ]
+        }
+       ]
       }
      }
     }
@@ -2317,8 +2496,8 @@
     "class": "none",
     "status": "established",
     "basis": [
-     "§1",
-     "§5"
+     "§3",
+     "§8.6.4"
     ]
    },
    "registers": [],
@@ -2350,6 +2529,7 @@
      "fault": "BAD_SHAPE",
      "status": "established",
      "basis": [
+      "E5",
       "E6"
      ]
     },
@@ -2381,7 +2561,10 @@
    ],
    "open": [
     "TS-1",
-    "TS-3"
+    "TS-3",
+    "OQ-5",
+    "OQ-4",
+    "OQ-6"
    ]
   },
   "VROWMAX": {
@@ -2389,7 +2572,8 @@
    "completeness": "partial",
    "v1": "no-statement",
    "basis": [
-    "§5.3"
+    "§5.3",
+    "E6"
    ],
    "operands": [
     {
@@ -2486,10 +2670,23 @@
      "requires": [],
      "state": {
       "valid_region": {
-       "status": "not-applicable"
+       "status": "unresolved",
+       "open": [
+        "OQ-6"
+       ]
       },
       "p_ready": {
-       "status": "not-applicable"
+       "status": "unresolved",
+       "open": [
+        "TS-1"
+       ],
+       "applies_when": [
+        {
+         "operand_in": [
+          "ACC"
+         ]
+        }
+       ]
       }
      }
     }
@@ -2498,8 +2695,8 @@
     "class": "none",
     "status": "established",
     "basis": [
-     "§1",
-     "§5"
+     "§3",
+     "§8.6.4"
     ]
    },
    "registers": [],
@@ -2507,8 +2704,17 @@
    "faults": [],
    "open": [
     "TS-2",
-    "TS-4"
-   ]
+    "TS-4",
+    "TS-1",
+    "OQ-6"
+   ],
+   "element_semantics": {
+    "status": "established",
+    "basis": [
+     "E6"
+    ],
+    "statement": "Uses the +0 > −0 tie rule: a tie between +0 and −0 gives +0."
+   }
   },
   "VROWSUM": {
    "class": "vector",
@@ -2596,11 +2802,10 @@
       "default": "read"
      },
      "extent": {
-      "status": "established",
-      "basis": [
-       "§5.3"
-      ],
-      "default": "operand-valid"
+      "status": "unresolved",
+      "open": [
+       "OQ-4"
+      ]
      },
      "slots": {
       "status": "established",
@@ -2612,10 +2817,23 @@
      "requires": [],
      "state": {
       "valid_region": {
-       "status": "not-applicable"
+       "status": "unresolved",
+       "open": [
+        "OQ-6"
+       ]
       },
       "p_ready": {
-       "status": "not-applicable"
+       "status": "unresolved",
+       "open": [
+        "TS-1"
+       ],
+       "applies_when": [
+        {
+         "operand_in": [
+          "ACC"
+         ]
+        }
+       ]
       }
      }
     }
@@ -2624,8 +2842,8 @@
     "class": "none",
     "status": "established",
     "basis": [
-     "§1",
-     "§5"
+     "§3",
+     "§8.6.4"
     ]
    },
    "registers": [],
@@ -2633,8 +2851,17 @@
    "faults": [],
    "open": [
     "TS-2",
-    "TS-4"
-   ]
+    "TS-4",
+    "TS-1",
+    "OQ-4",
+    "OQ-6"
+   ],
+   "numerics": {
+    "basis": [
+     "E1"
+    ],
+    "note": "The summation order is given by E1 and is not represented as data."
+   }
   },
   "VSUB": {
    "class": "vector",
@@ -2667,11 +2894,10 @@
       "default": "read-write"
      },
      "extent": {
-      "status": "established",
-      "basis": [
-       "§5.3"
-      ],
-      "default": "operand-valid"
+      "status": "unresolved",
+      "open": [
+       "TS-2"
+      ]
      },
      "slots": {
       "status": "established",
@@ -2680,7 +2906,24 @@
       ],
       "default": 1
      },
-     "requires": [],
+     "requires": [
+      {
+       "attribute": "kind-2d",
+       "when": [
+        {
+         "operand": "src",
+         "in": [
+          "VEC"
+         ]
+        }
+       ],
+       "fault": null,
+       "status": "unresolved",
+       "open": [
+        "TS-4"
+       ]
+      }
+     ],
      "state": {
       "valid_region": {
        "status": "unresolved",
@@ -2731,11 +2974,10 @@
       }
      ],
      "extent": {
-      "status": "established",
-      "basis": [
-       "§2.1"
-      ],
-      "default": "operand-valid"
+      "status": "unresolved",
+      "open": [
+       "OQ-4"
+      ]
      },
      "slots": {
       "status": "established",
@@ -2744,10 +2986,22 @@
       ],
       "default": 1
      },
-     "requires": [],
+     "requires": [
+      {
+       "attribute": "kind-2d",
+       "fault": null,
+       "status": "unresolved",
+       "open": [
+        "TS-4"
+       ]
+      }
+     ],
      "state": {
       "valid_region": {
-       "status": "not-applicable"
+       "status": "unresolved",
+       "open": [
+        "OQ-6"
+       ]
       },
       "p_ready": {
        "status": "not-applicable"
@@ -2759,8 +3013,8 @@
     "class": "none",
     "status": "established",
     "basis": [
-     "§1",
-     "§5"
+     "§3",
+     "§8.6.4"
     ]
    },
    "registers": [],
@@ -2783,7 +3037,10 @@
    "faults": [],
    "open": [
     "TS-1",
-    "TS-2"
+    "TS-2",
+    "TS-4",
+    "OQ-4",
+    "OQ-6"
    ]
   },
   "VMUL": {
@@ -2817,11 +3074,10 @@
       "default": "read-write"
      },
      "extent": {
-      "status": "established",
-      "basis": [
-       "§5.3"
-      ],
-      "default": "operand-valid"
+      "status": "unresolved",
+      "open": [
+       "TS-2"
+      ]
      },
      "slots": {
       "status": "established",
@@ -2830,7 +3086,24 @@
       ],
       "default": 1
      },
-     "requires": [],
+     "requires": [
+      {
+       "attribute": "kind-2d",
+       "when": [
+        {
+         "operand": "src",
+         "in": [
+          "VEC"
+         ]
+        }
+       ],
+       "fault": null,
+       "status": "unresolved",
+       "open": [
+        "TS-4"
+       ]
+      }
+     ],
      "state": {
       "valid_region": {
        "status": "unresolved",
@@ -2881,11 +3154,10 @@
       }
      ],
      "extent": {
-      "status": "established",
-      "basis": [
-       "§2.1"
-      ],
-      "default": "operand-valid"
+      "status": "unresolved",
+      "open": [
+       "OQ-4"
+      ]
      },
      "slots": {
       "status": "established",
@@ -2894,10 +3166,22 @@
       ],
       "default": 1
      },
-     "requires": [],
+     "requires": [
+      {
+       "attribute": "kind-2d",
+       "fault": null,
+       "status": "unresolved",
+       "open": [
+        "TS-4"
+       ]
+      }
+     ],
      "state": {
       "valid_region": {
-       "status": "not-applicable"
+       "status": "unresolved",
+       "open": [
+        "OQ-6"
+       ]
       },
       "p_ready": {
        "status": "not-applicable"
@@ -2909,8 +3193,8 @@
     "class": "none",
     "status": "established",
     "basis": [
-     "§1",
-     "§5"
+     "§3",
+     "§8.6.4"
     ]
    },
    "registers": [],
@@ -2933,7 +3217,10 @@
    "faults": [],
    "open": [
     "TS-1",
-    "TS-2"
+    "TS-2",
+    "TS-4",
+    "OQ-4",
+    "OQ-6"
    ]
   },
   "VADD": {
@@ -2967,11 +3254,10 @@
       "default": "read-write"
      },
      "extent": {
-      "status": "established",
-      "basis": [
-       "§5.3"
-      ],
-      "default": "operand-valid"
+      "status": "unresolved",
+      "open": [
+       "TS-2"
+      ]
      },
      "slots": {
       "status": "established",
@@ -2980,7 +3266,24 @@
       ],
       "default": 1
      },
-     "requires": [],
+     "requires": [
+      {
+       "attribute": "kind-2d",
+       "when": [
+        {
+         "operand": "src",
+         "in": [
+          "VEC"
+         ]
+        }
+       ],
+       "fault": null,
+       "status": "unresolved",
+       "open": [
+        "TS-4"
+       ]
+      }
+     ],
      "state": {
       "valid_region": {
        "status": "unresolved",
@@ -3031,11 +3334,10 @@
       }
      ],
      "extent": {
-      "status": "established",
-      "basis": [
-       "§2.1"
-      ],
-      "default": "operand-valid"
+      "status": "unresolved",
+      "open": [
+       "OQ-4"
+      ]
      },
      "slots": {
       "status": "established",
@@ -3044,10 +3346,22 @@
       ],
       "default": 1
      },
-     "requires": [],
+     "requires": [
+      {
+       "attribute": "kind-2d",
+       "fault": null,
+       "status": "unresolved",
+       "open": [
+        "TS-4"
+       ]
+      }
+     ],
      "state": {
       "valid_region": {
-       "status": "not-applicable"
+       "status": "unresolved",
+       "open": [
+        "OQ-6"
+       ]
       },
       "p_ready": {
        "status": "not-applicable"
@@ -3059,8 +3373,8 @@
     "class": "none",
     "status": "established",
     "basis": [
-     "§1",
-     "§5"
+     "§3",
+     "§8.6.4"
     ]
    },
    "registers": [],
@@ -3083,7 +3397,10 @@
    "faults": [],
    "open": [
     "TS-1",
-    "TS-2"
+    "TS-2",
+    "TS-4",
+    "OQ-4",
+    "OQ-6"
    ]
   },
   "VMAX": {
@@ -3117,11 +3434,10 @@
       "default": "read-write"
      },
      "extent": {
-      "status": "established",
-      "basis": [
-       "§5.3"
-      ],
-      "default": "operand-valid"
+      "status": "unresolved",
+      "open": [
+       "TS-2"
+      ]
      },
      "slots": {
       "status": "established",
@@ -3130,7 +3446,24 @@
       ],
       "default": 1
      },
-     "requires": [],
+     "requires": [
+      {
+       "attribute": "kind-2d",
+       "when": [
+        {
+         "operand": "src",
+         "in": [
+          "VEC"
+         ]
+        }
+       ],
+       "fault": null,
+       "status": "unresolved",
+       "open": [
+        "TS-4"
+       ]
+      }
+     ],
      "state": {
       "valid_region": {
        "status": "unresolved",
@@ -3181,11 +3514,10 @@
       }
      ],
      "extent": {
-      "status": "established",
-      "basis": [
-       "§2.1"
-      ],
-      "default": "operand-valid"
+      "status": "unresolved",
+      "open": [
+       "OQ-4"
+      ]
      },
      "slots": {
       "status": "established",
@@ -3194,10 +3526,22 @@
       ],
       "default": 1
      },
-     "requires": [],
+     "requires": [
+      {
+       "attribute": "kind-2d",
+       "fault": null,
+       "status": "unresolved",
+       "open": [
+        "TS-4"
+       ]
+      }
+     ],
      "state": {
       "valid_region": {
-       "status": "not-applicable"
+       "status": "unresolved",
+       "open": [
+        "OQ-6"
+       ]
       },
       "p_ready": {
        "status": "not-applicable"
@@ -3209,8 +3553,8 @@
     "class": "none",
     "status": "established",
     "basis": [
-     "§1",
-     "§5"
+     "§3",
+     "§8.6.4"
     ]
    },
    "registers": [],
@@ -3233,7 +3577,10 @@
    "faults": [],
    "open": [
     "TS-1",
-    "TS-2"
+    "TS-2",
+    "TS-4",
+    "OQ-4",
+    "OQ-6"
    ]
   },
   "VNEG": {
@@ -3283,7 +3630,24 @@
       ],
       "default": 1
      },
-     "requires": [],
+     "requires": [
+      {
+       "attribute": "kind-2d",
+       "when": [
+        {
+         "operand": "src",
+         "in": [
+          "VEC"
+         ]
+        }
+       ],
+       "fault": null,
+       "status": "unresolved",
+       "open": [
+        "TS-4"
+       ]
+      }
+     ],
      "state": {
       "valid_region": {
        "status": "established",
@@ -3314,15 +3678,16 @@
     "class": "none",
     "status": "established",
     "basis": [
-     "§1",
-     "§5"
+     "§3",
+     "§8.6.4"
     ]
    },
    "registers": [],
    "constraints": [],
    "faults": [],
    "open": [
-    "TS-1"
+    "TS-1",
+    "TS-4"
    ],
    "element_semantics": {
     "status": "established",
@@ -3363,11 +3728,10 @@
       "default": "read-write"
      },
      "extent": {
-      "status": "established",
-      "basis": [
-       "§5.3"
-      ],
-      "default": "operand-valid"
+      "status": "unresolved",
+      "open": [
+       "TS-2"
+      ]
      },
      "slots": {
       "status": "established",
@@ -3383,7 +3747,11 @@
           "eq": true
          }
         ],
-        "slots": 4
+        "slots": 4,
+        "status": "established",
+        "basis": [
+         "§6.5"
+        ]
        }
       ]
      },
@@ -3432,11 +3800,10 @@
       "default": "read"
      },
      "extent": {
-      "status": "established",
-      "basis": [
-       "§2.1"
-      ],
-      "default": "operand-valid"
+      "status": "unresolved",
+      "open": [
+       "OQ-4"
+      ]
      },
      "slots": {
       "status": "established",
@@ -3445,10 +3812,22 @@
       ],
       "default": 1
      },
-     "requires": [],
+     "requires": [
+      {
+       "attribute": "kind-2d",
+       "fault": null,
+       "status": "unresolved",
+       "open": [
+        "TS-4"
+       ]
+      }
+     ],
      "state": {
       "valid_region": {
-       "status": "not-applicable"
+       "status": "unresolved",
+       "open": [
+        "OQ-6"
+       ]
       },
       "p_ready": {
        "status": "not-applicable"
@@ -3460,8 +3839,8 @@
     "class": "none",
     "status": "established",
     "basis": [
-     "§1",
-     "§5"
+     "§3",
+     "§8.6.4"
     ]
    },
    "registers": [],
@@ -3469,7 +3848,10 @@
    "faults": [],
    "open": [
     "TS-1",
-    "TS-2"
+    "TS-2",
+    "TS-4",
+    "OQ-4",
+    "OQ-6"
    ]
   },
   "VGATE": {
@@ -3557,11 +3939,10 @@
       "default": "read"
      },
      "extent": {
-      "status": "established",
-      "basis": [
-       "§2.1"
-      ],
-      "default": "operand-valid"
+      "status": "unresolved",
+      "open": [
+       "OQ-4"
+      ]
      },
      "slots": {
       "status": "established",
@@ -3590,10 +3971,23 @@
      ],
      "state": {
       "valid_region": {
-       "status": "not-applicable"
+       "status": "unresolved",
+       "open": [
+        "OQ-6"
+       ]
       },
       "p_ready": {
-       "status": "not-applicable"
+       "status": "unresolved",
+       "open": [
+        "TS-1"
+       ],
+       "applies_when": [
+        {
+         "operand_in": [
+          "ACC"
+         ]
+        }
+       ]
       }
      }
     }
@@ -3602,8 +3996,8 @@
     "class": "none",
     "status": "established",
     "basis": [
-     "§1",
-     "§5"
+     "§3",
+     "§8.6.4"
     ]
    },
    "registers": [],
@@ -3612,7 +4006,9 @@
    "open": [
     "OD-1",
     "TS-1",
-    "TS-2"
+    "TS-2",
+    "OQ-4",
+    "OQ-6"
    ]
   },
   "VCVT": {
@@ -3655,7 +4051,8 @@
         "basis": [
          "§5.3",
          "§6.3"
-        ]
+        ],
+        "status": "established"
        }
       ]
      },
@@ -3679,10 +4076,9 @@
           "ne": 0
          }
         ],
-        "default": "rows-at-row0",
-        "status": "established",
-        "basis": [
-         "§5.3"
+        "status": "unresolved",
+        "open": [
+         "XP-2"
         ]
        }
       ]
@@ -3769,16 +4165,20 @@
           "eq": true
          }
         ],
-        "effect": "read-write"
+        "effect": "read-write",
+        "status": "established",
+        "basis": [
+         "§5.3",
+         "§6.3"
+        ]
        }
       ]
      },
      "extent": {
-      "status": "established",
-      "basis": [
-       "§2.1"
-      ],
-      "default": "operand-valid"
+      "status": "unresolved",
+      "open": [
+       "OQ-4"
+      ]
      },
      "slots": {
       "status": "established",
@@ -3790,10 +4190,24 @@
      "requires": [],
      "state": {
       "valid_region": {
-       "status": "not-applicable"
+       "status": "unresolved",
+       "open": [
+        "OQ-6",
+        "TS-2"
+       ]
       },
       "p_ready": {
-       "status": "not-applicable"
+       "status": "unresolved",
+       "open": [
+        "TS-1"
+       ],
+       "applies_when": [
+        {
+         "operand_in": [
+          "ACC"
+         ]
+        }
+       ]
       }
      }
     }
@@ -3802,8 +4216,8 @@
     "class": "none",
     "status": "established",
     "basis": [
-     "§1",
-     "§5"
+     "§3",
+     "§8.6.4"
     ]
    },
    "registers": [],
@@ -3822,9 +4236,9 @@
       }
      ],
      "fault": null,
-     "status": "established",
-     "basis": [
-      "§5.3"
+     "status": "unresolved",
+     "open": [
+      "OQ-2"
      ]
     },
     {
@@ -3832,7 +4246,7 @@
      "kind": "described",
      "checkable": false,
      "statement": "row0 places a T_M-row result at a row offset of a taller STATE / ACC tile",
-     "fault": "BAD_SHAPE",
+     "fault": null,
      "status": "established",
      "basis": [
       "§5.3"
@@ -3842,8 +4256,19 @@
    "faults": [],
    "open": [
     "TS-1",
-    "TS-2"
-   ]
+    "TS-2",
+    "OQ-4",
+    "OQ-2",
+    "OQ-6",
+    "XP-2"
+   ],
+   "numerics": {
+    "basis": [
+     "§5.3",
+     "§6.3"
+    ],
+    "note": "The BF16 conversion is given by §5.3 and §6.3 and is not represented as data."
+   }
   },
   "VCOPY": {
    "class": "vector",
@@ -3876,11 +4301,10 @@
       "default": "write"
      },
      "extent": {
-      "status": "established",
-      "basis": [
-       "§5.3"
-      ],
-      "default": "source-valid"
+      "status": "unresolved",
+      "open": [
+       "TS-2"
+      ]
      },
      "slots": {
       "status": "established",
@@ -3889,7 +4313,24 @@
       ],
       "default": 1
      },
-     "requires": [],
+     "requires": [
+      {
+       "attribute": "kind-2d",
+       "when": [
+        {
+         "operand": "dst",
+         "in": [
+          "VEC"
+         ]
+        }
+       ],
+       "fault": null,
+       "status": "unresolved",
+       "open": [
+        "TS-4"
+       ]
+      }
+     ],
      "state": {
       "valid_region": {
        "status": "unresolved",
@@ -3935,11 +4376,10 @@
       "default": "read"
      },
      "extent": {
-      "status": "established",
-      "basis": [
-       "§2.1"
-      ],
-      "default": "operand-valid"
+      "status": "unresolved",
+      "open": [
+       "OQ-4"
+      ]
      },
      "slots": {
       "status": "established",
@@ -3948,13 +4388,43 @@
       ],
       "default": 1
      },
-     "requires": [],
+     "requires": [
+      {
+       "attribute": "kind-2d",
+       "when": [
+        {
+         "operand": "src",
+         "in": [
+          "VEC"
+         ]
+        }
+       ],
+       "fault": null,
+       "status": "unresolved",
+       "open": [
+        "TS-4"
+       ]
+      }
+     ],
      "state": {
       "valid_region": {
-       "status": "not-applicable"
+       "status": "unresolved",
+       "open": [
+        "OQ-6"
+       ]
       },
       "p_ready": {
-       "status": "not-applicable"
+       "status": "unresolved",
+       "open": [
+        "TS-1"
+       ],
+       "applies_when": [
+        {
+         "operand_in": [
+          "ACC"
+         ]
+        }
+       ]
       }
      }
     }
@@ -3963,8 +4433,8 @@
     "class": "none",
     "status": "established",
     "basis": [
-     "§1",
-     "§5"
+     "§3",
+     "§8.6.4"
     ]
    },
    "registers": [],
@@ -3986,7 +4456,10 @@
    "faults": [],
    "open": [
     "TS-1",
-    "TS-2"
+    "TS-2",
+    "TS-4",
+    "OQ-4",
+    "OQ-6"
    ]
   },
   "VMASK": {
@@ -4013,7 +4486,7 @@
       "basis": [
        "§5.3"
       ],
-      "default": "read-write"
+      "default": "write"
      },
      "extent": {
       "status": "unresolved",
@@ -4091,10 +4564,22 @@
       ],
       "default": 1
      },
-     "requires": [],
+     "requires": [
+      {
+       "attribute": "kind-2d",
+       "fault": null,
+       "status": "unresolved",
+       "open": [
+        "TS-4"
+       ]
+      }
+     ],
      "state": {
       "valid_region": {
-       "status": "not-applicable"
+       "status": "unresolved",
+       "open": [
+        "OQ-6"
+       ]
       },
       "p_ready": {
        "status": "not-applicable"
@@ -4106,8 +4591,8 @@
     "class": "none",
     "status": "established",
     "basis": [
-     "§1",
-     "§5"
+     "§3",
+     "§8.6.4"
     ]
    },
    "registers": [],
@@ -4117,7 +4602,9 @@
     "OD-2",
     "M-4",
     "TS-1",
-    "TS-2"
+    "TS-2",
+    "TS-4",
+    "OQ-6"
    ]
   },
   "VEXP2": {
@@ -4151,11 +4638,10 @@
       "default": "read-write"
      },
      "extent": {
-      "status": "established",
-      "basis": [
-       "§5.3"
-      ],
-      "default": "operand-valid"
+      "status": "unresolved",
+      "open": [
+       "TS-2"
+      ]
      },
      "slots": {
       "status": "established",
@@ -4164,7 +4650,24 @@
       ],
       "default": 1
      },
-     "requires": [],
+     "requires": [
+      {
+       "attribute": "kind-2d",
+       "when": [
+        {
+         "operand": "t",
+         "in": [
+          "VEC"
+         ]
+        }
+       ],
+       "fault": null,
+       "status": "unresolved",
+       "open": [
+        "TS-4"
+       ]
+      }
+     ],
      "state": {
       "valid_region": {
        "status": "unresolved",
@@ -4215,11 +4718,10 @@
       }
      ],
      "extent": {
-      "status": "established",
-      "basis": [
-       "§2.1"
-      ],
-      "default": "operand-valid"
+      "status": "unresolved",
+      "open": [
+       "OQ-4"
+      ]
      },
      "slots": {
       "status": "established",
@@ -4228,10 +4730,22 @@
       ],
       "default": 1
      },
-     "requires": [],
+     "requires": [
+      {
+       "attribute": "kind-2d",
+       "fault": null,
+       "status": "unresolved",
+       "open": [
+        "TS-4"
+       ]
+      }
+     ],
      "state": {
       "valid_region": {
-       "status": "not-applicable"
+       "status": "unresolved",
+       "open": [
+        "OQ-6"
+       ]
       },
       "p_ready": {
        "status": "not-applicable"
@@ -4243,8 +4757,8 @@
     "class": "none",
     "status": "established",
     "basis": [
-     "§1",
-     "§5"
+     "§3",
+     "§8.6.4"
     ]
    },
    "registers": [],
@@ -4252,8 +4766,18 @@
    "faults": [],
    "open": [
     "TS-1",
-    "TS-2"
-   ]
+    "TS-2",
+    "TS-4",
+    "OQ-4",
+    "OQ-6"
+   ],
+   "numerics": {
+    "basis": [
+     "§5.3",
+     "§9"
+    ],
+    "note": "SFU accuracy, and the VEXP2 rules for large negative inputs and −inf, are given by §5.3 and §9 and are not represented as data."
+   }
   },
   "VEXP2.SUM": {
    "class": "vector",
@@ -4286,11 +4810,10 @@
       "default": "read-write"
      },
      "extent": {
-      "status": "established",
-      "basis": [
-       "§5.3"
-      ],
-      "default": "operand-valid"
+      "status": "unresolved",
+      "open": [
+       "TS-2"
+      ]
      },
      "slots": {
       "status": "established",
@@ -4299,7 +4822,24 @@
       ],
       "default": 1
      },
-     "requires": [],
+     "requires": [
+      {
+       "attribute": "kind-2d",
+       "when": [
+        {
+         "operand": "t",
+         "in": [
+          "VEC"
+         ]
+        }
+       ],
+       "fault": null,
+       "status": "unresolved",
+       "open": [
+        "TS-4"
+       ]
+      }
+     ],
      "state": {
       "valid_region": {
        "status": "unresolved",
@@ -4362,7 +4902,10 @@
        ]
       },
       "p_ready": {
-       "status": "not-applicable"
+       "status": "unresolved",
+       "open": [
+        "OD-3"
+       ]
       }
      }
     },
@@ -4394,11 +4937,10 @@
       }
      ],
      "extent": {
-      "status": "established",
-      "basis": [
-       "§2.1"
-      ],
-      "default": "operand-valid"
+      "status": "unresolved",
+      "open": [
+       "OQ-4"
+      ]
      },
      "slots": {
       "status": "established",
@@ -4407,10 +4949,22 @@
       ],
       "default": 1
      },
-     "requires": [],
+     "requires": [
+      {
+       "attribute": "kind-2d",
+       "fault": null,
+       "status": "unresolved",
+       "open": [
+        "TS-4"
+       ]
+      }
+     ],
      "state": {
       "valid_region": {
-       "status": "not-applicable"
+       "status": "unresolved",
+       "open": [
+        "OQ-6"
+       ]
       },
       "p_ready": {
        "status": "not-applicable"
@@ -4422,8 +4976,8 @@
     "class": "none",
     "status": "established",
     "basis": [
-     "§1",
-     "§5"
+     "§3",
+     "§8.6.4"
     ]
    },
    "registers": [],
@@ -4432,8 +4986,19 @@
    "open": [
     "OD-3",
     "TS-1",
-    "TS-2"
-   ]
+    "TS-2",
+    "TS-4",
+    "OQ-4",
+    "OQ-6"
+   ],
+   "numerics": {
+    "basis": [
+     "§5.3",
+     "§9",
+     "E1"
+    ],
+    "note": "SFU accuracy is given by §5.3 and §9, and the summation order of the row sum by E1; neither is represented as data."
+   }
   },
   "VRCP": {
    "class": "vector",
@@ -4466,11 +5031,10 @@
       "default": "read-write"
      },
      "extent": {
-      "status": "established",
-      "basis": [
-       "§5.3"
-      ],
-      "default": "operand-valid"
+      "status": "unresolved",
+      "open": [
+       "TS-2"
+      ]
      },
      "slots": {
       "status": "established",
@@ -4479,7 +5043,24 @@
       ],
       "default": 1
      },
-     "requires": [],
+     "requires": [
+      {
+       "attribute": "kind-2d",
+       "when": [
+        {
+         "operand": "t",
+         "in": [
+          "VEC"
+         ]
+        }
+       ],
+       "fault": null,
+       "status": "unresolved",
+       "open": [
+        "TS-4"
+       ]
+      }
+     ],
      "state": {
       "valid_region": {
        "status": "unresolved",
@@ -4507,8 +5088,8 @@
     "class": "none",
     "status": "established",
     "basis": [
-     "§1",
-     "§5"
+     "§3",
+     "§8.6.4"
     ]
    },
    "registers": [],
@@ -4516,8 +5097,16 @@
    "faults": [],
    "open": [
     "TS-1",
-    "TS-2"
-   ]
+    "TS-2",
+    "TS-4"
+   ],
+   "numerics": {
+    "basis": [
+     "§5.3",
+     "§9"
+    ],
+    "note": "SFU accuracy is given by §5.3 and §9 and is not represented as data."
+   }
   },
   "VLOG2": {
    "class": "vector",
@@ -4550,11 +5139,10 @@
       "default": "read-write"
      },
      "extent": {
-      "status": "established",
-      "basis": [
-       "§5.3"
-      ],
-      "default": "operand-valid"
+      "status": "unresolved",
+      "open": [
+       "TS-2"
+      ]
      },
      "slots": {
       "status": "established",
@@ -4563,7 +5151,24 @@
       ],
       "default": 1
      },
-     "requires": [],
+     "requires": [
+      {
+       "attribute": "kind-2d",
+       "when": [
+        {
+         "operand": "t",
+         "in": [
+          "VEC"
+         ]
+        }
+       ],
+       "fault": null,
+       "status": "unresolved",
+       "open": [
+        "TS-4"
+       ]
+      }
+     ],
      "state": {
       "valid_region": {
        "status": "unresolved",
@@ -4591,8 +5196,8 @@
     "class": "none",
     "status": "established",
     "basis": [
-     "§1",
-     "§5"
+     "§3",
+     "§8.6.4"
     ]
    },
    "registers": [],
@@ -4600,8 +5205,16 @@
    "faults": [],
    "open": [
     "TS-1",
-    "TS-2"
-   ]
+    "TS-2",
+    "TS-4"
+   ],
+   "numerics": {
+    "basis": [
+     "§5.3",
+     "§9"
+    ],
+    "note": "SFU accuracy is given by §5.3 and §9 and is not represented as data."
+   }
   },
   "VSIGMOID": {
    "class": "vector",
@@ -4634,11 +5247,10 @@
       "default": "read-write"
      },
      "extent": {
-      "status": "established",
-      "basis": [
-       "§5.3"
-      ],
-      "default": "operand-valid"
+      "status": "unresolved",
+      "open": [
+       "TS-2"
+      ]
      },
      "slots": {
       "status": "established",
@@ -4647,7 +5259,24 @@
       ],
       "default": 1
      },
-     "requires": [],
+     "requires": [
+      {
+       "attribute": "kind-2d",
+       "when": [
+        {
+         "operand": "t",
+         "in": [
+          "VEC"
+         ]
+        }
+       ],
+       "fault": null,
+       "status": "unresolved",
+       "open": [
+        "TS-4"
+       ]
+      }
+     ],
      "state": {
       "valid_region": {
        "status": "unresolved",
@@ -4675,8 +5304,8 @@
     "class": "none",
     "status": "established",
     "basis": [
-     "§1",
-     "§5"
+     "§3",
+     "§8.6.4"
     ]
    },
    "registers": [],
@@ -4684,8 +5313,16 @@
    "faults": [],
    "open": [
     "TS-1",
-    "TS-2"
-   ]
+    "TS-2",
+    "TS-4"
+   ],
+   "numerics": {
+    "basis": [
+     "§5.3",
+     "§9"
+    ],
+    "note": "SFU accuracy is given by §5.3 and §9 and is not represented as data."
+   }
   },
   "VFILL": {
    "class": "vector",
@@ -4744,10 +5381,9 @@
    ],
    "dram": {
     "class": "none",
-    "status": "established",
-    "basis": [
-     "§1",
-     "§5"
+    "status": "unresolved",
+    "open": [
+     "AT-7"
     ]
    },
    "registers": [],
@@ -4759,7 +5395,7 @@
   },
   "VTOPK": {
    "class": "vector",
-   "completeness": "partial",
+   "completeness": "contradictory",
    "v1": "no-statement",
    "basis": [
     "§5.3",
@@ -4828,12 +5464,9 @@
      "kind": "tile",
      "role": "scores",
      "domain": {
-      "status": "established",
-      "basis": [
-       "§5.3"
-      ],
-      "scratchpads": [
-       "ACC"
+      "status": "contradictory",
+      "open": [
+       "M-7"
       ]
      },
      "effect": {
@@ -4844,11 +5477,10 @@
       "default": "read"
      },
      "extent": {
-      "status": "established",
-      "basis": [
-       "§2.1"
-      ],
-      "default": "operand-valid"
+      "status": "unresolved",
+      "open": [
+       "OQ-4"
+      ]
      },
      "slots": {
       "status": "established",
@@ -4860,10 +5492,23 @@
      "requires": [],
      "state": {
       "valid_region": {
-       "status": "not-applicable"
+       "status": "unresolved",
+       "open": [
+        "OQ-6"
+       ]
       },
       "p_ready": {
-       "status": "not-applicable"
+       "status": "unresolved",
+       "open": [
+        "TS-1"
+       ],
+       "applies_when": [
+        {
+         "operand_in": [
+          "ACC"
+         ]
+        }
+       ]
       }
      }
     },
@@ -4934,8 +5579,8 @@
     "class": "none",
     "status": "established",
     "basis": [
-     "§1",
-     "§5"
+     "§3",
+     "§8.6.4"
     ]
    },
    "registers": [
@@ -4971,7 +5616,10 @@
    "faults": [],
    "open": [
     "TS-2",
-    "M-7"
+    "M-7",
+    "TS-1",
+    "OQ-4",
+    "OQ-6"
    ]
   },
   "VCOUNT": {
@@ -5005,11 +5653,10 @@
       "default": "read"
      },
      "extent": {
-      "status": "established",
-      "basis": [
-       "§2.1"
-      ],
-      "default": "operand-valid"
+      "status": "unresolved",
+      "open": [
+       "OQ-4"
+      ]
      },
      "slots": {
       "status": "established",
@@ -5030,7 +5677,10 @@
      ],
      "state": {
       "valid_region": {
-       "status": "not-applicable"
+       "status": "unresolved",
+       "open": [
+        "OQ-6"
+       ]
       },
       "p_ready": {
        "status": "not-applicable"
@@ -5042,8 +5692,8 @@
     "class": "none",
     "status": "established",
     "basis": [
-     "§1",
-     "§5"
+     "§3",
+     "§8.6.4"
     ]
    },
    "registers": [
@@ -5060,7 +5710,9 @@
    "constraints": [],
    "faults": [],
    "open": [
-    "TS-4"
+    "TS-4",
+    "OQ-4",
+    "OQ-6"
    ]
   },
   "VSEL": {
@@ -5106,7 +5758,24 @@
       ],
       "default": 1
      },
-     "requires": [],
+     "requires": [
+      {
+       "attribute": "kind-2d",
+       "when": [
+        {
+         "operand": "dst",
+         "in": [
+          "VEC"
+         ]
+        }
+       ],
+       "fault": null,
+       "status": "unresolved",
+       "open": [
+        "TS-4"
+       ]
+      }
+     ],
      "state": {
       "valid_region": {
        "status": "unresolved",
@@ -5152,11 +5821,10 @@
       "default": "read"
      },
      "extent": {
-      "status": "established",
-      "basis": [
-       "§2.1"
-      ],
-      "default": "operand-valid"
+      "status": "unresolved",
+      "open": [
+       "OQ-4"
+      ]
      },
      "slots": {
       "status": "established",
@@ -5165,13 +5833,43 @@
       ],
       "default": 1
      },
-     "requires": [],
+     "requires": [
+      {
+       "attribute": "kind-2d",
+       "when": [
+        {
+         "operand": "a",
+         "in": [
+          "VEC"
+         ]
+        }
+       ],
+       "fault": null,
+       "status": "unresolved",
+       "open": [
+        "TS-4"
+       ]
+      }
+     ],
      "state": {
       "valid_region": {
-       "status": "not-applicable"
+       "status": "unresolved",
+       "open": [
+        "OQ-6"
+       ]
       },
       "p_ready": {
-       "status": "not-applicable"
+       "status": "unresolved",
+       "open": [
+        "TS-1"
+       ],
+       "applies_when": [
+        {
+         "operand_in": [
+          "ACC"
+         ]
+        }
+       ]
       }
      }
     },
@@ -5198,11 +5896,10 @@
       "default": "read"
      },
      "extent": {
-      "status": "established",
-      "basis": [
-       "§2.1"
-      ],
-      "default": "operand-valid"
+      "status": "unresolved",
+      "open": [
+       "OQ-4"
+      ]
      },
      "slots": {
       "status": "established",
@@ -5211,13 +5908,43 @@
       ],
       "default": 1
      },
-     "requires": [],
+     "requires": [
+      {
+       "attribute": "kind-2d",
+       "when": [
+        {
+         "operand": "b",
+         "in": [
+          "VEC"
+         ]
+        }
+       ],
+       "fault": null,
+       "status": "unresolved",
+       "open": [
+        "TS-4"
+       ]
+      }
+     ],
      "state": {
       "valid_region": {
-       "status": "not-applicable"
+       "status": "unresolved",
+       "open": [
+        "OQ-6"
+       ]
       },
       "p_ready": {
-       "status": "not-applicable"
+       "status": "unresolved",
+       "open": [
+        "TS-1"
+       ],
+       "applies_when": [
+        {
+         "operand_in": [
+          "ACC"
+         ]
+        }
+       ]
       }
      }
     },
@@ -5244,11 +5971,10 @@
       "default": "read"
      },
      "extent": {
-      "status": "established",
-      "basis": [
-       "§2.1"
-      ],
-      "default": "operand-valid"
+      "status": "unresolved",
+      "open": [
+       "OQ-4"
+      ]
      },
      "slots": {
       "status": "established",
@@ -5257,13 +5983,43 @@
       ],
       "default": 1
      },
-     "requires": [],
+     "requires": [
+      {
+       "attribute": "kind-2d",
+       "when": [
+        {
+         "operand": "mask",
+         "in": [
+          "VEC"
+         ]
+        }
+       ],
+       "fault": null,
+       "status": "unresolved",
+       "open": [
+        "TS-4"
+       ]
+      }
+     ],
      "state": {
       "valid_region": {
-       "status": "not-applicable"
+       "status": "unresolved",
+       "open": [
+        "OQ-6"
+       ]
       },
       "p_ready": {
-       "status": "not-applicable"
+       "status": "unresolved",
+       "open": [
+        "TS-1"
+       ],
+       "applies_when": [
+        {
+         "operand_in": [
+          "ACC"
+         ]
+        }
+       ]
       }
      }
     }
@@ -5272,8 +6028,8 @@
     "class": "none",
     "status": "established",
     "basis": [
-     "§1",
-     "§5"
+     "§3",
+     "§8.6.4"
     ]
    },
    "registers": [],
@@ -5281,7 +6037,10 @@
    "faults": [],
    "open": [
     "TS-1",
-    "TS-2"
+    "TS-2",
+    "TS-4",
+    "OQ-4",
+    "OQ-6"
    ]
   },
   "SEND": {
@@ -5330,13 +6089,43 @@
       ],
       "default": 1
      },
-     "requires": [],
+     "requires": [
+      {
+       "attribute": "kind-2d",
+       "when": [
+        {
+         "operand": "src",
+         "in": [
+          "VEC"
+         ]
+        }
+       ],
+       "fault": null,
+       "status": "unresolved",
+       "open": [
+        "TS-4"
+       ]
+      }
+     ],
      "state": {
       "valid_region": {
-       "status": "not-applicable"
+       "status": "unresolved",
+       "open": [
+        "OQ-6"
+       ]
       },
       "p_ready": {
-       "status": "not-applicable"
+       "status": "unresolved",
+       "open": [
+        "TS-1"
+       ],
+       "applies_when": [
+        {
+         "operand_in": [
+          "ACC"
+         ]
+        }
+       ]
       }
      }
     }
@@ -5357,7 +6146,10 @@
    ],
    "open": [
     "M-2",
-    "M-5"
+    "M-5",
+    "TS-1",
+    "TS-4",
+    "OQ-6"
    ]
   },
   "RECV": {
@@ -5405,7 +6197,24 @@
       ],
       "default": 1
      },
-     "requires": [],
+     "requires": [
+      {
+       "attribute": "kind-2d",
+       "when": [
+        {
+         "operand": "dst",
+         "in": [
+          "VEC"
+         ]
+        }
+       ],
+       "fault": null,
+       "status": "unresolved",
+       "open": [
+        "TS-4"
+       ]
+      }
+     ],
      "state": {
       "valid_region": {
        "status": "unresolved",
@@ -5435,7 +6244,8 @@
    ],
    "open": [
     "TS-2",
-    "M-5"
+    "M-5",
+    "TS-4"
    ]
   },
   "RECV.ANY": {
@@ -5487,7 +6297,10 @@
        ]
       },
       "p_ready": {
-       "status": "not-applicable"
+       "status": "unresolved",
+       "open": [
+        "OD-4"
+       ]
       }
      }
     }
@@ -5525,7 +6338,7 @@
   },
   "LOOP": {
    "class": "control",
-   "completeness": "complete",
+   "completeness": "partial",
    "v1": "no-statement",
    "basis": [
     "§5.7",
@@ -5536,8 +6349,8 @@
     "class": "none",
     "status": "established",
     "basis": [
-     "§1",
-     "§5"
+     "§3",
+     "§8.6.4"
     ]
    },
    "registers": [
@@ -5562,16 +6375,60 @@
      "id": "loop-depth",
      "kind": "described",
      "checkable": false,
-     "statement": "Nesting depth at least 2; the maximum is an implementation parameter",
+     "statement": "Nesting depth at least 2",
      "fault": null,
      "status": "established",
      "basis": [
       "§5.7"
      ]
+    },
+    {
+     "id": "step-zero",
+     "kind": "described",
+     "checkable": false,
+     "when": [
+      {
+       "field": "r",
+       "present": true
+      },
+      {
+       "field": "step",
+       "eq": 0
+      }
+     ],
+     "statement": "Register form with step = 0",
+     "fault": null,
+     "status": "unresolved",
+     "open": [
+      "OQ-3"
+     ]
+    },
+    {
+     "id": "static-count-zero",
+     "kind": "described",
+     "checkable": false,
+     "when": [
+      {
+       "field": "r",
+       "present": false
+      },
+      {
+       "field": "n",
+       "eq": 0
+      }
+     ],
+     "statement": "Static form with n = 0",
+     "fault": null,
+     "status": "unresolved",
+     "open": [
+      "OQ-3"
+     ]
     }
    ],
    "faults": [],
-   "open": []
+   "open": [
+    "OQ-3"
+   ]
   },
   "ENDLOOP": {
    "class": "control",
@@ -5585,8 +6442,8 @@
     "class": "none",
     "status": "established",
     "basis": [
-     "§1",
-     "§5"
+     "§3",
+     "§8.6.4"
     ]
    },
    "registers": [],
@@ -5608,8 +6465,8 @@
     "class": "none",
     "status": "established",
     "basis": [
-     "§1",
-     "§5"
+     "§3",
+     "§8.6.4"
     ]
    },
    "registers": [],
@@ -5632,8 +6489,8 @@
     "class": "none",
     "status": "established",
     "basis": [
-     "§1",
-     "§5"
+     "§3",
+     "§8.6.4"
     ]
    },
    "registers": [
@@ -5653,19 +6510,20 @@
   },
   "SETBASE": {
    "class": "control",
-   "completeness": "complete",
+   "completeness": "contradictory",
    "v1": "no-statement",
    "basis": [
     "§5.7",
-    "§7"
+    "§7",
+    "§12"
    ],
    "operands": [],
    "dram": {
     "class": "none",
     "status": "established",
     "basis": [
-     "§1",
-     "§5"
+     "§3",
+     "§8.6.4"
     ]
    },
    "registers": [
@@ -5679,9 +6537,23 @@
      ]
     }
    ],
-   "constraints": [],
+   "constraints": [
+    {
+     "id": "immediate-width",
+     "kind": "described",
+     "checkable": false,
+     "statement": "Immediate: imm64 (§5.7) against s32 imm (§12) with 32-bit registers (§5, §7)",
+     "fault": null,
+     "status": "contradictory",
+     "open": [
+      "OQ-1"
+     ]
+    }
+   ],
    "faults": [],
-   "open": []
+   "open": [
+    "OQ-1"
+   ]
   },
   "SETMASK": {
    "class": "control",
@@ -5696,8 +6568,8 @@
     "class": "none",
     "status": "established",
     "basis": [
-     "§1",
-     "§5"
+     "§3",
+     "§8.6.4"
     ]
    },
    "registers": [
