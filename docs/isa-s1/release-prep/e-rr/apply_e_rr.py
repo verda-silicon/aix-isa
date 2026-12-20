@@ -1,4 +1,5 @@
-"""E-RR candidate application, revision 2 (erratum E14; answers review ERV-1 to ERV-9): exact edits on main 01f24a3 (v0.1.0-E13). Run once from the root.
+"""E-RR candidate application, revision 3 (erratum E14; revision 2 answered review ERV-1 to ERV-9; revision 3 applies
+aix-arch docs/165 (r7, a8524d3b) EHW-1 to EHW-6 to the submitted section 10 span, and their consequential edits): exact edits on main 01f24a3 (v0.1.0-E13). Run once from the root.
 
 Fail closed: every replaced text must occur exactly once and every input must have its expected SHA-256. Writes the
 specification, isa_semantics.json (specification_revision only) and the two test files. Imports nothing from aix_isa.
@@ -83,7 +84,34 @@ The completion of reset is the recovery boundary of the core. An instruction iss
 
 These are obligations of the system and host outside ISA v0.1. A later program on the same core observes an earlier program's stores only as §8.6.6 states, which requires a successful `FINISH`.
 """
+# Revision 3: aix-arch docs/165 section 2.2, EHW-1 to EHW-6, applied in order to the submitted span, exactly as written.
+EHW = [
+    ("no instruction is fetched or dispatched (",
+     "the front end starts no fetch, no instruction is dispatched ("),
+    ("and no `FINISH` succeeds. Nothing but reset",
+     "and no `FINISH` succeeds. A *fetch* is the front end's read of a word of the instruction stream; it starts when "
+     "the front end requests that word. A fetch started before the fault may return its word or be abandoned; a word "
+     "so returned is not dispatched or executed. Nothing but reset"),
+    ("not the completion of an instruction issued before the fault, not `start`",
+     "not the completion of an instruction issued before the fault, not the return of a fetch started before the fault, "
+     "not `start`"),
+    ("has no effect: no fetch, dispatch, front-end execution, issue, publication, consumption or retirement occurs, and "
+     "the status word is unchanged.",
+     "has no effect: no fetch is started; no dispatch, front-end execution, issue, publication, consumption or "
+     "retirement occurs; and the status word is unchanged."),
+    ("No instruction issues after the fault (",
+     "No fetch starts and no instruction issues after the fault ("),
+    ("including internal activity of an instruction that had completed, is observable",
+     "including internal activity of an instruction that had completed, and no word returned by a fetch started before "
+     "it, is observable"),
+]
+for k, (old, new) in enumerate(EHW, 1):
+    S10 = rep(S10, old, new, f"EHW-{k}")
 s = rep(s, UNORD, UNORD + S10, "§10.1-§10.5 insertion")
+_a = s.index("### 10.1 Scope (erratum E14)")
+_span = s[_a:s.index("\n---", _a)].encode("utf-8")
+assert len(_span) == 4808 and hashlib.sha256(_span).hexdigest() == (
+    "f8949df24849c92f9e2aa0ec881b84877f5f20aa93382925cd9cb38f25214987"), ("EHR-7 span", len(_span))
 
 s = rep(s, "E13 defines v0.1.0-E13. New errata start at E14.",
         "E13 defines v0.1.0-E13, E14 defines v0.1.0-E14. New errata start at E15.", "numbering note")
@@ -93,18 +121,20 @@ j = s.index("\n", i)
 ROW = (f"| E14 | {DATE} | semantic clarification of the host protocol (§10; new §10.1 to §10.5). No instruction, "
        "opcode, field, token edge, fault code, status-word field or encoding change | Formerly E-RR. For every hardware "
        "fault code (`TOKEN_TIMEOUT` and `TOKEN_LEAK` included), the status word and the stop are latched until reset: "
-       "from the fault no instruction is fetched or dispatched, no control instruction is executed, no work instruction "
-       "issues, no `PUSH` publishes or `POP` consumes a token, no `PUSH`/`POP` retires and no `FINISH` succeeds, and "
-       "nothing else (time, any change of an internal counter, completion of pre-fault work, `start`, status reads) "
-       "ends the stop; work issued before the fault may complete or be abandoned; how the stop is held is not "
+       "from the fault the front end starts no fetch, no instruction is dispatched, no control instruction is executed, "
+       "no work instruction issues, no `PUSH` publishes or `POP` consumes a token, no `PUSH`/`POP` retires and no "
+       "`FINISH` succeeds, and nothing else (time, any change of an internal counter, completion of pre-fault work, the "
+       "return of a pre-fault fetch, `start`, status reads) ends the stop; a fetch is the front end's read of a stream "
+       "word and starts at its request; a fetch started before the fault may return its word or be abandoned, and the "
+       "word is not dispatched or executed; work issued before the fault may complete or be abandoned; how the stop is held is not "
        "specified. If several faults are visible at once, one is reported by a deterministic implementation-defined "
        "choice. `start` after a fault has no effect. Reset is the only recovery; a program is restarted, never "
        "resumed. After reset the core's control state is initial, queues and token FIFOs are empty, every valid "
        "region is empty and no tile is `P-ready`; scratchpad data, descriptors and registers are unspecified; DRAM is "
        "unchanged and nothing is rolled back. Pre-reset work may complete or be abandoned, but none of its effects is "
-       "observable in core-local architectural state after reset. Memory-write quiescence, system resource release, "
+       "observable in core-local architectural state after reset, nor is any word returned by a pre-reset fetch. Memory-write quiescence, system resource release, "
        "host coherence and reinitialization remain outside the ISA. Raised by the RTL owner (SR-4, SR-5, R-2, R-4); "
-       "architecture decisions `aix-arch` docs/150, docs/153, docs/157 ERN-6, docs/161 RRH-1 to RRH-4. Decision "
+       "architecture decisions `aix-arch` docs/150, docs/153, docs/157 ERN-6, docs/161 RRH-1 to RRH-4, docs/165 EHR-1 to EHR-9 (EHW-1 to EHW-6 applied). Decision "
        "record: `docs/isa-s1/application/reset-erratum-reconciled.md`; candidate record "
        "`docs/isa-s1/release-prep/E-RR-candidate.md`. |")
 s = s[:j + 1] + ROW + "\n" + s[j + 1:]
@@ -136,14 +166,22 @@ def test_e14_fault_latching_is_stated_in_section_10():                          
         assert h in s10, h
     assert "`TOKEN_LEAK` and `TOKEN_TIMEOUT` included" in s10
     assert "remains readable and unchanged until reset" in s10                                  # item 1
-    assert ("no instruction is fetched or dispatched (§8.6.1), no control instruction (§1) is executed, no work "
-            "instruction issues, no `PUSH` publishes its token or retires, no `POP` consumes a token or retires, and "
-            "no `FINISH` succeeds") in s10                                                          # item 2 (G-1b)
+    assert ("the front end starts no fetch, no instruction is dispatched (§8.6.1), no control instruction (§1) is "
+            "executed, no work instruction issues, no `PUSH` publishes its token or retires, no `POP` consumes a token "
+            "or retires, and no `FINISH` succeeds") in s10                                          # item 2 (G-1b; EHW-1)
+    assert ("A *fetch* is the front end's read of a word of the instruction stream; it starts when the front end "
+            "requests that word. A fetch started before the fault may return its word or be abandoned; a word so "
+            "returned is not dispatched or executed.") in s10                                       # EHW-2
+    assert "not the return of a fetch started before the fault, not `start`" in s10                # EHW-3
     assert "Nothing but reset ends this state" in s10
     assert "not any change of an internal counter (its expiry, clearing, reload or wrap)" in s10 and "not `start`" in s10
     assert "may complete or be abandoned (§10.4); that is not issue and does not end the stop" in s10
     assert "How an implementation holds the stop is not specified." in s10
-    assert "no fetch, dispatch, front-end execution, issue, publication, consumption or retirement occurs" in s10
+    assert ("has no effect: no fetch is started; no dispatch, front-end execution, issue, publication, consumption or "
+            "retirement occurs; and the status word is unchanged.") in s10                          # item 4 (EHW-4)
+    assert "No fetch starts and no instruction issues after the fault (§10.2)." in s10             # EHW-5
+    assert ("including internal activity of an instruction that had completed, and no word returned by a fetch "
+            "started before it, is observable in the core's architectural state") in s10           # EHW-6
     assert "The recovery boundary is a property of the core only." in s10
     assert "§10 states the core's architectural state only" in s10 and "memory-write quiescence" in s10  # RSH-S1..S4
 '''

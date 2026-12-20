@@ -138,13 +138,21 @@ def test_e14_fault_latching_is_stated_in_section_10():                          
         assert h in s10, h
     assert "`TOKEN_LEAK` and `TOKEN_TIMEOUT` included" in s10
     assert "remains readable and unchanged until reset" in s10                                  # item 1
-    assert ("no instruction is fetched or dispatched (§8.6.1), no control instruction (§1) is executed, no work "
-            "instruction issues, no `PUSH` publishes its token or retires, no `POP` consumes a token or retires, and "
-            "no `FINISH` succeeds") in s10                                                          # item 2 (G-1b)
+    assert ("the front end starts no fetch, no instruction is dispatched (§8.6.1), no control instruction (§1) is "
+            "executed, no work instruction issues, no `PUSH` publishes its token or retires, no `POP` consumes a token "
+            "or retires, and no `FINISH` succeeds") in s10                                          # item 2 (G-1b; EHW-1)
+    assert ("A *fetch* is the front end's read of a word of the instruction stream; it starts when the front end "
+            "requests that word. A fetch started before the fault may return its word or be abandoned; a word so "
+            "returned is not dispatched or executed.") in s10                                       # EHW-2
+    assert "not the return of a fetch started before the fault, not `start`" in s10                # EHW-3
     assert "Nothing but reset ends this state" in s10
     assert "not any change of an internal counter (its expiry, clearing, reload or wrap)" in s10 and "not `start`" in s10
     assert "may complete or be abandoned (§10.4); that is not issue and does not end the stop" in s10
     assert "How an implementation holds the stop is not specified." in s10
-    assert "no fetch, dispatch, front-end execution, issue, publication, consumption or retirement occurs" in s10
+    assert ("has no effect: no fetch is started; no dispatch, front-end execution, issue, publication, consumption or "
+            "retirement occurs; and the status word is unchanged.") in s10                          # item 4 (EHW-4)
+    assert "No fetch starts and no instruction issues after the fault (§10.2)." in s10             # EHW-5
+    assert ("including internal activity of an instruction that had completed, and no word returned by a fetch "
+            "started before it, is observable in the core's architectural state") in s10           # EHW-6
     assert "The recovery boundary is a property of the core only." in s10
     assert "§10 states the core's architectural state only" in s10 and "memory-write quiescence" in s10  # RSH-S1..S4
