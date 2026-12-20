@@ -1,4 +1,9 @@
-# E16 (E-S1D9) validation ledger: EV-2 FAILED; the E16 lane is stopped
+# E16 (E-S1D9) validation ledger
+
+**Revision 2b: EV-1R to EV-4R all met (§R2 below).** The revision-1 record that follows is kept unchanged as
+history: its EV-2 failure stands, and its EV-3 and EV-4 are non-counting.
+
+## Revision 1 (historical; unchanged)
 
 This ledger is separate from the E14 and E15 ledgers. **E16 is not integrated.** Main stays at `d9b7f86` (v0.1.0-E15).
 
@@ -45,3 +50,26 @@ replica in `../E16-candidate.md` §3.3 was a static count only.
 - No merge to main.
 - No grant is retired: PA-1, PA-2 and PA-3 stay in force, provisional. PZ-1 is unchanged.
 - No E16 handoff to the compiler or RTL owners. Their pins stay at main `d9b7f86`.
+
+
+## R2. Revision 2b: EV-1R to EV-4R, each executed once
+
+| Pin | Value |
+|---|---|
+| Reviewed candidate `C2` | `9be37fbdbfc6c9183dbf730d1b8b6f32c0713c1f` (revision 2b with its delta review, gate yes; `../E16-candidate.md` §8) |
+| EV-1R commit `C2+1` | `50801896d7f8689213e84b45adb17eb7ad629d90` (draft export only) |
+
+| # | Run (UTC) | On | Result | Criterion |
+|---|---|---|---|---|
+| EV-1R | 2026-12-20T13:53:55Z | `C2` | exit 0. Only the draft export changed, from `ee319432…db21` to `d4cb82d4d4b131f448924b7a2368e7fb1b60bd031b4152033a13ff1b70228b8f`, **exactly the predicted value** | met |
+| EV-2R | 2026-12-20T13:54:04Z | `C2+1` | exit 0; `170 passed`; no other result class | met |
+| EV-3R | 2026-12-20T13:54:13Z | `C2+1` | `make check-gen` exit 0 | met |
+| EV-4R | 2026-12-20T13:54:18Z | `C2+1` | 48 PASS, 0 FAIL, `EV-4R: PASS`, exit 0 | met |
+
+How the runs were made:
+- Each check ran in its **own** `bash` invocation, with its exit status captured.
+- Each next check was launched only after the previous log had been read and its criterion found met.
+- Nothing was retried. The logs were written outside the repository and copied here afterwards.
+
+Encoding identity is unchanged: `isa_encoding.json` blob `aab12627…`, encoding version 1, `ISA_VERSION` 0.1.0. The
+schema (0.2.0) and the SV and C views are byte-identical to `d9b7f86` and `aaa21e95`.
