@@ -1499,7 +1499,7 @@
      "\u00a76.3"
     ],
     "id": "GR-4",
-    "statement": "VCVT in place writes the BF16 rounding into the low 16 bits of the same ACC storage, marks the tile P-ready and destroys its FP32 values; the tile remains an FP32 tile for every other consumer.",
+    "statement": "VCVT t, t, bf16.inplace (dst = src, the form \u00a76.3 names) writes the BF16 rounding into the low 16 bits of the same ACC storage, marks the tile P-ready and destroys its FP32 values; the tile remains an FP32 tile for every other consumer. Nothing is stated for the in-place qualifier with dst \u2260 src (OQ-2). Per operand, the effect is the described constraint inplace-p-ready of VCVT; the operand case fails closed (XP-5).",
     "status": "established"
    },
    {
@@ -4901,6 +4901,18 @@
       "kind": "described",
       "statement": "Where the operands named are full or are per-row vectors (\u00a72.1, E16), the in-place conversion VCVT t, t, bf16.inplace leaves the valid region of t unchanged. Other valid regions are unspecified (TS-2).",
       "status": "established"
+     },
+     {
+      "basis": [
+       "\u00a76.3",
+       "E16"
+      ],
+      "checkable": false,
+      "fault": null,
+      "id": "inplace-p-ready",
+      "kind": "described",
+      "statement": "Where dst = src, VCVT t, t, bf16.inplace sets the P-ready attribute of t at its completion, and not earlier (\u00a76.3 rule 1, E16; GR-4). An instruction that faults sets nothing (GR-12). Nothing is stated for the in-place qualifier with dst \u2260 src (OQ-2). Tile identity is not an atom, so the operand fact's case inplace = true cites XP-5 and holds no value.",
+      "status": "established"
      }
     ],
     "dram": {
@@ -4921,6 +4933,7 @@
     },
     "open": [
      "XP-3",
+     "XP-5",
      "TS-2",
      "OQ-4",
      "OQ-2",
@@ -5006,11 +5019,11 @@
         ],
         "cases": [
          {
-          "basis": [
-           "\u00a76.3"
+          "open": [
+           "XP-5",
+           "OQ-2"
           ],
-          "default": "set",
-          "status": "established",
+          "status": "unresolved",
           "when": [
            {
             "eq": true,
@@ -5036,6 +5049,7 @@
          }
         ],
         "default": "not-applicable",
+        "note": "The case inplace = true is a representation limit (XP-5), not an open question of the specification for dst = src: \u00a76.3 rule 1 (E16; constraint inplace-p-ready) sets P-ready only for VCVT t, t, bf16.inplace. The inplace field alone does not establish it: whether dst = src is not an atom, and the form with dst \u2260 src is open (OQ-2). The case asserts nothing: not set, clear, unchanged or not-applicable, and no permission.",
         "status": "established"
        },
        "valid_region": {
@@ -8612,6 +8626,15 @@
     "kind": "unresolved",
     "note": "\u00a76.3 rule 2 with exception A-K1 (E16) is recorded as the described constraint acc-p-ready of each of the three instructions; n-zero-zero-work (E11) is unchanged. N is runtime-derived and is not a predicate (SC-10), and the p_ready vocabulary has no value for 'unchanged'. Cited by 3 operand facts. Representation limit of schema 0.2.0, not an open question of the specification. A fact that cites this item fails closed: it asserts nothing (not set, clear, unchanged or not-applicable) and is no permission to keep, drop or reorder any instruction. Consumer applicability: docs/isa-s1/e16/consumer-applicability.md.",
     "title": "Not expressible: the P-ready attribute of the acc of MMA, MMA.T and MMA.MASKED (cleared, except under E11 with N = 0)"
+   },
+   "XP-5": {
+    "clauses": [
+     "\u00a76.3",
+     "E16"
+    ],
+    "kind": "unresolved",
+    "note": "\u00a76.3 rule 1 (E16) sets P-ready only for VCVT t, t, bf16.inplace, at its completion; it is recorded as the described constraint inplace-p-ready. No atom states whether dst = src (SC-10), and the form with the in-place qualifier and dst \u2260 src is open (OQ-2; no legality is stated for it), so the case inplace = true of VCVT dst fails closed. Representation limit of schema 0.2.0, not an open question of the specification. That holds for dst = src; the form with the in-place qualifier and dst \u2260 src is the separate open question OQ-2, which the case also cites, and nothing is stated or concluded for it here. A fact that cites this item fails closed: it asserts nothing (not set, clear, unchanged or not-applicable) and is no permission to keep, drop or reorder any instruction. Consumer applicability: docs/isa-s1/e16/consumer-applicability.md.",
+    "title": "Not expressible: the P-ready effect of VCVT with the in-place qualifier (rule 1 names dst = src only; the dst \u2260 src form is OQ-2)"
    }
   },
   "qualifier_destinations": {
@@ -8716,7 +8739,7 @@
   },
   {
    "name": "isa_semantics.json",
-   "sha256": "286504739c0a8b77b35c28614cb0b8864dc612d9b3a2ecd1ec6295c91d9ad4be",
+   "sha256": "4b1e1ebd074a742f73c3ccefe6bf90364f8382bd17d916034a903264d6d9948e",
    "source_version": 1
   }
  ],
