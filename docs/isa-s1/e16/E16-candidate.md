@@ -1,6 +1,6 @@
 # E16 candidate (E-S1D9, the S1-D9 tile-state package): record and preregistration
 
-**Status: candidate revision 1, reviewed (§6).** The review's required changes are documentation only and are made in the review commit `C`; the spec, metadata and test blobs are unchanged. Not yet validated, not merged.
+**Status: STOPPED at EV-2 (`validation/README.md`).** Revision 1 was reviewed (§6) and EV-1 was met, but EV-2 failed (`1 failed, 169 passed`; a defect in a new E16 test, `KeyError: 'basis'`). Not integrated. No grant retired.
 - **Acceptance unit.** E-S1D9, separate from E15 (W-F1, applied at main `d9b7f86`).
 - **Branch.** `isa-s1/e16-candidate`, from main `d9b7f86` (v0.1.0-E15).
 - **Number.** **E16**, the next free number.

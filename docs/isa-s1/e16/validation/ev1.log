@@ -1,0 +1,11 @@
+# EV-1 2026-12-20T13:01:38Z HEAD b6e5f543018abefa8d9bee2f0d13d0759ca7d97e
+# pre-status lines: 0
+# old sha256 21f222c425cb316da47042296faba38f2dc1d1a17a7d1837f2f7934e638cb98e  generated/draft/aix_isa_metadata.json
+exit 0
+# changed:
+ M generated/draft/aix_isa_metadata.json
+# new sha256 ee319432a89c4c17cb4f7349bb45ef017bc87ddc1fe565b0414155079bffdb21  generated/draft/aix_isa_metadata.json
+# expected   ee319432a89c4c17cb4f7349bb45ef017bc87ddc1fe565b0414155079bffdb21
+# diff stat:
+ generated/draft/aix_isa_metadata.json | 780 +++++++++++++++++++++++++++-------
+ 1 file changed, 633 insertions(+), 147 deletions(-)
