@@ -1,6 +1,6 @@
 # E16 candidate (E-S1D9, the S1-D9 tile-state package): record and preregistration
 
-**Status: candidate revision 1.** Awaiting its non-author static review. Not validated, not merged.
+**Status: candidate revision 1, reviewed (§6).** The review's required changes are documentation only and are made in the review commit `C`; the spec, metadata and test blobs are unchanged. Not yet validated, not merged.
 - **Acceptance unit.** E-S1D9, separate from E15 (W-F1, applied at main `d9b7f86`).
 - **Branch.** `isa-s1/e16-candidate`, from main `d9b7f86` (v0.1.0-E15).
 - **Number.** **E16**, the next free number.
@@ -148,9 +148,9 @@ implementing correspondence §8:
 
 | Grant | Statement (pinned) | E16 text covering it | Proposed disposition at merge |
 |---|---|---|---|
-| PA-1 | `VROWMAX`/`VROWSUM` `dst` 2-D VEC, row r at `(r, 0)`, region `(64, 1)`; `vec` of `VSUB`/`VMUL`/`VADD`/`VMAX`/`VSCALE_ACC` a per-row vector read at `(r, 0)`; an in-place per-row operand of `VSUB`/`VMUL`/`VADD`/`VMAX`/`VEXP2`/`VRCP` operated at `(r, 0)` | §6.6 bullets 1, 2 (full `src` → per-row vector of T_M = 64 rows) and 4; §2.1 definitions (`(M, 1)`; `vec[r]` is `(r, 0)`); §2.1 item 1 (valid region `(64, 1)` kept), with §5.3's elementwise semantics ("row-broadcast elementwise"; `VMAX` "for each element"; SFU "each element of the valid region", E10) | **retire** (fully covered) |
+| PA-1 | `VROWMAX`/`VROWSUM` `dst` 2-D VEC, row r at `(r, 0)`, region `(64, 1)`; `vec` of `VSUB`/`VMUL`/`VADD`/`VMAX`/`VSCALE_ACC` a per-row vector read at `(r, 0)`; an in-place per-row operand of `VSUB`/`VMUL`/`VADD`/`VMAX`/`VEXP2`/`VRCP` operated at `(r, 0)` | §6.6 bullets 1, 2 (full `src` → per-row vector of T_M = 64 rows) and 4; §2.1 definitions (`(M, 1)`; `vec[r]` is `(r, 0)`); §2.1 item 1 (valid region `(64, 1)` kept), with §5.3's elementwise semantics ("row-broadcast elementwise"; `VMAX` "for each element"; SFU "each element of the valid region", E10) | **partial** (ERV16-2): clauses (i)–(iv) and, for `VEXP2`/`VRCP`, clause (v) **retire**. Clause (v) for `VSUB`/`VMUL`/`VADD`/`VMAX` (an in-place per-row operand operated at `(r, 0)`) **stays provisional**: the metadata keeps their written extent `unresolved` TS-2, and the owner has not ruled that §5.3's "row-broadcast elementwise" with §2.1 covers it. It continues beyond the pinned merge lapse only if the owner extends it; until then it is reported as not discharged |
 | PA-2 (a), (b) | full-tile closure of `VMUL`, `VSUB`, `VADD`, `VMAX`, `VEXP2`, `VRCP`, `VSCALE_ACC` (`wide = 0`) and in-place `VCVT`; `VCOPY` copies the region | §2.1 items 1 and 2 (a superset of the list), same condition ("full or per-row vectors") | **retire** |
-| PA-2 (c) | `MMA.T` (`a` in INP, non-accumulating) and `MMA` (`a` in ACC `P-ready`, non-accumulating or accumulating onto a full `acc`) leave `acc` full | §2.1 item 4 (`row0 = 0`, `wide = 0`, `a` and `b` full, `acc` full if accumulating; `MMA.T` with T_K = T_N) | **retire** |
+| PA-2 (c) | `MMA.T` (`a` in INP, non-accumulating) and `MMA` (`a` in ACC `P-ready`, non-accumulating or accumulating onto a full `acc`) leave `acc` full | §2.1 item 4 (`row0 = 0`, `wide = 0`, `a` and `b` full, `acc` full if accumulating; `MMA.T` with T_K = T_N). The basis for the non-accumulating case is item 4's own parenthetical "(and `acc` full if `accumulate = 1`)", read as the controlling condition on `acc` over the preamble's "the operands named" (ERV16-5; for example the first `MMA.T` into an `acc` left empty by reset, §10.3 (c)) | **retire** |
 | PA-3 | `MMA.T` T_K = T_N = 128, non-accumulating, full: acc[i, j] = Σ_k a[i, k]·b[j, k] | §5.4 `MMA.T` (erratum E16) | **retire** |
 | PZ-1 | zero `row0`/`col0` of `LOAD.2D`/`STORE.2D` | none (G-4 is untouched) | **stays provisional** |
 | PA-4 | fused forms | none | **still declined** |
@@ -187,3 +187,39 @@ The compiler must still re-pin to the merged text (DR-5).
 
 **Date:** `DATE = "2026-12-20"`. A later UTC date at application would change the spec blob and need a delta review
 first.
+
+## 6. Non-author static review of revision 1 (`3960180`): gate no, documentation only; resolved in `C`
+
+The review was static. No test, export, `make`, `aix_isa`, `apply_e16.py` or `ev4.sh` was run.
+- It independently joined all 26 accepted-wording paragraphs against the spec: exact.
+- It independently re-implemented the schema and cross-check rules: 0 errors.
+- It recomputed the EV-1 export hash independently: `ee319432…db21`, matching §5.
+- It checked the EV-4 pins and the 48-check count, and the 170 static test count.
+
+| ID | Severity | Finding | Disposition in `C` |
+|---|---|---|---|
+| ERV16-1 | significant | The pre-existing `VCVT dst` case `inplace = true` → `set` also matches the OQ-2 form (`dst ≠ src`). E16 rule 1 sets only for `dst = src`; rule 2 would clear if that form is legal | **documented:** `consumer-applicability.md` §1 and CA-6 limit reliance on the `set` case to `dst = src`. The data is not changed: schema 0.2.0 has no tile-identity atom, and making the case unresolved would remove the only established `set` fact. **Recorded as a pre-existing S1-c limitation, submitted for owner acknowledgement** |
+| ERV16-2 | significant | PA-1 clause (v) is not covered for `VSUB`/`VMUL`/`VADD`/`VMAX`; the metadata keeps their written extent TS-2 | **§4 changed to partial**; that residue stays provisional pending an owner ruling |
+| ERV16-3 | minor | The TS-3 note's narrowing sentence omits T_K = T_N for `MMA.T` (the `MMA.T` constraint states it) | **known, not fixed** (fixing needs a metadata revision 2 and a re-review). Consumers: read the TS-3 note with the `full-tile-closure` constraint of each record |
+| ERV16-4 | minor | `full-tile-closure` of `MMA`/`MMA.T` says "(n-zero-zero-work applies)" without E11's condition | **known, not fixed** (same reason). Read it as "governed by E11 where E11 applies"; `n-zero-zero-work` itself states the condition |
+| ERV16-5 | minor | PA-2 (c) non-accumulating case relies on item 4's parenthetical | **§4 cites it** |
+| ERV16-6 | minor | The kind cell of the §16 E16 row omits §5.3 (ES-4) | known; the revision line and the row's last cell state it |
+| ERV16-7 | info | ES-1 was completed grammatically ("… applies.") | none |
+| ERV16-8 | info | ES-4 is consequential and necessary to close TS-1 at the specification level; it adds no semantics | **kept. ES-4 lies outside the accepted wording, so it is submitted for owner acknowledgement.** The reviewer found no semantic change, so it does not trigger the stop rule |
+| ERV16-9, ERV16-10 | info | the TS-2 note's wording; XP facts use status `unresolved` per the CP-3 precedent, and this is disclosed | none |
+| ERV16-11 | info | the new tests check fragments; EV-1's exact hash and EV-4's pins cover byte identity | none |
+
+**Review verdicts:**
+- Spec text: met. No new partial-tile, zero-extent, addressing, `wide` or `row0` semantics, except the minors
+  ERV16-3 and ERV16-4.
+- E14, E15 and E5: unchanged.
+- SB-0 partition: 16 + 1 `clear`, 16 XP-3, 3 XP-4. Aliasing is sound, and no XP fact holds a value.
+- Schema and cross-check: met. The EV-1 predictor is sound, and `ev4.sh` is correct.
+- Grants: PA-1 partial; PA-2 (a), (b), (c) and PA-3 retire; PZ-1 stays.
+
+**Gate.** The reviewer's condition was that items 1 to 4 be made in `C`. Items 1 to 3 are made. Item 4 asked that
+the owner's acknowledgement of ES-4 be *recorded*. No such acknowledgement exists, so `C` records ES-4 as reviewed,
+found non-semantic, and submitted to the owner. ERV16-1 is treated the same way.
+
+No spec, metadata or test blob changed between `3960180` and `C`. The EV-1 hash, the EV-4 pins and the 170 count stay
+valid. **This commit is the reviewed candidate `C` for EV-1 to EV-4.**
