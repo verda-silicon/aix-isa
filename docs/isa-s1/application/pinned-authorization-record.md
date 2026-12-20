@@ -47,6 +47,9 @@ semantics (E10-R1), so no fused selection has an ISA basis in this release.
 
 ## 4. PZ-1 resolved: zero `row0` and `col0`
 
+> **Later: PZ-1 retired at main `881e4aa` (v0.1.0-E17).** Every authorized instance is covered by §6.7. See
+> `../g4/pz1-retirement-check.md`. The text below is kept as the record of the grant.
+
 > **ISA confirmation (PZ-1), within the bounded M2-B-0 authorization only.** For `LOAD.2D` and `STORE.2D` with
 > `row0 = 0` and `col0 = 0`, the fields introduce **no address offset**: the instruction accesses exactly the
 > elements the named `region` descriptor and `rows_valid`/`cols_valid` select, as if the fields were absent.
