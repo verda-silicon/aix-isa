@@ -1,6 +1,6 @@
 # M1: metadata-only corrective unit after E16
 
-**Status:** candidate, before non-author review. Base: main `46b8ceefdca73dd6294efae8153d6ae19cf47aff`
+**Status:** reviewed candidate `C` (non-author static review recorded in §5, gate yes). Base: main `46b8ceefdca73dd6294efae8153d6ae19cf47aff`
 (v0.1.0-E16). Branch `isa-s1/m1-metadata-maintenance`.
 
 **Authority:** owner work package WP21 item 1. This is a metadata-only correction of the two minor issues recorded at
@@ -80,6 +80,22 @@ kept, no dependent check is launched, and nothing is merged. The test inventory 
 **Integration (conditional):** if EV-1M to EV-4M are all met, `C+2` (the ledger) is merged `--no-ff` into main. The
 merged tree must equal `C+2`. The merge commit and every push carry `[skip ci]`.
 
-## 5. Review
+## 5. Non-author static review (of `b85f88b`; recorded here, nothing executed)
 
-(to be recorded: non-author review, gate)
+The reviewer was a separate agent, not the author. It ran nothing budgeted: no pytest, `make`, `aix_isa` or
+`ev4m.sh`. It changed nothing.
+
+| # | Finding | Severity | Disposition |
+|---|---|---|---|
+| MRV-1 | Clause correspondence: every changed string matches §2.1 item 4, §5.4 and E11 items 1, 3 and 4. The words "by the other provisions of this specification" are dropped, but the cross-reference to `n-zero-zero-work` carries the full condition | none | none needed |
+| MRV-2 | No broadening: only conditions are added. No status, `open` list, basis, kind, case, domain or effect changes. `MMA.MASKED` gains nothing | none | — |
+| MRV-3a | The TS-3 sentence "Nothing is narrowed for … any other operand form" could be read as denying E11 item 4's conditional N = 0 statement. It errs conservatively and grants nothing. "E16 narrows nothing for …" would be more precise | minor | **not fixed**: fixing it changes the pinned blobs and the prediction, and needs a new review. Recorded as a known minor for a later metadata revision |
+| MRV-3b | "MMA.T with full operands only when T_K = T_N" could be over-read as making T_K ≠ T_N illegal. The next sentence prevents that reading | none | — |
+| MRV-4 | MR-Q1: **accept M1-3**. It is the same defect class, on unresolved TS-3 facts including `MMA.MASKED`, which E11 excludes. It only narrows | none | **M1-3 accepted** |
+| MRV-5 | The new test passes on the produced data (exec'd against `b85f88b`) and fails on `46b8cee`. It pins only the prefix of the limit sentence, not each listed form | minor | **not strengthened** (same reason as MRV-3a); acceptable as is |
+| MRV-6 | Test inventory, by AST count: 170 at `46b8cee`, 171 at `b85f88b` | none | EV-2M expects 171 |
+| MRV-7 | Export hash recomputed without `aix_isa`: `b54553b7…698f` matches the prediction. `build_export` has no timestamps, and `access_summary` reads only unchanged facts | none | — |
+| MRV-8 | `ev4m.sh` differs from `ev4r.sh` only in labels, pins and references. 47 + 1 checks; pins verified | none | — |
+| MRV-9 | The record's citations, counts and hashes are confirmed. The review must be recorded before EV-1M, and this commit is that `C` | none | this commit |
+
+**Gate: yes.**
