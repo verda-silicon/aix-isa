@@ -1,6 +1,6 @@
 # E16 candidate (E-S1D9, the S1-D9 tile-state package): record and preregistration
 
-**Status: STOPPED at EV-2 (`validation/README.md`).** Revision 1 was reviewed (§6) and EV-1 was met, but EV-2 failed (`1 failed, 169 passed`; a defect in a new E16 test, `KeyError: 'basis'`). Not integrated. No grant retired.
+**Status: candidate revision 2 (§7), awaiting its non-author delta review.** Revision 1 stopped at EV-2 (`validation/README.md`; that failure and its full log are kept, and revision 1's EV-3 and EV-4 stay non-counting). Not integrated. No grant retired yet.
 - **Acceptance unit.** E-S1D9, separate from E15 (W-F1, applied at main `d9b7f86`).
 - **Branch.** `isa-s1/e16-candidate`, from main `d9b7f86` (v0.1.0-E15).
 - **Number.** **E16**, the next free number.
@@ -148,7 +148,7 @@ implementing correspondence §8:
 
 | Grant | Statement (pinned) | E16 text covering it | Proposed disposition at merge |
 |---|---|---|---|
-| PA-1 | `VROWMAX`/`VROWSUM` `dst` 2-D VEC, row r at `(r, 0)`, region `(64, 1)`; `vec` of `VSUB`/`VMUL`/`VADD`/`VMAX`/`VSCALE_ACC` a per-row vector read at `(r, 0)`; an in-place per-row operand of `VSUB`/`VMUL`/`VADD`/`VMAX`/`VEXP2`/`VRCP` operated at `(r, 0)` | §6.6 bullets 1, 2 (full `src` → per-row vector of T_M = 64 rows) and 4; §2.1 definitions (`(M, 1)`; `vec[r]` is `(r, 0)`); §2.1 item 1 (valid region `(64, 1)` kept), with §5.3's elementwise semantics ("row-broadcast elementwise"; `VMAX` "for each element"; SFU "each element of the valid region", E10) | **partial** (ERV16-2): clauses (i)–(iv) and, for `VEXP2`/`VRCP`, clause (v) **retire**. Clause (v) for `VSUB`/`VMUL`/`VADD`/`VMAX` (an in-place per-row operand operated at `(r, 0)`) **stays provisional**: the metadata keeps their written extent `unresolved` TS-2, and the owner has not ruled that §5.3's "row-broadcast elementwise" with §2.1 covers it. It continues beyond the pinned merge lapse only if the owner extends it; until then it is reported as not discharged |
+| PA-1 | `VROWMAX`/`VROWSUM` `dst` 2-D VEC, row r at `(r, 0)`, region `(64, 1)`; `vec` of `VSUB`/`VMUL`/`VADD`/`VMAX`/`VSCALE_ACC` a per-row vector read at `(r, 0)`; an in-place per-row operand of `VSUB`/`VMUL`/`VADD`/`VMAX`/`VEXP2`/`VRCP` operated at `(r, 0)` | §6.6 bullets 1, 2 (full `src` → per-row vector of T_M = 64 rows) and 4; §2.1 definitions (`(M, 1)`; `vec[r]` is `(r, 0)`); §2.1 item 1 (valid region `(64, 1)` kept), with §5.3's elementwise semantics ("row-broadcast elementwise"; `VMAX` "for each element"; SFU "each element of the valid region", E10) | **retire at merge**, on the owner-confirmed reading PA1-I (§7.4), after the clause-by-clause recheck in §7.4. Revision 1 proposed *partial* (ERV16-2); that is superseded by PA1-I |
 | PA-2 (a), (b) | full-tile closure of `VMUL`, `VSUB`, `VADD`, `VMAX`, `VEXP2`, `VRCP`, `VSCALE_ACC` (`wide = 0`) and in-place `VCVT`; `VCOPY` copies the region | §2.1 items 1 and 2 (a superset of the list), same condition ("full or per-row vectors") | **retire** |
 | PA-2 (c) | `MMA.T` (`a` in INP, non-accumulating) and `MMA` (`a` in ACC `P-ready`, non-accumulating or accumulating onto a full `acc`) leave `acc` full | §2.1 item 4 (`row0 = 0`, `wide = 0`, `a` and `b` full, `acc` full if accumulating; `MMA.T` with T_K = T_N). The basis for the non-accumulating case is item 4's own parenthetical "(and `acc` full if `accumulate = 1`)", read as the controlling condition on `acc` over the preamble's "the operands named" (ERV16-5; for example the first `MMA.T` into an `acc` left empty by reset, §10.3 (c)) | **retire** |
 | PA-3 | `MMA.T` T_K = T_N = 128, non-accumulating, full: acc[i, j] = Σ_k a[i, k]·b[j, k] | §5.4 `MMA.T` (erratum E16) | **retire** |
@@ -223,3 +223,124 @@ found non-semantic, and submitted to the owner. ERV16-1 is treated the same way.
 
 No spec, metadata or test blob changed between `3960180` and `C`. The EV-1 hash, the EV-4 pins and the 170 count stay
 valid. **This commit is the reviewed candidate `C` for EV-1 to EV-4.**
+
+## 7. Revision 2 (owner direction, 2026-12-20)
+
+**Base.** `a660469`, the stopped revision 1 with its ledger. **Script.** `apply_e16_r2.py`, run once on the revision-1
+outputs. Its input hashes are asserted, and it imports nothing from `aix_isa`.
+- **Dry run.** It was dry-run once on a scratch copy outside the repository, then run once in the worktree.
+- **Nothing executed.** No test, export or `make` target was run.
+
+| File | Revision 1 | Revision 2 |
+|---|---|---|
+| `spec/aix-isa-v0.1.md` | `8511158d…` | **unchanged** (asserted) |
+| `isa_semantics.json` | `ff02a2bb…` | blob `c17cb213daa8604c6ea65efbfdc7e931e094af19`, SHA-256 `13fffcb080acf752a0abce45397e0aa9b7f7cfd32a5aa82b76df81f497ca90e5` |
+| `tests/test_s1c_semantics.py` | `2edc8666…` | blob `dacc2112e862473a8117a4b33bdca078e57e4ebe`, SHA-256 `30eb7861…ddcf1` |
+| `tests/test_s1c_spec_consistency.py` | `d4f54e56…` | **unchanged** (asserted) |
+| schema, encoding, views | — | unchanged |
+
+### 7.1 ES-4: owner approval (recorded)
+
+> Owner, 2026-12-20: "Approve the consequential editorial update in the VNEG row of section 5.3. Replacing the
+> obsolete TS-1 reference with section 6.3 is necessary and introduces no new semantics."
+
+ERV16-8 is closed. The spec text is unchanged from revision 1.
+
+### 7.2 R2-1: the EV-2 test correction (owner-approved), checked before execution
+
+The selection `if "E16" in c["basis"]` becomes `if "E16" in c.get("basis", [])`. Two new assertions are added
+before it:
+- the constraints without a basis are **exactly** `LOOP` `static-count-zero` (unresolved), `LOOP` `step-zero`
+  (unresolved), `SETBASE` `immediate-width` (contradictory) and `VCVT` `inplace-same-tile` (unresolved);
+- every `established` constraint has a non-empty basis.
+
+| Owner condition | Check (static) |
+|---|---|
+| Absence of basis accepted only where the schema permits it | Schema 0.2.0 `constraint.required` is `id, kind, status, fault`; `basis` is optional. The cross-check (`semantics.py`) requires a non-empty basis for every `established` node. The four basis-less constraints are unresolved or contradictory, each with an open item. The new assertion pins exactly these four, so a fifth would fail the test |
+| Established facts still satisfy their basis requirements | the new `all(c["basis"] … if c["status"] == "established")` asserts it for constraints. `cross_check` (run at load by every test) still enforces it for every node |
+| The intended assertion is not weakened | The intended selection is the constraints whose basis contains E16. A constraint without a basis cannot be one, so `.get(…, [])` selects the same set. The exact list of 26 E16 constraints (25 + `inplace-p-ready`, R2-2) and their kind, checkability, fault and status are still asserted. The test is **strengthened** by the two new assertions |
+| The four older constraints keep their status | the data is unchanged for them (`apply_e16_r2.py` asserts the four with their statuses); the new assertion pins the statuses |
+
+### 7.3 R2-2: the `VCVT` in-place case (ERV16-1; owner item 3)
+
+**Owner acceptance (recorded).**
+- The established `P-ready = set` effect may be relied on only for a legal ACC in-place conversion with `dst = src`.
+- The OQ-2 form, with `dst ≠ src`, stays unsupported. No legality ruling is made for it.
+- The consumer record must fail closed for unknown or unequal identities.
+- The `inplace` flag alone must not be presented as sufficient.
+
+**Finding: the existing mechanism could not prevent that reading.**
+- Revision 1 kept the S1-c case `inplace = true` → `established` `set`.
+- Consumer rule (1) lets any consumer rely on an established fact. A machine consumer would therefore read the flag
+  alone as sufficient, whatever the prose record says.
+- So, as the owner directed, the case is moved to the **CP-3 route**:
+
+| # | Change |
+|---|---|
+| R2-2a | `VCVT dst` `p_ready` case `inplace = true` → `{"status": "unresolved", "open": ["XP-5", "OQ-2"]}`, with **no value**. A fact-level note says the flag alone does not establish the effect and that the case asserts nothing. The `dst ∈ ACC` → `clear` case and the `not-applicable` default are unchanged |
+| R2-2b | New open item **XP-5**, "Not expressible: the P-ready effect of VCVT with the in-place qualifier (set only when dst = src)". It cites §6.3 and E16 and carries the representation-limit note |
+| R2-2c | New described constraint **`inplace-p-ready`** (established; §6.3, E16): "Where dst = src, VCVT t, t, bf16.inplace sets the P-ready attribute of t at its completion …; nothing is stated for the in-place qualifier with dst ≠ src (OQ-2) …" |
+| R2-2d | `VCVT` `open`: XP-5 is added |
+| R2-2e | `consumer-applicability.md`: the in-place row → XP-5, **not reliable from the data**. CA-6 → **fail closed**: conclude `set` only after one's own verified proof that `dst` and `src` are the same tile in a legal ACC in-place conversion. Otherwise conclude nothing |
+| R2-2f | Tests: two existing assertions pinned the old `set` case: `test_tile_state_effects_are_separate_from_data_effects` (S1-c) and the revision-1 E16 test. Each now pins the new case exactly, and the first also asserts that `inplace-p-ready` is established. **This deliberately changes an existing assertion, at the owner's direction (CP-3 for this case).** It is equally exact, not weaker |
+
+**Unchanged:**
+- GR-4, the established prose of §6.3 ("marks the tile P-ready"), which is not a per-field fact.
+- The `VCVT src` inplace case [OQ-2, XP-3].
+- `inplace-same-tile` (OQ-2).
+
+**Static test count:** still **170**. No test was added or removed.
+
+### 7.4 PA-1: the owner-confirmed reading (PA1-I) and the clause-by-clause recheck
+
+> **PA1-I** (owner, 2026-12-20). For an otherwise legal `VSUB`, `VMUL`, `VADD` or `VMAX` whose in-place operand is an
+> established 2-D VEC per-row vector with valid region `(M, 1)`, the row-broadcast elementwise operation applies at
+> element `(r, 0)` for each valid row, using its legal per-row source or immediate operand. The valid region remains
+> `(M, 1)`. This reading covers the existing bounded PA-1 per-row workload, subject to its original operand and shape
+> restrictions. It does not establish general partial tiles, additional aliasing permissions, unspecified rounding
+> rules or arbitrary written extents.
+
+| PA-1 clause (pinned text) | Applied clauses | Covered |
+|---|---|---|
+| (i) the `dst` of `VROWMAX` and `VROWSUM` is a 2-D VEC tile | §6.6 bullet 1 | yes |
+| (ii) the value for row r, r < 64, is written at `(r, 0)` | §6.6 bullet 2: for each row r of `src`'s valid region. `s` is a full `[64, 128]` ACC tile (T_M = 64) | yes |
+| (iii) the resulting valid region is `(64, 1)` | §6.6 bullet 2: full `src` → a per-row vector of T_M rows; §2.1: a per-row vector of M rows has valid region `(M, 1)` | yes |
+| (iv) the `vec` of `VSUB`, `VMUL`, `VADD`, `VMAX` and `VSCALE_ACC` is such a per-row vector, read at `(r, 0)` | §6.6 bullet 4 (a per-row vector with at least as many rows as the in-place operand's valid region); §2.1: "Element `(r, 0)` holds the value for row r" and "`vec[r]` denotes element `(r, 0)`"; §5.3 "row-broadcast", `vec[r]` (`VMAX`, `VSCALE_ACC`) | yes |
+| (v) an in-place per-row operand of `VSUB`/`VMUL`/`VADD`/`VMAX`: the operation applies at `(r, 0)`, r < 64 | **PA1-I**, on §2.1 (definitions; item 1, valid region kept) and §5.3 ("row-broadcast elementwise"; `VMAX` E10 "for each element") | yes, by PA1-I |
+| (v) the same for `VEXP2` and `VRCP` | §5.3 (E10): "applied to each element of the valid region of `t`", together with §2.1 item 1 | yes |
+
+**No residual gap was found.**
+- PA1-I is used only for clause (v) of the four ops.
+- Rounding of the VEC operations is not part of PA-1, and stays profile-level.
+
+**Disposition at merge:**
+- PA-1 **retires**.
+- PA-2 (a), (b) and (c) (on item 4's parenthetical, ERV16-5) and PA-3 **retire** after their individual checks (§4).
+- PA-4 is still declined. PA-5 stays superseded by E10. PZ-1 stays provisional (G-4).
+
+### 7.5 Revision-2 validation (preregistered; one execution each, after the delta review)
+
+**Chain.**
+1. `C2` is the commit that records the delta review.
+2. EV-1R runs on `C2`, and its output is committed as `C2+1` (the draft only).
+3. EV-2R to EV-4R run on `C2+1`.
+4. The logs are written outside the repository, then committed at `C2+2` next to revision 1's logs, which are kept.
+
+**Execution rule (owner item 5):**
+- Each check is a **separate** invocation, with its exit status captured explicitly.
+- The next check is launched only after the previous one is read and its criterion met. There is no unconditional
+  sequence.
+- On a failure the evidence is kept and no dependent check is launched.
+
+| # | Command (exact, `bash`) | Expected | Stop if |
+|---|---|---|---|
+| EV-1R | `PYTHONPATH=python python3 -m aix_isa export-metadata` | exit 0. Only `generated/draft/aix_isa_metadata.json` changes, from `ee319432…db21` to **`2ee756c709d5a5380dfc197bc10241355c3e5350e1b2bbde3a2c0f293a1eb1b5`** (predicted by `apply_e16_r2.py`; `derived` and `encoding` unchanged) | anything else |
+| EV-2R | `make test` | exit 0; last line `^170 passed in [0-9.]+s$`; no other result class | anything else |
+| EV-3R | `make check-gen` | exit 0 | non-zero |
+| EV-4R | `bash docs/isa-s1/e16/ev4r.sh <C2, literal>` | 48 PASS, `EV-4R: PASS`, exit 0. Its pins are the revision-2 blobs (semantics `c17cb213`, test `dacc2112`; spec and consistency test as revision 1); encoding, views and schema are as at `d9b7f86` and `aaa21e95` | any FAIL |
+
+**Integration condition:**
+- All four checks met.
+- The delta review found no unexpected semantic change.
+- Main is still `d9b7f86`.
+- Then a `--no-ff` merge with `[skip ci]`, and the compiler and RTL handoffs at once.

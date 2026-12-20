@@ -202,8 +202,10 @@ def test_incomplete_addressing_is_preserved():
 
 def test_tile_state_effects_are_separate_from_data_effects():
     vcvt = SEM["instructions"]["VCVT"]["operands"][0]
-    assert vcvt["state"]["p_ready"]["cases"][0] == {"when": [{"field": "inplace", "eq": True}], "default": "set",
-                                                    "status": "established", "basis": ["§6.3"]}
+    assert vcvt["state"]["p_ready"]["cases"][0] == {"when": [{"field": "inplace", "eq": True}], "status": "unresolved",
+                                                    "open": ["XP-5", "OQ-2"]}     # E16 R2-2: CP-3 (was set, §6.3)
+    assert next(c for c in SEM["instructions"]["VCVT"]["constraints"] if c["id"] == "inplace-p-ready")["status"] == \
+        "established"                                                              # rule 1 is carried as text
     mma = SEM["instructions"]["MMA"]["operands"]
     assert mma[0]["effect"]["cases"][0]["effect"] == "read-write"                 # conditional accumulator read
     assert mma[0]["slots"]["cases"][0]["slots"] == 4                               # wide extent
@@ -368,8 +370,8 @@ def test_e16_p_ready_destinations_reads_and_accumulators():                     
         assert _operand(op, name)["state"]["p_ready"] == {"status": "established", "basis": ["§6.3", "E16"],
                                                           "default": "clear", "applies_when": acc}, (op, name)
     vcvt = _operand("VCVT", "dst")["state"]["p_ready"]
-    assert vcvt["cases"] == [{"when": [{"field": "inplace", "eq": True}], "default": "set", "status": "established",
-                              "basis": ["§6.3"]},
+    assert vcvt["cases"] == [{"when": [{"field": "inplace", "eq": True}], "status": "unresolved",
+                              "open": ["XP-5", "OQ-2"]},                           # R2-2: no value (ERV16-1)
                              {"when": [{"operand": "dst", "in": ["ACC"]}], "default": "clear", "status": "established",
                               "basis": ["§6.3", "E16"]}]
     for group, item in ((_E16_READ, "XP-3"), (_E16_ACC, "XP-4")):
@@ -396,7 +398,7 @@ def test_e16_closes_ts1_and_od3_and_marks_representation_limits():              
     oi = SEM["open_items"]
     assert "TS-1" not in oi and "OD-3" not in oi
     assert "TS-1" not in M.export_text() and "OD-3" not in json.dumps(SEM["instructions"])
-    for k in ("XP-3", "XP-4"):
+    for k in ("XP-3", "XP-4", "XP-5"):
         assert oi[k]["title"].startswith("Not expressible: ") and "E16" in oi[k]["clauses"]
         assert "Representation limit of schema 0.2.0, not an open question of the specification." in oi[k]["note"]
         assert "docs/isa-s1/e16/consumer-applicability.md" in oi[k]["note"]
@@ -415,13 +417,19 @@ def test_e16_closes_ts1_and_od3_and_marks_representation_limits():              
         assert _operand(op, "dst")["requires"] == [{"attribute": "kind-2d", "fault": None, "status": "established",
                                                     "basis": ["§6.6", "E16"]}], op
         assert _operand(op, "dst")["state"]["valid_region"]["status"] == "unresolved", op     # TS-2: no region rule
-    cons = {(op, c["id"]): c for op, r in SEM["instructions"].items() for c in r["constraints"] if "E16" in c["basis"]}
+    every_con = [(op, c) for op, r in SEM["instructions"].items() for c in r["constraints"]]
+    assert sorted((op, c["id"], c["status"]) for op, c in every_con if "basis" not in c) == [
+        ("LOOP", "static-count-zero", "unresolved"), ("LOOP", "step-zero", "unresolved"),
+        ("SETBASE", "immediate-width", "contradictory"), ("VCVT", "inplace-same-tile", "unresolved")]   # R2-1
+    assert all(c["basis"] for op, c in every_con if c["status"] == "established")
+    cons = {(op, c["id"]): c for op, c in every_con if "E16" in c.get("basis", [])}
     assert all(c["kind"] == "described" and c["checkable"] is False and c["fault"] is None and c["status"] == "established"
                for c in cons.values())
     assert sorted(cons) == sorted(
         [(op, "full-tile-closure") for op in ("VSUB", "VMUL", "VADD", "VMAX", "VEXP2", "VEXP2.SUM", "VRCP", "VLOG2",
                                               "VSIGMOID", "VSCALE_ACC", "MMA", "MMA.T")] +
-        [("VCVT", "inplace-full-tile-closure"), ("VCOPY", "copy-valid-region"), ("MMA.T", "transposed-index"),
+        [("VCVT", "inplace-full-tile-closure"), ("VCVT", "inplace-p-ready"), ("VCOPY", "copy-valid-region"),
+         ("MMA.T", "transposed-index"),
          ("VEXP2.SUM", "dst-distinct")] +
         [(op, "per-row-result") for op in ("VROWMAX", "VROWSUM", "VEXP2.SUM")] +
         [(op, "vec-per-row") for op in ("VSUB", "VMUL", "VADD", "VMAX", "VSCALE_ACC", "VEXP2")] +

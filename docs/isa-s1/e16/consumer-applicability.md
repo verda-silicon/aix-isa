@@ -1,4 +1,4 @@
-# E16 consumer applicability: the 19 `P-ready` facts that the metadata cannot state
+# E16 consumer applicability: the 19 `P-ready` facts and the `VCVT` in-place case that the metadata cannot state
 
 **Audience.** Every consumer of `generated/draft/aix_isa_metadata.json` or `python/aix_isa/data/isa_semantics.json`:
 compiler verifiers, checkers, simulators, test generators and RTL conformance tooling.
@@ -11,11 +11,11 @@ is the specification, §6.3 *P-ready transitions* (erratum E16).
 | Class | Facts | Machine-readable value | May be relied on |
 |---|---|---|---|
 | Destination writes (§6.3 rule 2; rule 6 for `LOAD.IDX`) | 16 operand facts: `LOAD.IDX dst`, `VSUB src`, `VMUL src`, `VADD src`, `VMAX src`, `VNEG src`, `VSCALE_ACC acc`, `VGATE acc`, `VCOPY dst`, `VMASK acc`, `VEXP2 t`, `VEXP2.SUM t`, `VRCP t`, `VLOG2 t`, `VSIGMOID t`, `VSEL dst`. Also the `VCVT dst` case `dst` in ACC (not in place) | `established`, `clear`, `applies_when` ACC, basis §6.3, E16 | **yes**, as stated: at the instruction's completion, for an ACC operand; a faulting instruction sets and clears nothing (GR-12) |
-| In-place conversion (rule 1) | `VCVT dst` case `inplace = true` | `established`, `set` (unchanged since S1-c) | **only for `dst = src`**, the form rule 1 names (`VCVT t, t, bf16.inplace`). The case also matches the form `inplace = true` with `dst ≠ src`, which is open (OQ-2); if that form is legal, rule 2 gives `clear`, not `set`. Schema 0.2.0 cannot distinguish the two forms (no tile-identity atom). This is a pre-existing limitation of the S1-c data (ERV16-1) |
+| In-place conversion (rule 1): **XP-5** (revision 2) | `VCVT dst` case `inplace = true` | `unresolved` [XP-5, OQ-2], no value (until revision 1 it was `established` `set`, S1-c) | **no, from the data.** Rule 1 sets `P-ready` only for a legal ACC in-place conversion with `dst = src` (`VCVT t, t, bf16.inplace`); this is carried as the established described constraint `inplace-p-ready`. The `inplace` field alone is **not** evidence of the effect: schema 0.2.0 has no tile-identity atom, and the form with `dst ≠ src` is open (OQ-2) and unsupported (owner, 2026-12-20; ERV16-1) |
 | Reads (rule 3): **XP-3** | 16 operand facts: `STORE.2D src`, `STORE.IDX src`, `MMA a`, `MMA.T a`, `MMA.MASKED a`, `MMA.MASKED mask`, `VROWMAX src`, `VROWSUM src`, `VGATE vec`, `VCOPY src`, `VTOPK src`, `VSEL a`, `VSEL b`, `VSEL mask`, `SEND src`, `VCVT src` (its `inplace` case cites OQ-2 and XP-3) | `unresolved`, no value | **no** |
 | Accumulators (rule 2 with A-K1): **XP-4** | 3 operand facts: `MMA acc`, `MMA.T acc`, `MMA.MASKED acc` | `unresolved`, no value | **no** |
 
-The 16 + 3 = **19** facts are a limit of schema 0.2.0. They are not an open question of the specification.
+The 16 + 3 = **19** facts, and the `VCVT dst` case `inplace = true` (XP-5), are limits of schema 0.2.0. They are not an open question of the specification.
 - Schema 0.2.0 has no `p_ready` value for "unchanged".
 - It has no atom that states whether a source is the same tile as a destination of the same instruction.
 - It has no atom for N, which is runtime-derived (SC-10).
@@ -24,7 +24,7 @@ The 16 + 3 = **19** facts are a limit of schema 0.2.0. They are not an open ques
 
 - **Each of the 19 facts** carries a `note` that begins "Representation limit (XP-3)" or "Representation limit
   (XP-4)" and ends "This fact asserts nothing: not set, clear, unchanged or not-applicable, and no permission."
-- **Open items XP-3 and XP-4** are titled "Not expressible: …" and carry the representation-limit note.
+- **Open items XP-3, XP-4 and XP-5** are titled "Not expressible: …" and carry the representation-limit note.
 - **Consumer rule (4)** in `semantics.description` says that an open item titled "Not expressible" (XP-n) is a limit of
   the schema, not an open question of the specification, and that a fact citing it fails closed.
 - **The established text** is carried by these, all `established`:
@@ -53,12 +53,12 @@ An analysis below must not take its conclusion from these fields. If it needs th
 | CA-3 | **Any transformation justified by `P-ready` state**: removing, keeping, merging or reordering an in-place `VCVT`, or reusing a converted tile as an A operand across intervening instructions | XP-3, XP-4 | the data grant no permission (consumer rule (2), and each note) |
 | CA-4 | **Accumulator state after `MMA`, `MMA.T` and `MMA.MASKED`**: whether `acc` is cleared (N ≥ 1) or unchanged (N = 0, E11) | the 3 XP-4 facts | N is runtime-derived; for `MMA.MASKED` the exception applies only where E11 applies |
 | CA-5 | **Alias-sensitive reasoning**: an instruction that names one tile both as a source and as a destination (for example `VCOPY dst = src`, `VSEL dst = a`, `MMA a = acc`, `VGATE` with `vec = acc`). GR-11: the tile is not named only as a source, so rule 1 or rule 2 governs it. This makes no such form legal | XP-3 together with the destination facts | tile identity |
-| CA-6 | **`VCVT` with `inplace = true` and `dst ≠ src`** | `VCVT src` inplace case, **and the `VCVT dst` case `inplace = true` → `set`** | that form is itself open (OQ-2), so this is an open question of the specification as well as a representation limit. The `dst` `set` case must not be applied to it: rule 1 names only `dst = src`, and if the form is legal rule 2 clears |
+| CA-6 | **`VCVT` with `inplace = true`**: concluding that `t` is `P-ready` after an in-place conversion | `VCVT dst` case `inplace = true` (XP-5) and `VCVT src` case (OQ-2, XP-3) | **Fail closed.** A consumer may conclude `P-ready = set` only where it has itself established, by verified reasoning, that the instruction is a legal ACC in-place conversion with `dst` and `src` the **same** tile (then `inplace-p-ready`, rule 1, applies). Where identity is unknown, or the tiles differ, it must conclude nothing: the `dst ≠ src` form is open (OQ-2), no legality is stated for it, and if it were legal rule 2 would clear rather than set. The `inplace` field alone is never sufficient |
 | CA-7 | **Generated tests or conformance oracles** that assert "`P-ready` unchanged" for a read, or an `MMA` `acc` attribute, from the export | XP-3, XP-4 | as CA-1 and CA-4 |
 
 **May be relied on:**
-- the 17 `clear` destination facts, and the `set` case for `dst = src` only (CA-6), as established facts;
-- GR-11 to GR-13 and `acc-p-ready`, as established prose with their clause basis.
+- the 17 `clear` destination facts, as established facts;
+- GR-11 to GR-13, `acc-p-ready` and `inplace-p-ready`, as established prose with their clause basis (for `inplace-p-ready`, only under CA-6's identity condition).
 
 ## 4. Not changed by E16
 
