@@ -1362,7 +1362,7 @@
  "schema_status": "draft",
  "schema_version": "0.2.0",
  "semantics": {
-  "description": "Draft compiler-independent semantic metadata of AIX ISA v0.1 instructions (ISA-S1 S1-c, corrective revision against v0.1.0-E9, migrated to v0.1.0-E13). Every fact carries a status. Consumer rules: (1) only an established fact, with its clause basis, may be relied on; unresolved and contradictory facts cite an open item and assert nothing, whatever values they hold; not-applicable means that the attribute does not exist for the operand and asserts nothing else; (2) the absence of a fact, constraint, requirement or fault is never permission and never a statement that nothing applies, in any record, a complete record included; (3) a complete record holds no unresolved or contradictory fact among those recorded; it is not a claim that the instruction is fully specified. element_semantics holds only exact, clause-backed selection or copy rules; numerics holds clause references and never values. Modelling convention (not an ISA statement): data effects (effect, extent) and tile-state effects (valid_region, p_ready) are recorded as separate facts. Not accepted; the consumer-facing schema is not frozen.",
+  "description": "Draft compiler-independent semantic metadata of AIX ISA v0.1 instructions (ISA-S1 S1-c, corrective revision against v0.1.0-E9, migrated to v0.1.0-E13). Every fact carries a status. Consumer rules: (1) only an established fact, with its clause basis, may be relied on; unresolved and contradictory facts cite an open item and assert nothing, whatever values they hold; not-applicable means that the attribute does not exist for the operand and asserts nothing else; (2) the absence of a fact, constraint, requirement or fault is never permission and never a statement that nothing applies, in any record, a complete record included; (3) a complete record holds no unresolved or contradictory fact among those recorded; it is not a claim that the instruction is fully specified; (4) an open item titled 'Not expressible' (XP-n) is a limit of this schema, not an open question of the specification: the clause is established and is carried as a general rule or a described constraint, and a fact that cites the item fails closed like any unresolved fact (E16). element_semantics holds only exact, clause-backed selection or copy rules; numerics holds clause references and never values. Modelling convention (not an ISA statement): data effects (effect, extent) and tile-state effects (valid_region, p_ready) are recorded as separate facts. Not accepted; the consumer-facing schema is not frozen.",
   "fault_classes": {
    "ACC_NOT_CONVERTED": {
     "basis": [
@@ -1544,6 +1544,40 @@
     ],
     "id": "GR-10",
     "statement": "For ordering (\u00a78.2 obligations 1, 2 and 5, and \u00a78.4) an instruction writes a tile that \u00a75 gives it as a destination operand and reads a tile that \u00a75 gives it as a source operand, by reference, whether or not any element is accessed: a LOAD.* whose execution sets the valid region of dst writes dst; an MMA with no output columns writes acc; an in-place operand is read and written. This classification is distinct from data effects and tile-state effects, and makes no form legal.",
+    "status": "established"
+   },
+   {
+    "basis": [
+     "\u00a76.3",
+     "E16"
+    ],
+    "id": "GR-11",
+    "statement": "P-ready is an attribute of one ACC slot; each of the four slots of a wide operand is named. An instruction names a tile as a destination when \u00a75 gives it that tile as an operand it writes (a dst, an acc, or an in-place operand). An instruction that names a tile only as a source does not change its P-ready (\u00a76.3 rule 3). Where an instruction names one tile both as a source and as a destination, it does not name it only as a source, and rule 1 or rule 2 governs it; this makes no such form legal. Not represented per operand: schema 0.2.0 cannot state it (XP-3).",
+    "status": "established"
+   },
+   {
+    "basis": [
+     "\u00a76.3",
+     "\u00a78.6.1",
+     "\u00a78.6.5",
+     "\u00a710.3",
+     "E14",
+     "E16"
+    ],
+    "id": "GR-12",
+    "statement": "An instruction that does not complete because it faults sets and clears no P-ready by the rules of \u00a76.3; one that faults after writing some elements of an ACC tile has not completed, neither those elements nor the tile's P-ready is specified, and nothing is rolled back. After the fault and until reset, the P-ready attribute of every tile is not specified; after reset, \u00a710.3 (c) applies (no tile is P-ready, E14). Not represented per instruction (GR-8).",
+    "status": "established"
+   },
+   {
+    "basis": [
+     "\u00a76.3",
+     "\u00a78.6.3",
+     "E11",
+     "E14",
+     "E16"
+    ],
+    "id": "GR-13",
+    "statement": "P-ready certifies that the low 16 bits of each element of the valid region hold the BF16 rounding written by the most recent in-place VCVT of the tile. No other event sets it: no target behaviour, no default and no attribute inherited from an earlier program. Whether it persists across programs is not specified, except that after reset no tile is P-ready (\u00a710.3 (c), E14). A tile is P-ready for an A operand read exactly when an in-place VCVT of it has completed, that VCVT happens-before the read, and no destination write of the tile that clears P-ready intervenes in happens-before order; an MMA with N = 0 under E11 does not clear it.",
     "status": "established"
    }
   ],
@@ -2013,7 +2047,6 @@
     },
     "open": [
      "Q-1",
-     "TS-1",
      "TS-2",
      "M-6",
      "TS-4",
@@ -2087,10 +2120,12 @@
           ]
          }
         ],
-        "open": [
-         "TS-1"
+        "basis": [
+         "\u00a76.3",
+         "E16"
         ],
-        "status": "unresolved"
+        "default": "clear",
+        "status": "established"
        },
        "valid_region": {
         "open": [
@@ -2341,6 +2376,32 @@
       "kind": "described",
       "statement": "Conditional (E11): where the same instruction with N \u2265 1 output columns is legal and its effects are established by other facts of this record, N = 0 (no columns in the valid region of b) is legal zero work: no element of acc is written, and its data, valid region and P-ready are unchanged. Its ordering classification is that of the N \u2265 1 form (GR-10). This constraint establishes no form that is not otherwise established: in particular nothing for MMA.MASKED, row0 \u2260 0, wide = 1, M = 0 or partial-tile operands, beyond the case N = 0 of a form that is otherwise established. N is runtime-derived and is not a predicate (SC-10).",
       "status": "established"
+     },
+     {
+      "basis": [
+       "\u00a75.4",
+       "\u00a76.3",
+       "E11",
+       "E16"
+      ],
+      "checkable": false,
+      "fault": null,
+      "id": "acc-p-ready",
+      "kind": "described",
+      "statement": "P-ready of acc in ACC (each of the four slots of a wide acc): cleared at the instruction's completion, accumulating or not (\u00a76.3 rule 2, E16), except where the paragraph 'MMA with no output columns' (\u00a75.4, E11; constraint n-zero-zero-work) applies, which leaves it unchanged. An instruction that faults sets and clears nothing (GR-12). N is runtime-derived and is not a predicate (SC-10); the operand fact cites XP-4.",
+      "status": "established"
+     },
+     {
+      "basis": [
+       "\u00a72.1",
+       "E16"
+      ],
+      "checkable": false,
+      "fault": null,
+      "id": "full-tile-closure",
+      "kind": "described",
+      "statement": "With row0 = 0 and wide = 0, with a and b full (and acc full if accumulate = 1), the instruction leaves acc full ([T_M, T_N]) (\u00a72.1, E16). An MMA with N = 0 has no full b (n-zero-zero-work applies). Other valid regions are unspecified (TS-3, TS-2).",
+      "status": "established"
      }
     ],
     "dram": {
@@ -2365,7 +2426,8 @@
      "note": "Accumulation semantics are given by \u00a79 and its errata and are not represented as data; the numerical-profile decisions NPD-1 to NPD-6 are open and not adjudicated here."
     },
     "open": [
-     "TS-1",
+     "XP-3",
+     "XP-4",
      "TS-3",
      "XP-1",
      "OQ-4",
@@ -2479,8 +2541,9 @@
           ]
          }
         ],
+        "note": "Representation limit (XP-4), not an open question of the specification: \u00a76.3 rule 2 with exception A-K1 (E16) is recorded as the described constraint acc-p-ready: cleared at completion, except where E11 (n-zero-zero-work) applies, which leaves it unchanged. N is runtime-derived and is not a predicate (SC-10). This fact asserts nothing: not set, clear, unchanged or not-applicable, and no permission.",
         "open": [
-         "TS-1"
+         "XP-4"
         ],
         "status": "unresolved"
        },
@@ -2570,8 +2633,9 @@
           ]
          }
         ],
+        "note": "Representation limit (XP-3), not an open question of the specification: \u00a76.3 rule 3 (E16; GR-11) states that an instruction that names a tile only as a source does not change its P-ready, and where the instruction also names the same tile as a destination, rule 1 or rule 2 governs it. Schema 0.2.0 has no 'unchanged' value and no tile-identity atom. This fact asserts nothing: not set, clear, unchanged or not-applicable, and no permission.",
         "open": [
-         "TS-1"
+         "XP-3"
         ],
         "status": "unresolved"
        },
@@ -2696,6 +2760,20 @@
       "kind": "described",
       "statement": "Conditional (E11): where the same instruction with N \u2265 1 output columns is legal and its effects are established by other facts of this record, N = 0 (no columns in the valid region of b) is legal zero work: no element of acc is written, and its data, valid region and P-ready are unchanged. Its ordering classification is that of the N \u2265 1 form (GR-10). This constraint establishes no form that is not otherwise established: in particular nothing for MMA.MASKED, row0 \u2260 0, wide = 1, M = 0 or partial-tile operands, beyond the case N = 0 of a form that is otherwise established. N is runtime-derived and is not a predicate (SC-10).",
       "status": "established"
+     },
+     {
+      "basis": [
+       "\u00a75.4",
+       "\u00a76.3",
+       "E11",
+       "E16"
+      ],
+      "checkable": false,
+      "fault": null,
+      "id": "acc-p-ready",
+      "kind": "described",
+      "statement": "P-ready of acc in ACC: cleared at the instruction's completion, accumulating or not (\u00a76.3 rule 2, E16), except where the paragraph 'MMA with no output columns' (\u00a75.4, E11; constraint n-zero-zero-work) applies, which leaves it unchanged. An instruction that faults sets and clears nothing (GR-12). N is runtime-derived and is not a predicate (SC-10); the operand fact cites XP-4.",
+      "status": "established"
      }
     ],
     "dram": {
@@ -2720,7 +2798,8 @@
      "note": "Accumulation semantics are given by \u00a79 and its errata and are not represented as data; the numerical-profile decisions NPD-1 to NPD-6 are open and not adjudicated here."
     },
     "open": [
-     "TS-1",
+     "XP-3",
+     "XP-4",
      "TS-3",
      "OQ-5",
      "OQ-4",
@@ -2803,8 +2882,9 @@
           ]
          }
         ],
+        "note": "Representation limit (XP-4), not an open question of the specification: \u00a76.3 rule 2 with exception A-K1 (E16) is recorded as the described constraint acc-p-ready: cleared at completion, except where E11 (n-zero-zero-work) applies, which leaves it unchanged. N is runtime-derived and is not a predicate (SC-10). This fact asserts nothing: not set, clear, unchanged or not-applicable, and no permission.",
         "open": [
-         "TS-1"
+         "XP-4"
         ],
         "status": "unresolved"
        },
@@ -2894,8 +2974,9 @@
           ]
          }
         ],
+        "note": "Representation limit (XP-3), not an open question of the specification: \u00a76.3 rule 3 (E16; GR-11) states that an instruction that names a tile only as a source does not change its P-ready, and where the instruction also names the same tile as a destination, rule 1 or rule 2 governs it. Schema 0.2.0 has no 'unchanged' value and no tile-identity atom. This fact asserts nothing: not set, clear, unchanged or not-applicable, and no permission.",
         "open": [
-         "TS-1"
+         "XP-3"
         ],
         "status": "unresolved"
        },
@@ -3016,8 +3097,9 @@
           ]
          }
         ],
+        "note": "Representation limit (XP-3), not an open question of the specification: \u00a76.3 rule 3 (E16; GR-11) states that an instruction that names a tile only as a source does not change its P-ready, and where the instruction also names the same tile as a destination, rule 1 or rule 2 governs it. Schema 0.2.0 has no 'unchanged' value and no tile-identity atom. This fact asserts nothing: not set, clear, unchanged or not-applicable, and no permission.",
         "open": [
-         "TS-1"
+         "XP-3"
         ],
         "status": "unresolved"
        },
@@ -3095,6 +3177,45 @@
       "kind": "described",
       "statement": "Conditional (E11): where the same instruction with N \u2265 1 output columns is legal and its effects are established by other facts of this record, N = 0 (no columns in the valid region of b; for MMA.T, no rows of b, and only when T_K = T_N) is legal zero work: no element of acc is written, and its data, valid region and P-ready are unchanged. Its ordering classification is that of the N \u2265 1 form (GR-10). This constraint establishes no form that is not otherwise established: in particular nothing for MMA.MASKED, row0 \u2260 0, wide = 1, M = 0 or partial-tile operands, beyond the case N = 0 of a form that is otherwise established. N is runtime-derived and is not a predicate (SC-10).",
       "status": "established"
+     },
+     {
+      "basis": [
+       "\u00a75.4",
+       "\u00a76.3",
+       "E11",
+       "E16"
+      ],
+      "checkable": false,
+      "fault": null,
+      "id": "acc-p-ready",
+      "kind": "described",
+      "statement": "P-ready of acc in ACC: cleared at the instruction's completion, accumulating or not (\u00a76.3 rule 2, E16), except where the paragraph 'MMA with no output columns' (\u00a75.4, E11; constraint n-zero-zero-work) applies, which leaves it unchanged. An instruction that faults sets and clears nothing (GR-12). N is runtime-derived and is not a predicate (SC-10); the operand fact cites XP-4.",
+      "status": "established"
+     },
+     {
+      "basis": [
+       "\u00a72.1",
+       "\u00a75.4",
+       "E16"
+      ],
+      "checkable": false,
+      "fault": null,
+      "id": "full-tile-closure",
+      "kind": "described",
+      "statement": "When T_K = T_N, with a and b full (and acc full if accumulate = 1), the instruction leaves acc full ([T_M, T_N]) (\u00a72.1, \u00a75.4, E16). An MMA.T with N = 0 has no full b (n-zero-zero-work applies). Other valid regions are unspecified (TS-3, TS-2).",
+      "status": "established"
+     },
+     {
+      "basis": [
+       "\u00a75.4",
+       "E16"
+      ],
+      "checkable": false,
+      "fault": null,
+      "id": "transposed-index",
+      "kind": "described",
+      "statement": "When T_K = T_N, MMA.T acc, a, b, accumulate computes acc[i, j] (+)= the sum over k < K of a[i, k] \u00b7 b[j, k] for i < M and j < N, where (M, K) is the valid region of a and (N, K) the valid region of b, whose columns must equal K (\u00a76.2). Numerics are as for MMA (\u00a79, E1, E5, E6). When T_K \u2260 T_N, the shapes MMA.T accepts are not specified.",
+      "status": "established"
      }
     ],
     "dram": {
@@ -3119,7 +3240,8 @@
      "note": "Accumulation semantics are given by \u00a79 and its errata and are not represented as data; the numerical-profile decisions NPD-1 to NPD-6 are open and not adjudicated here."
     },
     "open": [
-     "TS-1",
+     "XP-3",
+     "XP-4",
      "TS-3",
      "OQ-4",
      "OQ-6"
@@ -3188,8 +3310,9 @@
           ]
          }
         ],
+        "note": "Representation limit (XP-4), not an open question of the specification: \u00a76.3 rule 2 with exception A-K1 (E16) is recorded as the described constraint acc-p-ready: cleared at completion, except where E11 (n-zero-zero-work) applies, which leaves it unchanged. N is runtime-derived and is not a predicate (SC-10). This fact asserts nothing: not set, clear, unchanged or not-applicable, and no permission.",
         "open": [
-         "TS-1"
+         "XP-4"
         ],
         "status": "unresolved"
        },
@@ -3266,8 +3389,9 @@
           ]
          }
         ],
+        "note": "Representation limit (XP-3), not an open question of the specification: \u00a76.3 rule 3 (E16; GR-11) states that an instruction that names a tile only as a source does not change its P-ready, and where the instruction also names the same tile as a destination, rule 1 or rule 2 governs it. Schema 0.2.0 has no 'unchanged' value and no tile-identity atom. This fact asserts nothing: not set, clear, unchanged or not-applicable, and no permission.",
         "open": [
-         "TS-1"
+         "XP-3"
         ],
         "status": "unresolved"
        },
@@ -3609,7 +3733,7 @@
     "open": [
      "M-2",
      "M-5",
-     "TS-1",
+     "XP-3",
      "TS-4",
      "OQ-6"
     ],
@@ -3678,8 +3802,9 @@
           ]
          }
         ],
+        "note": "Representation limit (XP-3), not an open question of the specification: \u00a76.3 rule 3 (E16; GR-11) states that an instruction that names a tile only as a source does not change its P-ready, and where the instruction also names the same tile as a destination, rule 1 or rule 2 governs it. Schema 0.2.0 has no 'unchanged' value and no tile-identity atom. This fact asserts nothing: not set, clear, unchanged or not-applicable, and no permission.",
         "open": [
-         "TS-1"
+         "XP-3"
         ],
         "status": "unresolved"
        },
@@ -3863,7 +3988,7 @@
     },
     "open": [
      "G-4",
-     "TS-1",
+     "XP-3",
      "TS-4",
      "OQ-6"
     ],
@@ -3962,8 +4087,9 @@
           ]
          }
         ],
+        "note": "Representation limit (XP-3), not an open question of the specification: \u00a76.3 rule 3 (E16; GR-11) states that an instruction that names a tile only as a source does not change its P-ready, and where the instruction also names the same tile as a destination, rule 1 or rule 2 governs it. Schema 0.2.0 has no 'unchanged' value and no tile-identity atom. This fact asserts nothing: not set, clear, unchanged or not-applicable, and no permission.",
         "open": [
-         "TS-1"
+         "XP-3"
         ],
         "status": "unresolved"
        },
@@ -4060,7 +4186,7 @@
     },
     "open": [
      "M-1",
-     "TS-1",
+     "XP-3",
      "TS-4",
      "OQ-6"
     ],
@@ -4127,8 +4253,9 @@
           ]
          }
         ],
+        "note": "Representation limit (XP-3), not an open question of the specification: \u00a76.3 rule 3 (E16; GR-11) states that an instruction that names a tile only as a source does not change its P-ready, and where the instruction also names the same tile as a destination, rule 1 or rule 2 governs it. Schema 0.2.0 has no 'unchanged' value and no tile-identity atom. This fact asserts nothing: not set, clear, unchanged or not-applicable, and no permission.",
         "open": [
-         "TS-1"
+         "XP-3"
         ],
         "status": "unresolved"
        },
@@ -4234,6 +4361,36 @@
       "id": "vec-or-imm",
       "kind": "exactly-one-present",
       "status": "established"
+     },
+     {
+      "basis": [
+       "\u00a72.1",
+       "E16"
+      ],
+      "checkable": false,
+      "fault": null,
+      "id": "full-tile-closure",
+      "kind": "described",
+      "statement": "Where the operands named are full or are per-row vectors (\u00a72.1, E16), the instruction leaves the valid region of its in-place operand src unchanged. Other valid regions are unspecified (TS-2).",
+      "status": "established"
+     },
+     {
+      "basis": [
+       "\u00a76.6",
+       "E16"
+      ],
+      "checkable": false,
+      "fault": null,
+      "id": "vec-per-row",
+      "kind": "described",
+      "statement": "vec is a per-row vector with at least as many rows as the valid region of the in-place operand (\u00a76.6, E16). Row tiles in this role are not specified (TS-4).",
+      "status": "established",
+      "when": [
+       {
+        "field": "vec",
+        "present": true
+       }
+      ]
      }
     ],
     "dram": {
@@ -4246,7 +4403,6 @@
     },
     "faults": [],
     "open": [
-     "TS-1",
      "TS-2",
      "TS-4",
      "OQ-4",
@@ -4315,10 +4471,12 @@
           ]
          }
         ],
-        "open": [
-         "TS-1"
+        "basis": [
+         "\u00a76.3",
+         "E16"
         ],
-        "status": "unresolved"
+        "default": "clear",
+        "status": "established"
        },
        "valid_region": {
         "open": [
@@ -4413,6 +4571,18 @@
        "src"
       ],
       "status": "established"
+     },
+     {
+      "basis": [
+       "\u00a72.1",
+       "E16"
+      ],
+      "checkable": false,
+      "fault": null,
+      "id": "copy-valid-region",
+      "kind": "described",
+      "statement": "Where the operands named are full or are per-row vectors (\u00a72.1, E16), VCOPY dst, src sets the valid region of dst to that of src. Other valid regions are unspecified (TS-2).",
+      "status": "established"
      }
     ],
     "dram": {
@@ -4425,7 +4595,7 @@
     },
     "faults": [],
     "open": [
-     "TS-1",
+     "XP-3",
      "TS-2",
      "TS-4",
      "OQ-4",
@@ -4494,10 +4664,12 @@
           ]
          }
         ],
-        "open": [
-         "TS-1"
+        "basis": [
+         "\u00a76.3",
+         "E16"
         ],
-        "status": "unresolved"
+        "default": "clear",
+        "status": "established"
        },
        "valid_region": {
         "open": [
@@ -4569,8 +4741,9 @@
           ]
          }
         ],
+        "note": "Representation limit (XP-3), not an open question of the specification: \u00a76.3 rule 3 (E16; GR-11) states that an instruction that names a tile only as a source does not change its P-ready, and where the instruction also names the same tile as a destination, rule 1 or rule 2 governs it. Schema 0.2.0 has no 'unchanged' value and no tile-identity atom. This fact asserts nothing: not set, clear, unchanged or not-applicable, and no permission.",
         "open": [
-         "TS-1"
+         "XP-3"
         ],
         "status": "unresolved"
        },
@@ -4716,6 +4889,18 @@
       "kind": "described",
       "statement": "row0 places a T_M-row result at a row offset of a taller STATE / ACC tile",
       "status": "established"
+     },
+     {
+      "basis": [
+       "\u00a72.1",
+       "E16"
+      ],
+      "checkable": false,
+      "fault": null,
+      "id": "inplace-full-tile-closure",
+      "kind": "described",
+      "statement": "Where the operands named are full or are per-row vectors (\u00a72.1, E16), the in-place conversion VCVT t, t, bf16.inplace leaves the valid region of t unchanged. Other valid regions are unspecified (TS-2).",
+      "status": "established"
      }
     ],
     "dram": {
@@ -4735,7 +4920,7 @@
      "note": "The BF16 conversion is given by \u00a75.3 and \u00a76.3 and is not represented as data."
     },
     "open": [
-     "TS-1",
+     "XP-3",
      "TS-2",
      "OQ-4",
      "OQ-2",
@@ -4834,10 +5019,12 @@
           ]
          },
          {
-          "open": [
-           "TS-1"
+          "basis": [
+           "\u00a76.3",
+           "E16"
           ],
-          "status": "unresolved",
+          "default": "clear",
+          "status": "established",
           "when": [
            {
             "in": [
@@ -4920,8 +5107,24 @@
           ]
          }
         ],
+        "cases": [
+         {
+          "open": [
+           "OQ-2",
+           "XP-3"
+          ],
+          "status": "unresolved",
+          "when": [
+           {
+            "eq": true,
+            "field": "inplace"
+           }
+          ]
+         }
+        ],
+        "note": "Representation limit (XP-3), not an open question of the specification: \u00a76.3 rule 3 (E16; GR-11) states that an instruction that names a tile only as a source does not change its P-ready, and where the instruction also names the same tile as a destination, rule 1 or rule 2 governs it. Schema 0.2.0 has no 'unchanged' value and no tile-identity atom. This fact asserts nothing: not set, clear, unchanged or not-applicable, and no permission.",
         "open": [
-         "TS-1"
+         "XP-3"
         ],
         "status": "unresolved"
        },
@@ -4946,7 +5149,38 @@
     ],
     "class": "vector",
     "completeness": "partial",
-    "constraints": [],
+    "constraints": [
+     {
+      "basis": [
+       "\u00a72.1",
+       "E16"
+      ],
+      "checkable": false,
+      "fault": null,
+      "id": "full-tile-closure",
+      "kind": "described",
+      "statement": "Where the operands named are full or are per-row vectors (\u00a72.1, E16), the instruction leaves the valid region of its in-place operand t unchanged. Other valid regions are unspecified (TS-2).",
+      "status": "established"
+     },
+     {
+      "basis": [
+       "\u00a76.6",
+       "E16"
+      ],
+      "checkable": false,
+      "fault": null,
+      "id": "vec-per-row",
+      "kind": "described",
+      "statement": "vec is a per-row vector with at least as many rows as the valid region of the in-place operand (\u00a76.6, E16). Row tiles in this role are not specified (TS-4).",
+      "status": "established",
+      "when": [
+       {
+        "field": "vec",
+        "present": true
+       }
+      ]
+     }
+    ],
     "dram": {
      "basis": [
       "\u00a73",
@@ -4966,7 +5200,6 @@
      "note": "SFU accuracy, the VEXP2 cutoff for large negative inputs and the special values are given by \u00a75.3, \u00a79 and \u00a79.1 (E10) and are not represented as data. In the fused form (vec present) the rounding of the subtraction is not specified (E10)."
     },
     "open": [
-     "TS-1",
      "TS-2",
      "TS-4",
      "OQ-4",
@@ -5051,10 +5284,12 @@
           ]
          }
         ],
-        "open": [
-         "TS-1"
+        "basis": [
+         "\u00a76.3",
+         "E16"
         ],
-        "status": "unresolved"
+        "default": "clear",
+        "status": "established"
        },
        "valid_region": {
         "open": [
@@ -5138,7 +5373,44 @@
     ],
     "class": "vector",
     "completeness": "partial",
-    "constraints": [],
+    "constraints": [
+     {
+      "basis": [
+       "\u00a72.1",
+       "E16"
+      ],
+      "checkable": false,
+      "fault": null,
+      "id": "full-tile-closure",
+      "kind": "described",
+      "statement": "Where the operands named are full or are per-row vectors (\u00a72.1, E16), the instruction leaves the valid region of its in-place operand t unchanged. Other valid regions are unspecified (TS-2).",
+      "status": "established"
+     },
+     {
+      "basis": [
+       "\u00a76.6",
+       "E16"
+      ],
+      "checkable": false,
+      "fault": null,
+      "id": "per-row-result",
+      "kind": "described",
+      "statement": "dst is a 2-D VEC tile. The result for row r is written into element (r, 0) of dst, for each row r of the valid region of t; when t is full, dst becomes a per-row vector of T_M rows (\u00a76.6, E16). Other source valid regions are not specified (TS-2). This states where VEXP2.SUM writes, not what it writes (\u00a75.3, \u00a79; E10 defers the values).",
+      "status": "established"
+     },
+     {
+      "basis": [
+       "\u00a76.6",
+       "E16"
+      ],
+      "checkable": false,
+      "fault": null,
+      "id": "dst-distinct",
+      "kind": "described",
+      "statement": "dst is neither t nor vec (\u00a76.6, E16).",
+      "status": "established"
+     }
+    ],
     "dram": {
      "basis": [
       "\u00a73",
@@ -5159,8 +5431,6 @@
      "note": "SFU accuracy is given by \u00a75.3, \u00a79 and \u00a79.1, and the summation order of the row sum by E1; neither is represented as data. The values the fused row sum adds and the rounding of the fused subtraction are not specified (E10 defers them)."
     },
     "open": [
-     "OD-3",
-     "TS-1",
      "TS-2",
      "TS-4",
      "OQ-4",
@@ -5229,10 +5499,12 @@
           ]
          }
         ],
-        "open": [
-         "TS-1"
+        "basis": [
+         "\u00a76.3",
+         "E16"
         ],
-        "status": "unresolved"
+        "default": "clear",
+        "status": "established"
        },
        "valid_region": {
         "open": [
@@ -5244,10 +5516,14 @@
      },
      {
       "domain": {
-       "open": [
-        "OD-3"
+       "basis": [
+        "\u00a76.6",
+        "E16"
        ],
-       "status": "unresolved"
+       "scratchpads": [
+        "VEC"
+       ],
+       "status": "established"
       },
       "effect": {
        "basis": [
@@ -5265,7 +5541,17 @@
       "field": "dst",
       "kind": "tile",
       "name": "dst",
-      "requires": [],
+      "requires": [
+       {
+        "attribute": "kind-2d",
+        "basis": [
+         "\u00a76.6",
+         "E16"
+        ],
+        "fault": null,
+        "status": "established"
+       }
+      ],
       "role": "row sum",
       "slots": {
        "basis": [
@@ -5276,10 +5562,7 @@
       },
       "state": {
        "p_ready": {
-        "open": [
-         "OD-3"
-        ],
-        "status": "unresolved"
+        "status": "not-applicable"
        },
        "valid_region": {
         "open": [
@@ -5601,7 +5884,7 @@
     "faults": [],
     "open": [
      "OD-1",
-     "TS-1",
+     "XP-3",
      "TS-2",
      "OQ-4",
      "OQ-6"
@@ -5648,10 +5931,12 @@
           ]
          }
         ],
-        "open": [
-         "TS-1"
+        "basis": [
+         "\u00a76.3",
+         "E16"
         ],
-        "status": "unresolved"
+        "default": "clear",
+        "status": "established"
        },
        "valid_region": {
         "open": [
@@ -5723,8 +6008,9 @@
           ]
          }
         ],
+        "note": "Representation limit (XP-3), not an open question of the specification: \u00a76.3 rule 3 (E16; GR-11) states that an instruction that names a tile only as a source does not change its P-ready, and where the instruction also names the same tile as a destination, rule 1 or rule 2 governs it. Schema 0.2.0 has no 'unchanged' value and no tile-identity atom. This fact asserts nothing: not set, clear, unchanged or not-applicable, and no permission.",
         "open": [
-         "TS-1"
+         "XP-3"
         ],
         "status": "unresolved"
        },
@@ -5748,7 +6034,20 @@
     ],
     "class": "vector",
     "completeness": "partial",
-    "constraints": [],
+    "constraints": [
+     {
+      "basis": [
+       "\u00a72.1",
+       "E16"
+      ],
+      "checkable": false,
+      "fault": null,
+      "id": "full-tile-closure",
+      "kind": "described",
+      "statement": "Where the operands named are full or are per-row vectors (\u00a72.1, E16), the instruction leaves the valid region of its in-place operand t unchanged. Other valid regions are unspecified (TS-2).",
+      "status": "established"
+     }
+    ],
     "dram": {
      "basis": [
       "\u00a73",
@@ -5767,7 +6066,6 @@
      "note": "SFU accuracy is given by \u00a75.3 and \u00a79 (E10) and is not represented as data."
     },
     "open": [
-     "TS-1",
      "TS-2",
      "TS-4"
     ],
@@ -5836,10 +6134,12 @@
           ]
          }
         ],
-        "open": [
-         "TS-1"
+        "basis": [
+         "\u00a76.3",
+         "E16"
         ],
-        "status": "unresolved"
+        "default": "clear",
+        "status": "established"
        },
        "valid_region": {
         "open": [
@@ -5872,7 +6172,6 @@
     "open": [
      "OD-2",
      "M-4",
-     "TS-1",
      "TS-2",
      "TS-4",
      "OQ-6"
@@ -5919,10 +6218,12 @@
           ]
          }
         ],
-        "open": [
-         "TS-1"
+        "basis": [
+         "\u00a76.3",
+         "E16"
         ],
-        "status": "unresolved"
+        "default": "clear",
+        "status": "established"
        },
        "valid_region": {
         "open": [
@@ -6018,6 +6319,36 @@
       "id": "vec-or-imm",
       "kind": "exactly-one-present",
       "status": "established"
+     },
+     {
+      "basis": [
+       "\u00a72.1",
+       "E16"
+      ],
+      "checkable": false,
+      "fault": null,
+      "id": "full-tile-closure",
+      "kind": "described",
+      "statement": "Where the operands named are full or are per-row vectors (\u00a72.1, E16), the instruction leaves the valid region of its in-place operand src unchanged. Other valid regions are unspecified (TS-2).",
+      "status": "established"
+     },
+     {
+      "basis": [
+       "\u00a76.6",
+       "E16"
+      ],
+      "checkable": false,
+      "fault": null,
+      "id": "vec-per-row",
+      "kind": "described",
+      "statement": "vec is a per-row vector with at least as many rows as the valid region of the in-place operand (\u00a76.6, E16). Row tiles in this role are not specified (TS-4).",
+      "status": "established",
+      "when": [
+       {
+        "field": "vec",
+        "present": true
+       }
+      ]
      }
     ],
     "dram": {
@@ -6038,7 +6369,6 @@
     },
     "faults": [],
     "open": [
-     "TS-1",
      "TS-2",
      "TS-4",
      "OQ-4",
@@ -6107,10 +6437,12 @@
           ]
          }
         ],
-        "open": [
-         "TS-1"
+        "basis": [
+         "\u00a76.3",
+         "E16"
         ],
-        "status": "unresolved"
+        "default": "clear",
+        "status": "established"
        },
        "valid_region": {
         "open": [
@@ -6206,6 +6538,36 @@
       "id": "vec-or-imm",
       "kind": "exactly-one-present",
       "status": "established"
+     },
+     {
+      "basis": [
+       "\u00a72.1",
+       "E16"
+      ],
+      "checkable": false,
+      "fault": null,
+      "id": "full-tile-closure",
+      "kind": "described",
+      "statement": "Where the operands named are full or are per-row vectors (\u00a72.1, E16), the instruction leaves the valid region of its in-place operand src unchanged. Other valid regions are unspecified (TS-2).",
+      "status": "established"
+     },
+     {
+      "basis": [
+       "\u00a76.6",
+       "E16"
+      ],
+      "checkable": false,
+      "fault": null,
+      "id": "vec-per-row",
+      "kind": "described",
+      "statement": "vec is a per-row vector with at least as many rows as the valid region of the in-place operand (\u00a76.6, E16). Row tiles in this role are not specified (TS-4).",
+      "status": "established",
+      "when": [
+       {
+        "field": "vec",
+        "present": true
+       }
+      ]
      }
     ],
     "dram": {
@@ -6218,7 +6580,6 @@
     },
     "faults": [],
     "open": [
-     "TS-1",
      "TS-2",
      "TS-4",
      "OQ-4",
@@ -6287,10 +6648,12 @@
           ]
          }
         ],
-        "open": [
-         "TS-1"
+        "basis": [
+         "\u00a76.3",
+         "E16"
         ],
-        "status": "unresolved"
+        "default": "clear",
+        "status": "established"
        },
        "valid_region": {
         "open": [
@@ -6391,7 +6754,6 @@
     },
     "faults": [],
     "open": [
-     "TS-1",
      "TS-4"
     ],
     "operands": [
@@ -6460,10 +6822,12 @@
           ]
          }
         ],
-        "open": [
-         "TS-1"
+        "basis": [
+         "\u00a76.3",
+         "E16"
         ],
-        "status": "unresolved"
+        "default": "clear",
+        "status": "established"
        },
        "valid_region": {
         "basis": [
@@ -6488,7 +6852,20 @@
     ],
     "class": "vector",
     "completeness": "partial",
-    "constraints": [],
+    "constraints": [
+     {
+      "basis": [
+       "\u00a72.1",
+       "E16"
+      ],
+      "checkable": false,
+      "fault": null,
+      "id": "full-tile-closure",
+      "kind": "described",
+      "statement": "Where the operands named are full or are per-row vectors (\u00a72.1, E16), the instruction leaves the valid region of its in-place operand t unchanged. Other valid regions are unspecified (TS-2).",
+      "status": "established"
+     }
+    ],
     "dram": {
      "basis": [
       "\u00a73",
@@ -6508,7 +6885,6 @@
      "note": "SFU accuracy and the special values are given by \u00a75.3, \u00a79 and \u00a79.1 (E10) and are not represented as data."
     },
     "open": [
-     "TS-1",
      "TS-2",
      "TS-4"
     ],
@@ -6577,10 +6953,12 @@
           ]
          }
         ],
-        "open": [
-         "TS-1"
+        "basis": [
+         "\u00a76.3",
+         "E16"
         ],
-        "status": "unresolved"
+        "default": "clear",
+        "status": "established"
        },
        "valid_region": {
         "open": [
@@ -6601,7 +6979,20 @@
     ],
     "class": "vector",
     "completeness": "partial",
-    "constraints": [],
+    "constraints": [
+     {
+      "basis": [
+       "\u00a76.6",
+       "E16"
+      ],
+      "checkable": false,
+      "fault": null,
+      "id": "per-row-result",
+      "kind": "described",
+      "statement": "dst is a 2-D VEC tile. The result for row r is written into element (r, 0) of dst, for each row r of the valid region of src; when src is full, dst becomes a per-row vector of T_M rows (\u00a76.6, E16). Other source valid regions are not specified (TS-2).",
+      "status": "established"
+     }
+    ],
     "dram": {
      "basis": [
       "\u00a73",
@@ -6622,8 +7013,7 @@
     "faults": [],
     "open": [
      "TS-2",
-     "TS-4",
-     "TS-1",
+     "XP-3",
      "OQ-6"
     ],
     "operands": [
@@ -6656,11 +7046,12 @@
       "requires": [
        {
         "attribute": "kind-2d",
-        "fault": null,
-        "open": [
-         "TS-4"
+        "basis": [
+         "\u00a76.6",
+         "E16"
         ],
-        "status": "unresolved"
+        "fault": null,
+        "status": "established"
        }
       ],
       "role": "row vector",
@@ -6728,8 +7119,9 @@
           ]
          }
         ],
+        "note": "Representation limit (XP-3), not an open question of the specification: \u00a76.3 rule 3 (E16; GR-11) states that an instruction that names a tile only as a source does not change its P-ready, and where the instruction also names the same tile as a destination, rule 1 or rule 2 governs it. Schema 0.2.0 has no 'unchanged' value and no tile-identity atom. This fact asserts nothing: not set, clear, unchanged or not-applicable, and no permission.",
         "open": [
-         "TS-1"
+         "XP-3"
         ],
         "status": "unresolved"
        },
@@ -6751,7 +7143,20 @@
     ],
     "class": "vector",
     "completeness": "partial",
-    "constraints": [],
+    "constraints": [
+     {
+      "basis": [
+       "\u00a76.6",
+       "E16"
+      ],
+      "checkable": false,
+      "fault": null,
+      "id": "per-row-result",
+      "kind": "described",
+      "statement": "dst is a 2-D VEC tile. The result for row r is written into element (r, 0) of dst, for each row r of the valid region of src; when src is full, dst becomes a per-row vector of T_M rows (\u00a76.6, E16). Other source valid regions are not specified (TS-2).",
+      "status": "established"
+     }
+    ],
     "dram": {
      "basis": [
       "\u00a73",
@@ -6769,8 +7174,7 @@
     },
     "open": [
      "TS-2",
-     "TS-4",
-     "TS-1",
+     "XP-3",
      "OQ-4",
      "OQ-6"
     ],
@@ -6804,11 +7208,12 @@
       "requires": [
        {
         "attribute": "kind-2d",
-        "fault": null,
-        "open": [
-         "TS-4"
+        "basis": [
+         "\u00a76.6",
+         "E16"
         ],
-        "status": "unresolved"
+        "fault": null,
+        "status": "established"
        }
       ],
       "role": "row vector",
@@ -6875,8 +7280,9 @@
           ]
          }
         ],
+        "note": "Representation limit (XP-3), not an open question of the specification: \u00a76.3 rule 3 (E16; GR-11) states that an instruction that names a tile only as a source does not change its P-ready, and where the instruction also names the same tile as a destination, rule 1 or rule 2 governs it. Schema 0.2.0 has no 'unchanged' value and no tile-identity atom. This fact asserts nothing: not set, clear, unchanged or not-applicable, and no permission.",
         "open": [
-         "TS-1"
+         "XP-3"
         ],
         "status": "unresolved"
        },
@@ -6899,7 +7305,32 @@
     ],
     "class": "vector",
     "completeness": "partial",
-    "constraints": [],
+    "constraints": [
+     {
+      "basis": [
+       "\u00a72.1",
+       "E16"
+      ],
+      "checkable": false,
+      "fault": null,
+      "id": "full-tile-closure",
+      "kind": "described",
+      "statement": "With wide = 0: where the operands named are full or are per-row vectors (\u00a72.1, E16), the instruction leaves the valid region of acc unchanged. Other valid regions, and wide = 1, are unspecified (TS-2).",
+      "status": "established"
+     },
+     {
+      "basis": [
+       "\u00a76.6",
+       "E16"
+      ],
+      "checkable": false,
+      "fault": null,
+      "id": "vec-per-row",
+      "kind": "described",
+      "statement": "vec is a per-row vector with at least as many rows as the valid region of the in-place operand (\u00a76.6, E16). Row tiles in this role are not specified (TS-4).",
+      "status": "established"
+     }
+    ],
     "dram": {
      "basis": [
       "\u00a73",
@@ -6910,7 +7341,6 @@
     },
     "faults": [],
     "open": [
-     "TS-1",
      "TS-2",
      "TS-4",
      "OQ-4",
@@ -6976,10 +7406,12 @@
           ]
          }
         ],
-        "open": [
-         "TS-1"
+        "basis": [
+         "\u00a76.3",
+         "E16"
         ],
-        "status": "unresolved"
+        "default": "clear",
+        "status": "established"
        },
        "valid_region": {
         "open": [
@@ -7066,7 +7498,7 @@
     },
     "faults": [],
     "open": [
-     "TS-1",
+     "XP-3",
      "TS-2",
      "TS-4",
      "OQ-4",
@@ -7135,10 +7567,12 @@
           ]
          }
         ],
-        "open": [
-         "TS-1"
+        "basis": [
+         "\u00a76.3",
+         "E16"
         ],
-        "status": "unresolved"
+        "default": "clear",
+        "status": "established"
        },
        "valid_region": {
         "open": [
@@ -7210,8 +7644,9 @@
           ]
          }
         ],
+        "note": "Representation limit (XP-3), not an open question of the specification: \u00a76.3 rule 3 (E16; GR-11) states that an instruction that names a tile only as a source does not change its P-ready, and where the instruction also names the same tile as a destination, rule 1 or rule 2 governs it. Schema 0.2.0 has no 'unchanged' value and no tile-identity atom. This fact asserts nothing: not set, clear, unchanged or not-applicable, and no permission.",
         "open": [
-         "TS-1"
+         "XP-3"
         ],
         "status": "unresolved"
        },
@@ -7285,8 +7720,9 @@
           ]
          }
         ],
+        "note": "Representation limit (XP-3), not an open question of the specification: \u00a76.3 rule 3 (E16; GR-11) states that an instruction that names a tile only as a source does not change its P-ready, and where the instruction also names the same tile as a destination, rule 1 or rule 2 governs it. Schema 0.2.0 has no 'unchanged' value and no tile-identity atom. This fact asserts nothing: not set, clear, unchanged or not-applicable, and no permission.",
         "open": [
-         "TS-1"
+         "XP-3"
         ],
         "status": "unresolved"
        },
@@ -7360,8 +7796,9 @@
           ]
          }
         ],
+        "note": "Representation limit (XP-3), not an open question of the specification: \u00a76.3 rule 3 (E16; GR-11) states that an instruction that names a tile only as a source does not change its P-ready, and where the instruction also names the same tile as a destination, rule 1 or rule 2 governs it. Schema 0.2.0 has no 'unchanged' value and no tile-identity atom. This fact asserts nothing: not set, clear, unchanged or not-applicable, and no permission.",
         "open": [
-         "TS-1"
+         "XP-3"
         ],
         "status": "unresolved"
        },
@@ -7385,7 +7822,20 @@
     ],
     "class": "vector",
     "completeness": "partial",
-    "constraints": [],
+    "constraints": [
+     {
+      "basis": [
+       "\u00a72.1",
+       "E16"
+      ],
+      "checkable": false,
+      "fault": null,
+      "id": "full-tile-closure",
+      "kind": "described",
+      "statement": "Where the operands named are full or are per-row vectors (\u00a72.1, E16), the instruction leaves the valid region of its in-place operand t unchanged. Other valid regions are unspecified (TS-2).",
+      "status": "established"
+     }
+    ],
     "dram": {
      "basis": [
       "\u00a73",
@@ -7404,7 +7854,6 @@
      "note": "SFU accuracy is given by \u00a75.3 and \u00a79 (E10) and is not represented as data."
     },
     "open": [
-     "TS-1",
      "TS-2",
      "TS-4"
     ],
@@ -7473,10 +7922,12 @@
           ]
          }
         ],
-        "open": [
-         "TS-1"
+        "basis": [
+         "\u00a76.3",
+         "E16"
         ],
-        "status": "unresolved"
+        "default": "clear",
+        "status": "established"
        },
        "valid_region": {
         "open": [
@@ -7510,6 +7961,36 @@
       "id": "vec-or-imm",
       "kind": "exactly-one-present",
       "status": "established"
+     },
+     {
+      "basis": [
+       "\u00a72.1",
+       "E16"
+      ],
+      "checkable": false,
+      "fault": null,
+      "id": "full-tile-closure",
+      "kind": "described",
+      "statement": "Where the operands named are full or are per-row vectors (\u00a72.1, E16), the instruction leaves the valid region of its in-place operand src unchanged. Other valid regions are unspecified (TS-2).",
+      "status": "established"
+     },
+     {
+      "basis": [
+       "\u00a76.6",
+       "E16"
+      ],
+      "checkable": false,
+      "fault": null,
+      "id": "vec-per-row",
+      "kind": "described",
+      "statement": "vec is a per-row vector with at least as many rows as the valid region of the in-place operand (\u00a76.6, E16). Row tiles in this role are not specified (TS-4).",
+      "status": "established",
+      "when": [
+       {
+        "field": "vec",
+        "present": true
+       }
+      ]
      }
     ],
     "dram": {
@@ -7522,7 +8003,6 @@
     },
     "faults": [],
     "open": [
-     "TS-1",
      "TS-2",
      "TS-4",
      "OQ-4",
@@ -7591,10 +8071,12 @@
           ]
          }
         ],
-        "open": [
-         "TS-1"
+        "basis": [
+         "\u00a76.3",
+         "E16"
         ],
-        "status": "unresolved"
+        "default": "clear",
+        "status": "established"
        },
        "valid_region": {
         "open": [
@@ -7702,7 +8184,7 @@
     "open": [
      "TS-2",
      "M-7",
-     "TS-1",
+     "XP-3",
      "OQ-4",
      "OQ-6"
     ],
@@ -7804,8 +8286,9 @@
           ]
          }
         ],
+        "note": "Representation limit (XP-3), not an open question of the specification: \u00a76.3 rule 3 (E16; GR-11) states that an instruction that names a tile only as a source does not change its P-ready, and where the instruction also names the same tile as a destination, rule 1 or rule 2 governs it. Schema 0.2.0 has no 'unchanged' value and no tile-identity atom. This fact asserts nothing: not set, clear, unchanged or not-applicable, and no permission.",
         "open": [
-         "TS-1"
+         "XP-3"
         ],
         "status": "unresolved"
        },
@@ -7996,14 +8479,6 @@
     "note": "Defined by this metadata (S1-c); no E9 record defines it.",
     "title": "Operand domain of VMASK acc"
    },
-   "OD-3": {
-    "clauses": [
-     "\u00a75.3"
-    ],
-    "kind": "unresolved",
-    "note": "Defined by this metadata (S1-c); no E9 record defines it.",
-    "title": "Operand domain of VEXP2.SUM dst"
-   },
    "OD-4": {
     "clauses": [
      "\u00a75.5"
@@ -8076,22 +8551,13 @@
     "kind": "contradiction",
     "title": "Legal qualifier for LOAD.IDX into ACC"
    },
-   "TS-1": {
-    "clauses": [
-     "\u00a76.3",
-     "E9"
-    ],
-    "kind": "unresolved",
-    "note": "\u00a76.3 states when P-ready is set and that MMA A-from-ACC requires it; no clause states that a later write clears it. The metadata also uses TS-1 for operands that an instruction only reads: no clause states that a read leaves P-ready unchanged.",
-    "title": "When the P-ready attribute of an ACC tile is cleared"
-   },
    "TS-2": {
     "clauses": [
      "\u00a72.1",
      "\u00a76.2"
     ],
     "kind": "unresolved",
-    "note": "Defined by this metadata (S1-c); no E9 record defines it. \u00a72.1 makes elements outside the valid region undefined. The valid region an instruction leaves is stated for VNEG (E9). For MMA with row0 the \u00a75.4 addendum is recorded as a described constraint (XP-1); for LOAD.2D and LOAD.3D it depends on the open meaning of row0 / col0 (G-4).",
+    "note": "Defined by this metadata (S1-c); no E9 record defines it. \u00a72.1 makes elements outside the valid region undefined. The valid region an instruction leaves is stated for VNEG (E9). For MMA with row0 the \u00a75.4 addendum is recorded as a described constraint (XP-1); for LOAD.2D and LOAD.3D it depends on the open meaning of row0 / col0 (G-4). Narrowed by E16: \u00a72.1 states valid regions where the operands named are full or are per-row vectors (in-place VEC and SFU operations, VSCALE_ACC with wide = 0, in-place VCVT, VCOPY, MMA and MMA.T with full operands), and \u00a76.6 states where the row operations write. These are recorded as described constraints, because no atom refers to a valid region (SC-10). Other valid regions remain unspecified.",
     "title": "Valid-region attribute and written extent of instructions without rows_valid / cols_valid fields"
    },
    "TS-3": {
@@ -8100,7 +8566,7 @@
      "\u00a76.2"
     ],
     "kind": "unresolved",
-    "note": "Defined by this metadata (S1-c); no E9 record defines it.",
+    "note": "Defined by this metadata (S1-c); no E9 record defines it. Narrowed by E16 (\u00a72.1 item 4): with row0 = 0, wide = 0 and full operands, acc is left full (described constraint full-tile-closure).",
     "title": "Valid region of an MMA result written at row 0"
    },
    "TS-4": {
@@ -8108,7 +8574,7 @@
      "\u00a72.2"
     ],
     "kind": "unresolved",
-    "note": "Defined by this metadata (S1-c); no E9 record defines it. A requirement recorded as kind-2d with status unresolved and this item means that the tile-kind requirement is open; it implies neither kind. An operand whose domain is itself open carries its domain item instead. For a vec operand described in \u00a75.3 as 'per-row', \u00a72.2 says that a 2-D VEC tile holds per-row vectors; it does not say that only a 2-D tile may, so the requirement is kept open (fail closed).",
+    "note": "Defined by this metadata (S1-c); no E9 record defines it. A requirement recorded as kind-2d with status unresolved and this item means that the tile-kind requirement is open; it implies neither kind. An operand whose domain is itself open carries its domain item instead. For a vec operand described in \u00a75.3 as 'per-row', \u00a72.2 says that a 2-D VEC tile holds per-row vectors; it does not say that only a 2-D tile may, so the requirement is kept open (fail closed). E16 (\u00a76.6) establishes that the dst of VROWMAX, VROWSUM and VEXP2.SUM is a 2-D VEC tile; row tiles in the vec roles stay unspecified (\u00a76.6).",
     "title": "Row / 2-D VEC tile-kind requirements of instructions whose operand text does not name a kind"
    },
    "XP-1": {
@@ -8126,6 +8592,26 @@
     "kind": "unresolved",
     "note": "The atoms cannot compare a destination tile shape with T_M. The rule is recorded as the described constraint row0-taller-destination; the row0 extent case fails closed. Raised by the correction review (CRV-7). For S1-D11.",
     "title": "Not expressible: VCVT row0 into a taller STATE / ACC tile (a destination shape relative to T_M)"
+   },
+   "XP-3": {
+    "clauses": [
+     "\u00a76.3",
+     "E16"
+    ],
+    "kind": "unresolved",
+    "note": "\u00a76.3 rule 3 (E16) states that an instruction that names a tile only as a source does not change its P-ready; it is recorded as the general rule GR-11. The p_ready vocabulary has no value for 'unchanged', and no atom states whether a source is the same tile as a destination of the same instruction (SC-10). Cited by 16 operand facts and by the in-place case of VCVT src (with OQ-2). Representation limit of schema 0.2.0, not an open question of the specification. A fact that cites this item fails closed: it asserts nothing (not set, clear, unchanged or not-applicable) and is no permission to keep, drop or reorder any instruction. Consumer applicability: docs/isa-s1/e16/consumer-applicability.md.",
+    "title": "Not expressible: the P-ready attribute of an ACC tile that an instruction names only as a source"
+   },
+   "XP-4": {
+    "clauses": [
+     "\u00a75.4",
+     "\u00a76.3",
+     "E11",
+     "E16"
+    ],
+    "kind": "unresolved",
+    "note": "\u00a76.3 rule 2 with exception A-K1 (E16) is recorded as the described constraint acc-p-ready of each of the three instructions; n-zero-zero-work (E11) is unchanged. N is runtime-derived and is not a predicate (SC-10), and the p_ready vocabulary has no value for 'unchanged'. Cited by 3 operand facts. Representation limit of schema 0.2.0, not an open question of the specification. A fact that cites this item fails closed: it asserts nothing (not set, clear, unchanged or not-applicable) and is no permission to keep, drop or reorder any instruction. Consumer applicability: docs/isa-s1/e16/consumer-applicability.md.",
+    "title": "Not expressible: the P-ready attribute of the acc of MMA, MMA.T and MMA.MASKED (cleared, except under E11 with N = 0)"
    }
   },
   "qualifier_destinations": {
@@ -8219,7 +8705,7 @@
    }
   },
   "source_version": 1,
-  "specification_revision": "v0.1.0-E15",
+  "specification_revision": "v0.1.0-E16",
   "status": "draft"
  },
  "sources": [
@@ -8230,9 +8716,9 @@
   },
   {
    "name": "isa_semantics.json",
-   "sha256": "312d60a21848e533367a0df932d5d42a60e5c4b0b869cefb8caa3d1964917ac0",
+   "sha256": "286504739c0a8b77b35c28614cb0b8864dc612d9b3a2ecd1ec6295c91d9ad4be",
    "source_version": 1
   }
  ],
- "specification_revision": "v0.1.0-E15"
+ "specification_revision": "v0.1.0-E16"
 }
