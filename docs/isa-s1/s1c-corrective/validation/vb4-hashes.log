@@ -1,0 +1,9 @@
+# VB-4 encoding / generated-view hash comparison
+# date 2026-12-20T03:41:23Z
+1db05dbf75b283a7b9b4d0ae13ea4ea85b3b7b9ca32b1aaedf6dff5d84b096c3  python/aix_isa/data/isa_encoding.json
+31bbb21bc5d92f0f4ee615a430961f3b3fb7a1915820a66bb8b6fa4551f9e7b0  generated/aix_isa_pkg.sv
+d11e6bb7d1e6a627d7b9011c195126b64387e48b48b28a67728c843a211328fc  generated/aix_isa.h
+# git diff --stat 64b5e7d -- (three files):
+# end of diff (empty above = identical)
+# git status --short:
+ M generated/draft/aix_isa_metadata.json
