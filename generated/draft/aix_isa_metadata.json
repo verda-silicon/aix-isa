@@ -1362,7 +1362,7 @@
  "schema_status": "draft",
  "schema_version": "0.2.0",
  "semantics": {
-  "description": "Draft compiler-independent semantic metadata of AIX ISA v0.1 instructions (ISA-S1 S1-c, corrective revision against v0.1.0-E9). Every fact carries a status. Consumer rules: (1) only an established fact, with its clause basis, may be relied on; unresolved and contradictory facts cite an open item and assert nothing, whatever values they hold; not-applicable means that the attribute does not exist for the operand and asserts nothing else; (2) the absence of a fact, constraint, requirement or fault is never permission and never a statement that nothing applies, in any record, a complete record included; (3) a complete record holds no unresolved or contradictory fact among those recorded; it is not a claim that the instruction is fully specified. element_semantics holds only exact, clause-backed selection or copy rules; numerics holds clause references and never values. Modelling convention (not an ISA statement): data effects (effect, extent) and tile-state effects (valid_region, p_ready) are recorded as separate facts. Not accepted; the consumer-facing schema is not frozen.",
+  "description": "Draft compiler-independent semantic metadata of AIX ISA v0.1 instructions (ISA-S1 S1-c, corrective revision against v0.1.0-E9, migrated to v0.1.0-E13). Every fact carries a status. Consumer rules: (1) only an established fact, with its clause basis, may be relied on; unresolved and contradictory facts cite an open item and assert nothing, whatever values they hold; not-applicable means that the attribute does not exist for the operand and asserts nothing else; (2) the absence of a fact, constraint, requirement or fault is never permission and never a statement that nothing applies, in any record, a complete record included; (3) a complete record holds no unresolved or contradictory fact among those recorded; it is not a claim that the instruction is fully specified. element_semantics holds only exact, clause-backed selection or copy rules; numerics holds clause references and never values. Modelling convention (not an ISA statement): data effects (effect, extent) and tile-state effects (valid_region, p_ready) are recorded as separate facts. Not accepted; the consumer-facing schema is not frozen.",
   "fault_classes": {
    "ACC_NOT_CONVERTED": {
     "basis": [
@@ -1470,10 +1470,11 @@
   "general_rules": [
    {
     "basis": [
-     "\u00a72.1"
+     "\u00a72.1",
+     "E11"
     ],
     "id": "GR-1",
-    "statement": "Elements outside the valid region are undefined after the instruction.",
+    "statement": "Elements outside the valid region are undefined after the instruction. An MMA with no output columns writes no element and leaves them unchanged (\u00a75.4, E11).",
     "status": "established"
    },
    {
@@ -1525,6 +1526,24 @@
     ],
     "id": "GR-8",
     "statement": "Ordering, completion and DRAM visibility are defined by \u00a78.6 and are not represented as per-instruction data.",
+    "status": "established"
+   },
+   {
+    "basis": [
+     "\u00a78.2",
+     "E13"
+    ],
+    "id": "GR-9",
+    "statement": "Two writes of the same tile by different queues must be ordered by happens-before (\u00a78.2 obligation 5). After an unordered conflict the tile's elements, valid region and P-ready are unspecified, and a later ordered write specifies only what it writes and sets. Not represented per instruction (GR-8).",
+    "status": "established"
+   },
+   {
+    "basis": [
+     "\u00a78.2",
+     "E13"
+    ],
+    "id": "GR-10",
+    "statement": "For ordering (\u00a78.2 obligations 1, 2 and 5, and \u00a78.4) an instruction writes a tile that \u00a75 gives it as a destination operand and reads a tile that \u00a75 gives it as a source operand, by reference, whether or not any element is accessed: a LOAD.* whose execution sets the valid region of dst writes dst; an MMA with no output columns writes acc; an in-place operand is read and written. This classification is distinct from data effects and tile-state effects, and makes no form legal.",
     "status": "established"
    }
   ],
@@ -2310,6 +2329,18 @@
       "kind": "described",
       "statement": "MMA acc, a, b, accumulate, row0: acc \u2208 STATE or ACC with row0 \u2208 {0, T_M, \u2026}; writes a T_M-row product into rows [row0, row0+T_M) of a taller destination; the tile's valid rows grow to cover the union.",
       "status": "established"
+     },
+     {
+      "basis": [
+       "\u00a75.4",
+       "E11"
+      ],
+      "checkable": false,
+      "fault": null,
+      "id": "n-zero-zero-work",
+      "kind": "described",
+      "statement": "Conditional (E11): where the same instruction with N \u2265 1 output columns is legal and its effects are established by other facts of this record, N = 0 (no columns in the valid region of b) is legal zero work: no element of acc is written, and its data, valid region and P-ready are unchanged. Its ordering classification is that of the N \u2265 1 form (GR-10). This constraint establishes no form that is not otherwise established: in particular nothing for MMA.MASKED, row0 \u2260 0, wide = 1, M = 0 or partial-tile operands, beyond the case N = 0 of a form that is otherwise established. N is runtime-derived and is not a predicate (SC-10).",
+      "status": "established"
      }
     ],
     "dram": {
@@ -2406,6 +2437,7 @@
          ]
         }
        ],
+       "note": "When N = 0 (constraint n-zero-zero-work) no element is written (E11).",
        "open": [
         "TS-3"
        ],
@@ -2467,6 +2499,7 @@
           ]
          }
         ],
+        "note": "When N = 0 (constraint n-zero-zero-work) the valid region is unchanged (E11). N is runtime-derived and is not a predicate (SC-10).",
         "open": [
          "TS-3"
         ],
@@ -2651,6 +2684,18 @@
       "kind": "described",
       "statement": "A consumer MMA uses the valid bounds of the producing load",
       "status": "established"
+     },
+     {
+      "basis": [
+       "\u00a75.4",
+       "E11"
+      ],
+      "checkable": false,
+      "fault": null,
+      "id": "n-zero-zero-work",
+      "kind": "described",
+      "statement": "Conditional (E11): where the same instruction with N \u2265 1 output columns is legal and its effects are established by other facts of this record, N = 0 (no columns in the valid region of b) is legal zero work: no element of acc is written, and its data, valid region and P-ready are unchanged. Its ordering classification is that of the N \u2265 1 form (GR-10). This constraint establishes no form that is not otherwise established: in particular nothing for MMA.MASKED, row0 \u2260 0, wide = 1, M = 0 or partial-tile operands, beyond the case N = 0 of a form that is otherwise established. N is runtime-derived and is not a predicate (SC-10).",
+      "status": "established"
      }
     ],
     "dram": {
@@ -2731,6 +2776,7 @@
          ]
         }
        ],
+       "note": "When N = 0 (constraint n-zero-zero-work) no element is written (E11).",
        "open": [
         "TS-3"
        ],
@@ -2777,6 +2823,7 @@
           ]
          }
         ],
+        "note": "When N = 0 (constraint n-zero-zero-work) the valid region is unchanged (E11). N is runtime-derived and is not a predicate (SC-10).",
         "open": [
          "TS-3"
         ],
@@ -3036,6 +3083,18 @@
       "kind": "described",
       "statement": "A consumer MMA uses the valid bounds of the producing load",
       "status": "established"
+     },
+     {
+      "basis": [
+       "\u00a75.4",
+       "E11"
+      ],
+      "checkable": false,
+      "fault": null,
+      "id": "n-zero-zero-work",
+      "kind": "described",
+      "statement": "Conditional (E11): where the same instruction with N \u2265 1 output columns is legal and its effects are established by other facts of this record, N = 0 (no columns in the valid region of b; for MMA.T, no rows of b, and only when T_K = T_N) is legal zero work: no element of acc is written, and its data, valid region and P-ready are unchanged. Its ordering classification is that of the N \u2265 1 form (GR-10). This constraint establishes no form that is not otherwise established: in particular nothing for MMA.MASKED, row0 \u2260 0, wide = 1, M = 0 or partial-tile operands, beyond the case N = 0 of a form that is otherwise established. N is runtime-derived and is not a predicate (SC-10).",
+      "status": "established"
      }
     ],
     "dram": {
@@ -3102,6 +3161,7 @@
       },
       "extent": {
        "cases": [],
+       "note": "When N = 0 (constraint n-zero-zero-work) no element is written (E11).",
        "open": [
         "TS-3"
        ],
@@ -3135,6 +3195,7 @@
        },
        "valid_region": {
         "cases": [],
+        "note": "When N = 0 (constraint n-zero-zero-work) the valid region is unchanged (E11). N is runtime-derived and is not a predicate (SC-10).",
         "open": [
          "TS-3"
         ],
@@ -4879,7 +4940,9 @@
    },
    "VEXP2": {
     "basis": [
-     "\u00a75.3"
+     "\u00a75.3",
+     "\u00a79",
+     "E10"
     ],
     "class": "vector",
     "completeness": "partial",
@@ -4896,9 +4959,11 @@
     "numerics": {
      "basis": [
       "\u00a75.3",
-      "\u00a79"
+      "\u00a79",
+      "\u00a79.1",
+      "E10"
      ],
-     "note": "SFU accuracy, and the VEXP2 rules for large negative inputs and \u2212inf, are given by \u00a75.3 and \u00a79 and are not represented as data."
+     "note": "SFU accuracy, the VEXP2 cutoff for large negative inputs and the special values are given by \u00a75.3, \u00a79 and \u00a79.1 (E10) and are not represented as data. In the fused form (vec present) the rounding of the subtraction is not specified (E10)."
     },
     "open": [
      "TS-1",
@@ -4927,10 +4992,26 @@
        "status": "established"
       },
       "extent": {
-       "open": [
-        "TS-2"
+       "basis": [
+        "\u00a75.3",
+        "E10"
        ],
-       "status": "unresolved"
+       "cases": [
+        {
+         "open": [
+          "TS-2"
+         ],
+         "status": "unresolved",
+         "when": [
+          {
+           "field": "vec",
+           "present": true
+          }
+         ]
+        }
+       ],
+       "default": "operand-valid",
+       "status": "established"
       },
       "field": "t",
       "kind": "tile",
@@ -5051,7 +5132,9 @@
    },
    "VEXP2.SUM": {
     "basis": [
-     "\u00a75.3"
+     "\u00a75.3",
+     "\u00a79",
+     "E10"
     ],
     "class": "vector",
     "completeness": "partial",
@@ -5069,9 +5152,11 @@
      "basis": [
       "\u00a75.3",
       "\u00a79",
-      "E1"
+      "\u00a79.1",
+      "E1",
+      "E10"
      ],
-     "note": "SFU accuracy is given by \u00a75.3 and \u00a79, and the summation order of the row sum by E1; neither is represented as data."
+     "note": "SFU accuracy is given by \u00a75.3, \u00a79 and \u00a79.1, and the summation order of the row sum by E1; neither is represented as data. The values the fused row sum adds and the rounding of the fused subtraction are not specified (E10 defers them)."
     },
     "open": [
      "OD-3",
@@ -5272,18 +5357,87 @@
    },
    "VFILL": {
     "basis": [
+     "\u00a75.3",
      "\u00a712",
-     "E9"
+     "E12"
     ],
     "class": "vector",
-    "completeness": "encoded-undocumented",
-    "constraints": [],
+    "completeness": "partial",
+    "constraints": [
+     {
+      "basis": [
+       "E12"
+      ],
+      "fault": null,
+      "field": "rows_valid",
+      "id": "rows-le-tm",
+      "kind": "le-device",
+      "param": "T_M",
+      "status": "established"
+     },
+     {
+      "basis": [
+       "E12"
+      ],
+      "fault": null,
+      "field": "cols_valid",
+      "id": "cols-le-tn",
+      "kind": "le-device",
+      "param": "T_N",
+      "status": "established",
+      "when": [
+       {
+        "in": [
+         "ACC"
+        ],
+        "operand": "dst"
+       }
+      ]
+     },
+     {
+      "basis": [
+       "E12"
+      ],
+      "fault": null,
+      "field": "cols_valid",
+      "id": "cols-le-tv",
+      "kind": "le-device",
+      "param": "T_V",
+      "status": "established",
+      "when": [
+       {
+        "in": [
+         "VEC"
+        ],
+        "operand": "dst"
+       }
+      ]
+     },
+     {
+      "basis": [
+       "E12"
+      ],
+      "checkable": false,
+      "fault": null,
+      "id": "outside-domain",
+      "kind": "described",
+      "statement": "A VFILL into a VEC row tile, or one whose result is meant as INT32 elements, is outside the domain: neither legal nor illegal, and not specified (E12). A dst in INP, WGT or STATE, or an extent beyond the tile shape, is illegal. Neither an illegal nor an out-of-domain VFILL is conformant; no fault is assigned and hardware need not detect it.",
+      "status": "established"
+     }
+    ],
     "dram": {
-     "class": "none",
-     "open": [
-      "AT-7"
+     "basis": [
+      "E12"
      ],
-     "status": "unresolved"
+     "class": "none",
+     "status": "established"
+    },
+    "element_semantics": {
+     "basis": [
+      "E12"
+     ],
+     "statement": "Every written element receives the binary32 bit pattern of imm unchanged, as an FP32 element: no conversion and no rounding; the sign of zero and every NaN payload are kept bit for bit.",
+     "status": "established"
     },
     "faults": [],
     "open": [
@@ -5292,46 +5446,136 @@
     "operands": [
      {
       "domain": {
-       "open": [
-        "AT-7"
+       "basis": [
+        "E12"
        ],
-       "status": "unresolved"
+       "note": "ACC: one slot. VEC: a 2-D tile only; a row tile is outside the domain (E12). The slot kind is a per-slot device property (GR-2) and is not expressed as a predicate.",
+       "scratchpads": [
+        "ACC",
+        "VEC"
+       ],
+       "status": "established"
       },
       "effect": {
-       "open": [
-        "AT-7"
+       "basis": [
+        "E12"
        ],
-       "status": "unresolved"
+       "default": "write",
+       "status": "established"
       },
       "extent": {
-       "open": [
-        "AT-7"
+       "basis": [
+        "E12"
        ],
-       "status": "unresolved"
+       "cases": [
+        {
+         "open": [
+          "AT-7"
+         ],
+         "status": "unresolved",
+         "when": [
+          {
+           "eq": 0,
+           "field": "rows_valid"
+          }
+         ]
+        },
+        {
+         "open": [
+          "AT-7"
+         ],
+         "status": "unresolved",
+         "when": [
+          {
+           "eq": 0,
+           "field": "cols_valid"
+          }
+         ]
+        }
+       ],
+       "default": "valid-fields",
+       "status": "established"
       },
       "field": "dst",
       "kind": "tile",
       "name": "dst",
-      "requires": [],
+      "requires": [
+       {
+        "attribute": "kind-2d",
+        "basis": [
+         "E12"
+        ],
+        "fault": null,
+        "status": "established",
+        "when": [
+         {
+          "in": [
+           "VEC"
+          ],
+          "operand": "dst"
+         }
+        ]
+       }
+      ],
       "role": "destination",
       "slots": {
-       "open": [
-        "AT-7"
+       "basis": [
+        "E12"
        ],
-       "status": "unresolved"
+       "default": 1,
+       "status": "established"
       },
       "state": {
        "p_ready": {
-        "open": [
-         "AT-7"
+        "applies_when": [
+         {
+          "operand_in": [
+           "ACC"
+          ]
+         }
         ],
-        "status": "unresolved"
+        "basis": [
+         "E12"
+        ],
+        "default": "clear",
+        "status": "established"
        },
        "valid_region": {
-        "open": [
-         "AT-7"
+        "basis": [
+         "E12",
+         "\u00a72.1"
         ],
-        "status": "unresolved"
+        "cases": [
+         {
+          "open": [
+           "AT-7"
+          ],
+          "status": "unresolved",
+          "when": [
+           {
+            "eq": 0,
+            "field": "rows_valid"
+           }
+          ]
+         },
+         {
+          "open": [
+           "AT-7"
+          ],
+          "status": "unresolved",
+          "when": [
+           {
+            "eq": 0,
+            "field": "cols_valid"
+           }
+          ]
+         }
+        ],
+        "default": {
+         "from": "fields",
+         "rule": "replace"
+        },
+        "status": "established"
        }
       }
      }
@@ -5498,7 +5742,9 @@
    },
    "VLOG2": {
     "basis": [
-     "\u00a75.3"
+     "\u00a75.3",
+     "\u00a79",
+     "E10"
     ],
     "class": "vector",
     "completeness": "partial",
@@ -5515,9 +5761,10 @@
     "numerics": {
      "basis": [
       "\u00a75.3",
-      "\u00a79"
+      "\u00a79",
+      "E10"
      ],
-     "note": "SFU accuracy is given by \u00a75.3 and \u00a79 and is not represented as data."
+     "note": "SFU accuracy is given by \u00a75.3 and \u00a79 (E10) and is not represented as data."
     },
     "open": [
      "TS-1",
@@ -5544,10 +5791,12 @@
        "status": "established"
       },
       "extent": {
-       "open": [
-        "TS-2"
+       "basis": [
+        "\u00a75.3",
+        "E10"
        ],
-       "status": "unresolved"
+       "default": "operand-valid",
+       "status": "established"
       },
       "field": "t",
       "kind": "tile",
@@ -5777,6 +6026,14 @@
       "\u00a78.6.4"
      ],
      "class": "none",
+     "status": "established"
+    },
+    "element_semantics": {
+     "basis": [
+      "\u00a75.3",
+      "E10"
+     ],
+     "statement": "For each element, max(src, vec[r]) or max(src, imm). For non-NaN operands the larger operand, ordered as for VROWMAX; +0 and \u22120 give +0, two \u22120 give \u22120 (Z1). If either operand is a NaN the result is a NaN (\u00a79 NaN results; N1). The sign, payload and quietness of a NaN result are not specified.",
      "status": "established"
     },
     "faults": [],
@@ -6225,7 +6482,9 @@
    },
    "VRCP": {
     "basis": [
-     "\u00a75.3"
+     "\u00a75.3",
+     "\u00a79",
+     "E10"
     ],
     "class": "vector",
     "completeness": "partial",
@@ -6242,9 +6501,11 @@
     "numerics": {
      "basis": [
       "\u00a75.3",
-      "\u00a79"
+      "\u00a79",
+      "\u00a79.1",
+      "E10"
      ],
-     "note": "SFU accuracy is given by \u00a75.3 and \u00a79 and is not represented as data."
+     "note": "SFU accuracy and the special values are given by \u00a75.3, \u00a79 and \u00a79.1 (E10) and are not represented as data."
     },
     "open": [
      "TS-1",
@@ -6271,10 +6532,12 @@
        "status": "established"
       },
       "extent": {
-       "open": [
-        "TS-2"
+       "basis": [
+        "\u00a75.3",
+        "E10"
        ],
-       "status": "unresolved"
+       "default": "operand-valid",
+       "status": "established"
       },
       "field": "t",
       "kind": "tile",
@@ -6349,9 +6612,11 @@
     },
     "element_semantics": {
      "basis": [
-      "E6"
+      "\u00a75.3",
+      "E6",
+      "E10"
      ],
-     "statement": "Uses the +0 > \u22120 tie rule: a tie between +0 and \u22120 gives +0.",
+     "statement": "Per-row max over the valid columns. For non-NaN elements the largest element, with \u2212\u221e below and +\u221e above every finite value; ties between +0 and \u22120 give +0 (E6); a row of \u22120 only gives \u22120. If any element is a NaN the result is a NaN (\u00a79 NaN results; N1). The sign, payload and quietness of a NaN result are not specified.",
      "status": "established"
     },
     "faults": [],
@@ -7114,7 +7379,9 @@
    },
    "VSIGMOID": {
     "basis": [
-     "\u00a75.3"
+     "\u00a75.3",
+     "\u00a79",
+     "E10"
     ],
     "class": "vector",
     "completeness": "partial",
@@ -7131,9 +7398,10 @@
     "numerics": {
      "basis": [
       "\u00a75.3",
-      "\u00a79"
+      "\u00a79",
+      "E10"
      ],
-     "note": "SFU accuracy is given by \u00a75.3 and \u00a79 and is not represented as data."
+     "note": "SFU accuracy is given by \u00a75.3 and \u00a79 (E10) and is not represented as data."
     },
     "open": [
      "TS-1",
@@ -7160,10 +7428,12 @@
        "status": "established"
       },
       "extent": {
-       "open": [
-        "TS-2"
+       "basis": [
+        "\u00a75.3",
+        "E10"
        ],
-       "status": "unresolved"
+       "default": "operand-valid",
+       "status": "established"
       },
       "field": "t",
       "kind": "tile",
@@ -7634,11 +7904,11 @@
    "AT-7": {
     "clauses": [
      "\u00a75.3",
-     "\u00a712",
-     "E9"
+     "E12"
     ],
     "kind": "unresolved",
-    "title": "VFILL: operand domain, immediate representation, written extent, valid-region and P-ready effects"
+    "note": "Until v0.1.0-E12: 'VFILL: operand domain, immediate representation, written extent, valid-region and P-ready effects' (\u00a75.3, \u00a712, E9). Narrowed in place by E12 (MQ-3).",
+    "title": "VFILL outside the E12 domain: VEC row tile, INT32 elements, zero extent"
    },
    "G-4": {
     "clauses": [
@@ -7949,7 +8219,7 @@
    }
   },
   "source_version": 1,
-  "specification_revision": "v0.1.0-E9",
+  "specification_revision": "v0.1.0-E13",
   "status": "draft"
  },
  "sources": [
@@ -7960,9 +8230,9 @@
   },
   {
    "name": "isa_semantics.json",
-   "sha256": "3339a6aa89d4ad6b8eb93b4bc4ce0a14a15211a14089aa08771ce2aa0d09f276",
+   "sha256": "87ae68f9444651b237015298e60dfba0246aef912990dc2f747672138a6c9ae5",
    "source_version": 1
   }
  ],
- "specification_revision": "v0.1.0-E9"
+ "specification_revision": "v0.1.0-E13"
 }
