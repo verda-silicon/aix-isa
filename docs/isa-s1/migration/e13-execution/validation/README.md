@@ -1,5 +1,12 @@
 # Validation record: E9-to-E13 metadata migration
 
+> **Later: VB-4-R passed.** The owner accepted VB-1 to VB-3 within scope, did not waive VB-4, and authorized one
+> corrective execution, VB-4-R (`../vb4r-preregistration.md`, reviewed, gate "yes"). It ran once at `df46298`:
+> **36 / 36 checks PASS, exit 0** (`vb4r.log`). The three files exist and are non-empty. Their SHA-256 and git blobs
+> equal the preregistered values at the candidate `154e9e3`, at the corrective baseline `aaa21e95` and at `64b5e7d`.
+> The two views are byte-identical (`cmp`) to main `6783f6a`; `isa_encoding.json` is absent at main, as expected.
+> Nothing outside `docs/` changed after the candidate. **The original VB-4 failure below is preserved unchanged.**
+
 **Status. Budget spent once, as authorized. VB-1, VB-2 and VB-3 equal their preregistered expectations. VB-4
 FAILED: it was not executed as preregistered, and it produced no valid comparison. The failure is the author's
 execution error. It is preserved as a failed result. It is not retried, repaired or replaced inside this budget.**

@@ -57,3 +57,24 @@ code 4 (`imm`) for field 27; they carry no field type, so they neither confirm n
 | SRQ-1b | **Interpretation: open.** The §12 table types the field `s32`, distinct from the `f32` VEC immediates, and every register consumer is integer; the §12 prose and E1 say "Immediates are IEEE binary32" without excepting `SET*`; §5.7 calls the `SETSCALE` value a "softmax scale". Whether the prose sentence covers `s32` fields, and what a `SETSCALE` register value means, is not decided by any clause read here |
 | SRQ-1c | **Not asserted:** a contradiction. A reading in which the prose sentence concerns only fields typed `f32` is consistent with every clause and every consumer above; so is a reading in which `SETSCALE` holds binary32 bits transported as `s32`. The owner's ruling decides |
 | SRQ-1d | **Metadata.** `SETSCALE` and `SETMASK` stay `complete` in the accepted data; neither records the immediate, so no fact depends on SRQ-1. A ruling that changes this would be its own erratum and metadata change |
+
+## 6. Clause-level disposition (owner direction this round; no encoding or metadata change)
+
+The question has three layers, which are disposed of separately.
+
+| Layer | Meaning | Clause | Disposition |
+|---|---|---|---|
+| **L1. 32-bit encoding carrier** | which bits of the instruction word hold the immediate | §12 table (line 617: `SETSCALE` / `SETBASE` / `SETMASK` 37 / 38 / 39, `r` in A, `s32 imm` in the imm field); §12 word layout (`[31:0]` imm) | **Established by the clause.** The carrier is the 32-bit imm field, bits `[31:0]` of the word, typed `s32` in the table |
+| **L2. Raw bit preservation** | whether the 32 bits reach `R[r]` unchanged | no clause states it. §5.7 names a purpose only; §5 (line 143) and §7 (line 315) say only that a register is 32 bits and that `SET*` writes it | **Not stated by any clause: open (SRQ-1).** By static reading of non-normative artifacts (§3 to §4), the codec round-trips the 32-bit pattern with no conversion, and the RTL front end stores `x[31:0]` unchanged. This is implementation evidence, not ISA text, and no conformance is claimed |
+| **L3. Semantic interpretation** | whether `R[r]` holds a binary32 value or a signed integer, for `SETSCALE` and for `SETMASK` | §12 prose and E1 ("Immediates are IEEE binary32") against the §12 table's `s32` (distinct from the VEC `f32` imm); §5.7 "Softmax scale, etc." / "Band width / tile mask select"; §7 and §5.7 `LOOP`: every register consumer is an integer consumer; no instruction reads a scale register | **Open (SRQ-1). No contradiction is asserted** (SRQ-1c). Neither interpretation is established. `SETSCALE` and `SETMASK` may differ |
+
+**Consequences.**
+- The encoding does not change, and the generated views do not change.
+- SRQ-1 needs an ISA ruling as its own erratum.
+- **No metadata fact is added and none is broadened.** `SETSCALE` and `SETMASK` stay `complete` in the accepted
+  data, because neither record states the immediate. Under consumer rule (2), that absence is not permission and
+  not an interpretation.
+- **For a later authorized metadata round (not done now):**
+  - add SRQ-1 as an open item;
+  - give both records an `unresolved` fact for the register value, which would make them `partial`. That narrows
+    and broadens nothing. It is recorded here and not applied, because no functional edit is authorized this round.

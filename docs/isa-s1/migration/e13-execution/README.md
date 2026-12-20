@@ -1,8 +1,9 @@
 # E9-to-E13 metadata migration: execution record and preregistration
 
 **Status. Budget spent once. VB-1, VB-2 (165 passed) and VB-3 as preregistered; VB-4 FAILED (not executed as
-preregistered: the author's shell error; no valid comparison; not retried). Submitted for acceptance with that
-failure on record** (`validation/README.md`). Preregistered with amendment A1 after the non-author review (§6).
+preregistered: the author's shell error; no valid comparison; preserved). The owner accepted VB-1 to VB-3 in scope and
+authorized one corrective VB-4-R, which **passed** (36 / 36; `vb4r-preregistration.md`, `validation/vb4r.log`).**
+Integration to main follows (`integration-record.md`). Preregistered with amendment A1 after the non-author review (§6).
 Nothing is merged; main stays `6783f6a`. Authorized by the owner in this round: execute migration plan
 revision 2 (`../E9-to-E13-metadata-migration-plan.md`) on `isa-s1/implementation`, with INT-1, MIG-1, MIG-2, MIG-3
 and the four-execution budget VB-1 to VB-4. Corrective S1-c acceptance: `../../s1c-review/corrective-acceptance-record.md`.
@@ -139,6 +140,6 @@ internal non-author review, not human sign-off.
 | `generated/draft/aix_isa_metadata.json` (VB-1 output) | `ee8ca1b91ac28e78e521a4d7d4bf26ae3a6e4cb856268c2c5017181947624721` |
 | tests | `test_s1c_semantics.py` `421bf3d1…c9b02d`, `test_s1c_spec_consistency.py` `08ced84f…e99a` |
 | schema 0.2.0, `semantics.py` | `b8b841a5…163942`, `2581ac85…a84a3` (unchanged) |
-| encoding and views | preregistered `1db05dbf…96c3`, `31bbb21b…f7b0`, `d11e6bb7…28fc`; **not confirmed by VB-4 (failed)** |
-| Results | VB-1 as expected; VB-2 `165 passed in 0.69s`; VB-3 exit 0; VB-4 failed |
+| encoding and views | `1db05dbf…96c3`, `31bbb21b…f7b0`, `d11e6bb7…28fc`: VB-4 failed (preserved); **confirmed by VB-4-R** |
+| Results | VB-1 as expected; VB-2 `165 passed in 0.69s`; VB-3 exit 0; VB-4 failed (preserved); VB-4-R 36 / 36 PASS |
 
