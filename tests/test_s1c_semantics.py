@@ -31,7 +31,7 @@ def test_envelope_identifies_every_version_and_the_exact_sources():
     assert doc["format"] == "aix-isa-metadata" and doc["schema_status"] == "draft"
     assert doc["schema_version"] == M.SCHEMA_VERSION == M.load_schema()["x-schema-version"]
     assert doc["encoding_version"] == 1 and doc["isa_version"] == "0.1.0"
-    assert doc["specification_revision"] == "v0.1.0-E13"                           # TC-1 (migration, MG-V-1)
+    assert doc["specification_revision"] == "v0.1.0-E14"                           # E14 (E-RR): revision only
     for src in doc["sources"]:
         assert src["sha256"] == S.sha256(S.source_bytes(src["name"]))
 
