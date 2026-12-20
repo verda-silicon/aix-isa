@@ -1,6 +1,11 @@
 # NF-1 (RTL): `VRCP(±2¹²⁷)` returns ±0. ISA disposition and release proposal
 
-Status: **proposal; no normative change proposed**. E10 is not weakened. Nothing was executed.
+Status: **ruled (project owner, 2026-12-20): NF-R1 only.**
+- E10 applies to `VRCP` at ±2¹²⁷. These inputs have no cutoff exception.
+- The reported RTL result of ±0 would violate the existing accuracy bound.
+- It is recorded as a **predicted RTL non-conformance, pending targeted execution evidence**.
+- NF-R2 (the informative note) and NF-R3 (the test) are **not adopted**.
+- There is no NF-1 erratum, and E10 is not weakened. The ruling and its clauses are in §5.
 
 ## 1. Source
 
@@ -50,3 +55,13 @@ The ISA owner decides: NF-R1 alone, which is recommended, or with NF-R2 and NF-R
 
 - No RTL conformance or non-conformance is established by the ISA. NF-1 is the RTL owner's [D].
 - The ISA asserts nothing about `f_rcp` on other inputs.
+
+## 5. Ruling sent to the RTL owner (NF-R1)
+
+| # | Item |
+|---|---|
+| NR-1 | **Applicable revision.** `aix-isa` main `153e077` (v0.1.0-E14). The E10 text in §9 and §9.1 is unchanged since E10 (`6371210`) |
+| NR-2 | **Applicable clauses** (§9, SFU bullet, erratum E10): *BF16 input domain*; *Reference value*; *Unit* ("ulp(r) = 2⁻¹³³ when \|r\| < 2⁻¹²⁶"); *Guarantee* ("\|bf16(y) − ref(x)\| ≤ 2·ulp(ref(x))"); *`VEXP2` cutoff* ("`VRCP`, `VLOG2` and `VSIGMOID` have no cutoff"); §9.1 `VRCP` rows (±0, ±∞, NaN, 0 < \|x\| ≤ 2⁻¹²⁸ only) |
+| NR-3 | **Ruling.** At x = ±2¹²⁷: x is in the domain; ref(x) = ±2⁻¹²⁷, finite; ulp = 2⁻¹³³. The guarantee therefore requires bf16(y) ∈ [ref − 2⁻¹³², ref + 2⁻¹³²]. ±0 is 64 ulp away and **would violate the bound**. No cutoff or §9.1 row exempts these inputs |
+| NR-4 | **Status.** This is a **predicted** RTL non-conformance (the RTL owner's [D], `aix-rtl` `d0a781d` `v1ti-1-designation.md` §5.5), pending targeted execution evidence. The ISA establishes no RTL conformance or non-conformance |
+| NR-5 | **Repair.** The choice of repair (V1TI-2, an RTL change, or both) and its verification are the RTL owner's. The ISA text will not change to accommodate it |
