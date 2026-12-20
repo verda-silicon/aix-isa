@@ -103,3 +103,21 @@ Revision 1 review, Part A (independent mathematics, exact arithmetic):
 
 `wv4.sh`: the spec and consistency-test pins are updated (`be29da4c…`, `b44cd3f9…`). The semantics and envelope-test
 pins are unchanged. A static replica of the new test's assertions found 0 mismatches.
+
+## 6. Revision 2 delta review (non-author, static; on `723af9f`): gate yes
+
+| # | Finding | Disposition |
+|---|---|---|
+| WRV-R2-1 to WRV-R2-6 | WRV-1 to WRV-6 are resolved accurately. The README §3 figures match tcta `0d2735f`/`701d777`. Both test baselines are stated correctly. The WRV-4 construction was confirmed in exact arithmetic: no truncation, \|y − E1\| = 8.03 × E5's old bound. The A*/B* wording keeps WB-2 valid | closed |
+| WRV-R2-7 | editorial: (a) in the test sentence \|S\| is the test's float64 product, which "against the float64 product" makes clear; (b) the 8.03 figure belongs to this construction, while the reviewer's earlier 8.06 was a different one | accepted; not changed (it would alter the spec blob) |
+
+Static checks:
+- `25d8119..723af9f` changes only the §9 bullet, the E15 row and the consistency test.
+- The E5 row (`607b7aa5…`) and the E14 span (`f8949df2…`) are unchanged, and no normative text changed.
+- A replica of the test passes against the spec.
+- The `wv4.sh` pins equal the `723af9f` blobs.
+- The apply script reproduces all four files.
+- The record's pins, the WV-1 delta and the count of 167 are accurate.
+- DATE matches the UTC date.
+
+**Gate: yes.** This commit is the reviewed candidate `C` for WV-1 to WV-4.
