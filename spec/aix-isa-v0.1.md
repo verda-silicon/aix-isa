@@ -14,6 +14,8 @@ Specification revision: **v0.1.0-E12** (2026-12-19): erratum E12 (bounded `VFILL
 
 Specification revision: **v0.1.0-E13** (2026-12-19): erratum E13 (ordering of conflicting cross-queue tile writes; tile access classification for ordering) applied on top of v0.1.0-E12 (§8.2, §8.4). Revision v0.1.0-E12 is the specification at commit `ec0aca6` and keeps its meaning. E13 changes no instruction, opcode, field, token edge, fault code or binary encoding.
 
+Specification revision: **v0.1.0-E14** (2026-12-20): erratum E14 (fault latching, reset and the core recovery boundary; formerly E-RR) applied on top of v0.1.0-E13 (§10; new §10.1 to §10.5). Revision v0.1.0-E13 is the specification at commit `01f24a3` and keeps its meaning. E14 changes no instruction, opcode, field, token edge, fault code, status-word field or binary encoding.
+
 Provenance: AIX ISA v0.1.0 is the TCTA ISA v0.1.5 (Gate 1 frozen 2026-10-29) with errata E1–E7 applied, carried into the verda-silicon repositories under the AIX name. The TCTA version history (v0.1.1 `LOOP r, step`, the `VGATE` ACC operand and the `i32` store qualifier; v0.1.2 per-level loop increments, LOAD↔STORE edges, f32 gathers into ACC, the free-sync issue rule; v0.1.3 the ACC→WGT/INP move, `VCOPY`, the multiplicative mask mode, ACC-resident masks, row-offset writes into STATE/ACC; v0.1.4 the §11 descriptor after the cycle model; v0.1.5 config C as 4 cores × one 64×64 array, the arbiter policy, SFU lanes, the gather window) is summarised in §15; the phase reports it cites live in the TCTA repository. The normative encoding is `python/aix_isa/encoding.py` in aix-isa; the functional simulator is aix-sim; the v1 core is aix-rtl.
 Owner: aix-isa. Consumers: aix-sim (functional simulator, cycle model), aix-compiler (tensorize + token insertion), aix-rtl, aix-runtime.
 
@@ -515,9 +517,43 @@ When a fault stops the queues (§10), a `STORE.*` that had completed is not roll
 | `PAGE_FAULT` | DMA translation |
 | `BAD_EDGE`, `BAD_QUALIFIER`, `BAD_SHAPE` | decode |
 
-Hardware faults stop all queues; the host reads status and resets. The state of DRAM after a fault is described in §8.6.5.
+Hardware faults stop all queues; the host reads status and resets (§10.1 to §10.4, erratum E14). The state of DRAM after a fault is described in §8.6.5.
 
 `UNORDERED_DRAM_ACCESS` (§8.4) is a simulator and verifier diagnostic identifier, not a fault code: it has no status-word encoding and is not in the table above.
+
+### 10.1 Scope (erratum E14)
+
+§10.2 to §10.4 apply to every hardware fault code of §10, `TOKEN_LEAK` and `TOKEN_TIMEOUT` included. They do not apply to the simulator-only codes (`UNTOKENED_READ`, `UNTOKENED_WRITE`, `VALID_MISMATCH`, `ACC_NOT_CONVERTED`), to `UNORDERED_DRAM_ACCESS` or any other checker diagnostic, or to the verdicts of a debug checker.
+
+### 10.2 Fault latching and recovery (erratum E14)
+
+1. *Latched status.* After a hardware fault, the status word that identifies it remains readable and unchanged until reset. If several faults become visible in the same cycle, one of them is reported; which one is implementation-defined but deterministic for a given implementation and configuration.
+2. *Latched stop.* From the fault until reset, the core stays stopped: no instruction is dispatched (§8.6.1) or issues, no `PUSH` or `POP` retires, and no `FINISH` succeeds. Nothing but reset ends this state: not the passage of time, not any change of an internal counter (its expiry, clearing, reload or wrap), not a later token arrival or completion, not `start`, and not a read of the status word. An instruction issued before the fault may complete or be abandoned (§10.4); that is not issue and does not end the stop. How an implementation holds the stop is not specified.
+3. *Reset is the only recovery.* v0.1 defines no other recovery or acknowledge operation. A program is not resumed after a fault. It may be started again from its beginning after reset.
+4. *`start` after a fault.* A `start` after a hardware fault and before reset has no effect: no fetch, dispatch, issue or retirement occurs, and the status word is unchanged.
+
+### 10.3 Core state after reset (erratum E14)
+
+When reset has completed:
+- (a) the control state is initial: the front end, the queues and the units hold no instruction and no pending work, and the status word reports no fault and no completion;
+- (b) every queue and every token FIFO is empty; no token, queue entry or completion from before reset is observable;
+- (c) every tile's valid region is empty, and no tile is `P-ready`;
+- (d) scratchpad element values, the descriptor table and the registers `R0` to `R15` are unspecified: neither guaranteed preserved nor guaranteed cleared. This is not a confidentiality property;
+- (e) reset does not change DRAM: stores that completed before the fault remain, bytes an incomplete store may have modified remain unspecified (§8.6.5), and nothing is rolled back.
+
+### 10.4 Recovery boundary (erratum E14)
+
+The completion of reset is the recovery boundary of the core. An instruction issued before a fault may complete or be abandoned; which is implementation-defined. No instruction issues after the fault (§10.2). After the recovery boundary, no effect of any instruction issued before it, including internal activity of an instruction that had completed, is observable in the core's architectural state: tiles and their attributes, tokens, queues, completions, registers and the status word, or in any result a later instruction computes from that state. The recovery boundary is a property of the core only. It does not state that DRAM writes the earlier program issued have completed or will never be performed (§10.5).
+
+### 10.5 Outside the ISA (erratum E14)
+
+This section states the core's architectural state only. It does not establish, and an implementation's conformance to it does not imply:
+- **memory-write quiescence:** that every DRAM write of a faulted program has completed, or will never be performed, before a later program's first DRAM access;
+- **system resource release:** the release, reauthorization or scrubbing of any DRAM buffer, translation mapping, DMA channel share or other core's resource, or the meaning of a faulted program's output buffers;
+- **host and system coherence:** any ordering or visibility with respect to the host, other cores or the system (§8.6.6);
+- **reinitialization:** the host's writing of the stream, the descriptor table and the registers a program uses before `start`.
+
+These are obligations of the system and host outside ISA v0.1. A later program on the same core observes an earlier program's stores only as §8.6.6 states, which requires a successful `FINISH`.
 
 ---
 
@@ -642,7 +678,7 @@ Recorded here so the freeze reflects them; details in the TCTA repository's `doc
 
 ## 16. Errata
 
-E1–E7 were issued against AIX v0.1.5 and are part of AIX v0.1.0; they are kept as the record of why the text reads as it does. E8 is the first erratum against AIX v0.1.0 and defines specification revision v0.1.0-E8; E9 defines v0.1.0-E9. E10 defines v0.1.0-E10, E11 defines v0.1.0-E11, E12 defines v0.1.0-E12, E13 defines v0.1.0-E13. New errata start at E14.
+E1–E7 were issued against AIX v0.1.5 and are part of AIX v0.1.0; they are kept as the record of why the text reads as it does. E8 is the first erratum against AIX v0.1.0 and defines specification revision v0.1.0-E8; E9 defines v0.1.0-E9. E10 defines v0.1.0-E10, E11 defines v0.1.0-E11, E12 defines v0.1.0-E12, E13 defines v0.1.0-E13, E14 defines v0.1.0-E14. New errata start at E15.
 
 | # | Date | Kind | Change |
 |---|---|---|---|
@@ -659,6 +695,7 @@ E1–E7 were issued against AIX v0.1.5 and are part of AIX v0.1.0; they are kept
 | E11 | 2026-12-19 | semantic clarification (§5.4; exceptions to §2.1 and the §5.4 `row0` union for this form only). No instruction, opcode, field, fault code, edge or encoding change | Under v0.1.0-E10 and earlier (E8 and E9 included), an `MMA` with no output columns (N = 0) was unspecified: neither explicitly legal nor explicitly illegal. From this revision, an `MMA`, or an `MMA.T` with T_K = T_N, with N = 0 is legal where the same instruction with N ≥ 1 is legal and established, when it meets every requirement of that form, `P-ready`, K ≥ 1 (E6) and token obligations included. For ordering it accesses its operands as the N ≥ 1 form does (`acc` written, or read and written when accumulating), with no physical access implied. It is zero work: no element of `acc` is computed or written, and no operand element need be read. The data, the valid region and the `P-ready` attribute of `acc` are unchanged, with or without accumulation. It completes and orders as any work instruction, and after completion it affects no state, no result and no legally reused resource. It establishes nothing for `MMA.MASKED`, `row0 ≠ 0`, `wide = 1`, M = 0 or partial tiles; other zero extents and T_K ≠ T_N are not addressed. Raised by the RTL owner as K-3. Decision record: `docs/isa-s1/k3-mma-n0-clarification.md` (revision 2, final) and `k3-mma-n0-disposition.md`. |
 | E12 | 2026-12-19 | newly established semantics for an encoded-undocumented instruction (§5.3); prohibition of two destination and extent classes. No opcode, field, edge, fault code or encoding change | Under v0.1.0-E11 and earlier, `VFILL` was encoded-undocumented (E9, AT-7). From this revision, `VFILL dst, imm, rows_valid, cols_valid` is specified for one ACC slot or a 2-D VEC tile with 1 ≤ `rows_valid`, `cols_valid` ≤ the tile shape: it writes the binary32 pattern of `imm` bit for bit into rows `[0, rows_valid)` × columns `[0, cols_valid)`, sets the valid region to that extent, clears `P-ready` of an ACC `dst`, and accesses no DRAM. The reference kernels' three forms are in this domain. `dst` in INP, WGT or STATE, or an extent beyond the tile, is illegal. Row-tile, INT32 and zero-extent forms remain unspecified. An illegal or unspecified `VFILL` is not conformant; its execution is not specified, no hardware fault is mandated, and a checker diagnostic is not a fault code. Decision record: `docs/isa-s1/closure/vfill-final-wording.md`. |
 | E13 | 2026-12-19 | semantic clarification (§8.2 new obligation 5 and tile access classification; §8.4). No instruction, opcode, field, edge, fault code or encoding change | Under v0.1.0-E12 and earlier (E8 and E9 included), whether an unordered write-after-write on a tile by two queues, with no later read, was non-conformant was ambiguous: §8.2 defined conflicts for DRAM only, and its tile obligations covered read-after-write and write-after-read. Evidence classified under those revisions as conditional on this question keeps that classification. From this revision, two writes of one tile by different queues must be ordered by happens-before whether or not the tile is read. An unordered conflict makes the stream non-conformant and leaves the tile's elements, valid region and `P-ready` unspecified; a later ordered write specifies only what it writes and sets, never unwritten elements. For ordering, an instruction writes every tile §5 gives it as a destination and reads every source, by reference: a `LOAD.*` that sets its `dst`'s valid region (even to empty) writes it, and an `MMA` with N = 0 writes `acc` (E11). The classification is distinct from data and metadata effects, makes no form legal (zero-extent forms included) and requires no physical access. Detection is a checker diagnostic, not a fault code, and hardware need not detect it. Raised by the RTL owner as B-1 and C-10. Decision record: `docs/isa-s1/closure/tile-write-ordering-clarification.md`; application record `docs/isa-s1/application/application-record.md`. |
+| E14 | 2026-12-20 | semantic clarification of the host protocol (§10; new §10.1 to §10.5). No instruction, opcode, field, token edge, fault code, status-word field or encoding change | Formerly E-RR. For every hardware fault code (`TOKEN_TIMEOUT` and `TOKEN_LEAK` included), the status word and the stop are latched until reset: from the fault no instruction is dispatched or issues, no `PUSH`/`POP` retires and no `FINISH` succeeds, and nothing else (time, any change of an internal counter, later token arrival or completion, `start`, status reads) ends the stop; work issued before the fault may complete or be abandoned; how the stop is held is not specified. If several faults are visible at once, one is reported by a deterministic implementation-defined choice. `start` after a fault has no effect. Reset is the only recovery; a program is restarted, never resumed. After reset the core's control state is initial, queues and token FIFOs are empty, every valid region is empty and no tile is `P-ready`; scratchpad data, descriptors and registers are unspecified; DRAM is unchanged and nothing is rolled back. Pre-reset work may complete or be abandoned, but none of its effects is observable in core-local architectural state after reset. Memory-write quiescence, system resource release, host coherence and reinitialization remain outside the ISA. Raised by the RTL owner (SR-4, SR-5, R-2, R-4); architecture decisions `aix-arch` docs/150, docs/153, docs/157 ERN-6, docs/161 RRH-1 to RRH-4. Decision record: `docs/isa-s1/application/reset-erratum-reconciled.md`; candidate record `docs/isa-s1/release-prep/E-RR-candidate.md`. |
 
 Numbering note: the table is in erratum order, not date order.
 

@@ -2,7 +2,7 @@
  "format": "aix-isa-semantics-source",
  "source_version": 1,
  "status": "draft",
- "specification_revision": "v0.1.0-E13",
+ "specification_revision": "v0.1.0-E14",
  "description": "Draft compiler-independent semantic metadata of AIX ISA v0.1 instructions (ISA-S1 S1-c, corrective revision against v0.1.0-E9, migrated to v0.1.0-E13). Every fact carries a status. Consumer rules: (1) only an established fact, with its clause basis, may be relied on; unresolved and contradictory facts cite an open item and assert nothing, whatever values they hold; not-applicable means that the attribute does not exist for the operand and asserts nothing else; (2) the absence of a fact, constraint, requirement or fault is never permission and never a statement that nothing applies, in any record, a complete record included; (3) a complete record holds no unresolved or contradictory fact among those recorded; it is not a claim that the instruction is fully specified. element_semantics holds only exact, clause-backed selection or copy rules; numerics holds clause references and never values. Modelling convention (not an ISA statement): data effects (effect, extent) and tile-state effects (valid_region, p_ready) are recorded as separate facts. Not accepted; the consumer-facing schema is not frozen.",
  "open_items": {
   "TS-1": {

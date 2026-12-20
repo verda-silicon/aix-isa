@@ -128,3 +128,19 @@ def test_vfill_is_specified_by_e12_in_both_places():                            
 def test_specification_revision_matches_the_specification():                    # SCR-29 (RVF-29, SC-5)
     revs = re.findall(r"^Specification revision: \*\*(v[0-9]+\.[0-9]+\.[0-9]+-E[0-9]+)\*\*", SPEC, re.M)
     assert revs and revs[-1] == SEM["specification_revision"]
+
+
+def test_e14_fault_latching_is_stated_in_section_10():                           # E14 (E-RR; G-1b, RRH-1)
+    s10 = _section("## 10.")
+    for h in ("### 10.1 Scope (erratum E14)", "### 10.2 Fault latching and recovery (erratum E14)",
+              "### 10.3 Core state after reset (erratum E14)", "### 10.4 Recovery boundary (erratum E14)",
+              "### 10.5 Outside the ISA (erratum E14)"):
+        assert h in s10, h
+    assert "`TOKEN_LEAK` and `TOKEN_TIMEOUT` included" in s10
+    assert "no instruction is dispatched (§8.6.1) or issues, no `PUSH` or `POP` retires, and no `FINISH` succeeds" in s10
+    assert "not any change of an internal counter (its expiry, clearing, reload or wrap)" in s10 and "not `start`" in s10
+    assert "may complete or be abandoned (§10.4); that is not issue and does not end the stop" in s10
+    assert "How an implementation holds the stop is not specified." in s10
+    assert "no fetch, dispatch, issue or retirement occurs" in s10
+    assert "The recovery boundary is a property of the core only." in s10 and "memory-write quiescence" in s10
+
