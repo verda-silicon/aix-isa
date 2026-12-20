@@ -21,7 +21,7 @@
     "§5.4",
     "§6.2"
    ],
-   "note": "Defined by this metadata (S1-c); no E9 record defines it. Narrowed by E16 (§2.1 item 4): with row0 = 0, wide = 0 and full operands, acc is left full (described constraint full-tile-closure)."
+   "note": "Defined by this metadata (S1-c); no E9 record defines it. Narrowed by E16 (§2.1 item 4): MMA with row0 = 0, wide = 0 and full operands, and MMA.T with full operands only when T_K = T_N (§5.4), leave acc full (described constraint full-tile-closure of each). Nothing is narrowed for MMA.T with T_K ≠ T_N, for MMA.MASKED, or for any other operand form."
   },
   "TS-4": {
    "kind": "unresolved",
@@ -1697,7 +1697,7 @@
         ]
        }
       ],
-      "note": "When N = 0 (constraint n-zero-zero-work) no element is written (E11)."
+      "note": "Where constraint n-zero-zero-work applies (E11 item 1: N = 0, the same instruction with N ≥ 1 is legal and its semantics are established), no element is written (E11). This note establishes no form: E11 establishes nothing for MMA.MASKED, row0 ≠ 0, wide = 1, M = 0 or partial-tile operands, beyond the case N = 0 of a form that is otherwise established."
      },
      "slots": {
       "status": "established",
@@ -1742,7 +1742,7 @@
          ]
         }
        ],
-       "note": "When N = 0 (constraint n-zero-zero-work) the valid region is unchanged (E11). N is runtime-derived and is not a predicate (SC-10)."
+       "note": "Where constraint n-zero-zero-work applies (E11 item 1: N = 0, the same instruction with N ≥ 1 is legal and its semantics are established), the valid region is unchanged (E11). This note establishes no form: E11 establishes nothing for MMA.MASKED, row0 ≠ 0, wide = 1, M = 0 or partial-tile operands, beyond the case N = 0 of a form that is otherwise established. N is runtime-derived and is not a predicate (SC-10)."
       },
       "p_ready": {
        "status": "unresolved",
@@ -1979,7 +1979,7 @@
      "id": "full-tile-closure",
      "kind": "described",
      "checkable": false,
-     "statement": "With row0 = 0 and wide = 0, with a and b full (and acc full if accumulate = 1), the instruction leaves acc full ([T_M, T_N]) (§2.1, E16). An MMA with N = 0 has no full b (n-zero-zero-work applies). Other valid regions are unspecified (TS-3, TS-2).",
+     "statement": "With row0 = 0 and wide = 0, with a and b full (and acc full if accumulate = 1), the instruction leaves acc full ([T_M, T_N]) (§2.1, E16). An MMA with N = 0 has no full b, so this constraint does not apply to it. It is legal zero work only where the condition of constraint n-zero-zero-work holds (E11 item 1: the same instruction with N ≥ 1 is legal and its semantics are established); this constraint establishes no form for it. Other valid regions are unspecified (TS-3, TS-2).",
      "fault": null,
      "status": "established",
      "basis": [
@@ -2063,7 +2063,7 @@
        "TS-3"
       ],
       "cases": [],
-      "note": "When N = 0 (constraint n-zero-zero-work) no element is written (E11)."
+      "note": "Where constraint n-zero-zero-work applies (E11 item 1: N = 0, T_K = T_N, and the same instruction with N ≥ 1 is legal and its semantics are established), no element is written (E11). This note establishes no form: E11 establishes nothing for MMA.MASKED, row0 ≠ 0, wide = 1, M = 0 or partial-tile operands, beyond the case N = 0 of a form that is otherwise established."
      },
      "slots": {
       "status": "established",
@@ -2080,7 +2080,7 @@
         "TS-3"
        ],
        "cases": [],
-       "note": "When N = 0 (constraint n-zero-zero-work) the valid region is unchanged (E11). N is runtime-derived and is not a predicate (SC-10)."
+       "note": "Where constraint n-zero-zero-work applies (E11 item 1: N = 0, T_K = T_N, and the same instruction with N ≥ 1 is legal and its semantics are established), the valid region is unchanged (E11). This note establishes no form: E11 establishes nothing for MMA.MASKED, row0 ≠ 0, wide = 1, M = 0 or partial-tile operands, beyond the case N = 0 of a form that is otherwise established. N is runtime-derived and is not a predicate (SC-10)."
       },
       "p_ready": {
        "status": "unresolved",
@@ -2306,7 +2306,7 @@
      "id": "full-tile-closure",
      "kind": "described",
      "checkable": false,
-     "statement": "When T_K = T_N, with a and b full (and acc full if accumulate = 1), the instruction leaves acc full ([T_M, T_N]) (§2.1, §5.4, E16). An MMA.T with N = 0 has no full b (n-zero-zero-work applies). Other valid regions are unspecified (TS-3, TS-2).",
+     "statement": "When T_K = T_N, with a and b full (and acc full if accumulate = 1), the instruction leaves acc full ([T_M, T_N]) (§2.1, §5.4, E16). An MMA.T with N = 0 has no full b, so this constraint does not apply to it. It is legal zero work only where the condition of constraint n-zero-zero-work holds (E11 item 1: T_K = T_N, and the same instruction with N ≥ 1 is legal and its semantics are established); this constraint establishes no form for it. Other valid regions are unspecified (TS-3, TS-2).",
      "fault": null,
      "status": "established",
      "basis": [
@@ -2415,7 +2415,7 @@
         ]
        }
       ],
-      "note": "When N = 0 (constraint n-zero-zero-work) no element is written (E11)."
+      "note": "Where constraint n-zero-zero-work applies (E11 item 1: N = 0, the same instruction with N ≥ 1 is legal and its semantics are established), no element is written (E11). This note establishes no form: E11 establishes nothing for MMA.MASKED, row0 ≠ 0, wide = 1, M = 0 or partial-tile operands, beyond the case N = 0 of a form that is otherwise established."
      },
      "slots": {
       "status": "established",
@@ -2445,7 +2445,7 @@
          ]
         }
        ],
-       "note": "When N = 0 (constraint n-zero-zero-work) the valid region is unchanged (E11). N is runtime-derived and is not a predicate (SC-10)."
+       "note": "Where constraint n-zero-zero-work applies (E11 item 1: N = 0, the same instruction with N ≥ 1 is legal and its semantics are established), the valid region is unchanged (E11). This note establishes no form: E11 establishes nothing for MMA.MASKED, row0 ≠ 0, wide = 1, M = 0 or partial-tile operands, beyond the case N = 0 of a form that is otherwise established. N is runtime-derived and is not a predicate (SC-10)."
       },
       "p_ready": {
        "status": "unresolved",

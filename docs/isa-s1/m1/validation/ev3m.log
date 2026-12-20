@@ -1,0 +1,6 @@
+# EV-3M 2026-12-20T16:04:30Z HEAD 24b5d567f725b47ce43b2afd802514150ae26188
+env PYTHONPATH=python python3 -c "import aix_isa.generate as g, sys; \
+	  sv = open('generated/aix_isa_pkg.sv').read() == g.sv_package(); \
+	  c = open('generated/aix_isa.h').read() == g.c_header(); \
+	  sys.exit(0 if sv and c else 'generated/ is stale: run make gen')"
+exit 0
