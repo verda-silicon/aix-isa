@@ -207,4 +207,30 @@ def test_e16_tile_state_is_stated_and_e14_e15_are_kept():                       
     assert "except that after reset no tile is `P-ready` (§10.3 (c), E14)." in s6                    # ES-2
     assert "**What a conformant program can rely on.**" in s6
     assert "and not specified after a fault until reset (§10.3 (c))." in SPEC                       # ES-3
-    assert "| E16 | " in SPEC and "New errata start at E17." in SPEC and SPEC.count("E-S1D9") == 2   # former label
+    assert "| E16 | " in SPEC and "New errata start at E18." in SPEC and SPEC.count("E-S1D9") == 2   # E17: numbering
+
+
+def test_e17_zero_offset_addressing_is_stated_and_bounded():                     # E17 (G-4 step 1; ES17-1 to ES17-4)
+    s6 = _section("## 6.")
+    assert "### 6.7 `LOAD.2D` and `STORE.2D` with zero offsets (erratum E17)" in s6
+    assert "`address(i, j) = base + i · stride[0] + j · e`" in s6
+    for frag in ("It is a defined subset, not a partition", "`region.stride[1] = e`;",
+                 "1 ≤ `rows_valid` ≤ `region.shape[0]` and 1 ≤ `cols_valid` ≤ `region.shape[1]`;",
+                 "for `STORE.2D`: `wide = 0` and `region.stride[0] ≥ cols_valid · e`.",
+                 "for `STORE.2D`, `f32` from ACC or from a 2-D VEC tile of FP32 elements, and `i32` from a 2-D VEC tile",
+                 "a qualifier and tile-operand pair not listed in item 1, whose conversion this section does not address",
+                 "This section adds no requirement and removes none",
+                 "**Accessed bytes (§8.6.4).** The accessed bytes of an instance in the subset are exactly the union",
+                 "(a block-scaled form with a nonzero `col0` stays unspecified)",
+                 "(an access beyond `region.shape` stays unspecified, §8.6.4)",
+                 "it adds no fault, grants no permission and supplies no footprint", "`LOAD.3D`;",
+                 "must not claim ISA-defined addressing, a sound footprint or ISA conformance"):
+        assert frag in s6, frag
+    s5 = _section("## 5.")
+    assert "Erratum E17 states the addressing of a defined zero-offset subset of `LOAD.2D` (§6.7); it states nothing " \
+        "for `LOAD.3D`." in s5
+    assert "except for the defined zero-offset subset of §6.7 (erratum E17)." in s5
+    assert "Erratum E17 defines the accessed bytes of a zero-offset subset of `LOAD.2D` and `STORE.2D` (§6.7)" in \
+        _section("## 8.")
+    assert "| E17 | 2026-12-20 |" in SPEC and "E17 defines v0.1.0-E17. New errata start at E18." in SPEC
+    assert "Specification revision: **v0.1.0-E17** (2026-12-20)" in SPEC

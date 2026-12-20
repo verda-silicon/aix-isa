@@ -1,0 +1,53 @@
+# EV-4E17  date 2026-12-20T16:49:32Z  HEAD 487d383df089a5ad16e1955316c2f9e8e96d47b1  candidate bafc7262a96da90c03c262896a90b50f8efebf67
+# bash 3.2.57(1)-release; /usr/bin/shasum ; git version 2.39.2 (Apple Git-143)
+PASS candidate-exists :: bafc7262a96da90c03c262896a90b50f8efebf67
+PASS only-draft-changed-since-candidate :: changed: [generated/draft/aix_isa_metadata.json ]
+PASS worktree-clean :: porcelain lines: 0
+PASS pinned-input:bafc7262a96da90c03c262896a90b50f8efebf67:spec/aix-isa-v0.1.md :: observed=dd488b85305da7abc9ddc84f44a94c800aa04c18 expected=dd488b85305da7abc9ddc84f44a94c800aa04c18
+PASS pinned-input:HEAD:spec/aix-isa-v0.1.md :: observed=dd488b85305da7abc9ddc84f44a94c800aa04c18 expected=dd488b85305da7abc9ddc84f44a94c800aa04c18
+PASS pinned-input:bafc7262a96da90c03c262896a90b50f8efebf67:python/aix_isa/data/isa_semantics.json :: observed=e384e931b06084dbd441be8c5407f1d80db2594b expected=e384e931b06084dbd441be8c5407f1d80db2594b
+PASS pinned-input:HEAD:python/aix_isa/data/isa_semantics.json :: observed=e384e931b06084dbd441be8c5407f1d80db2594b expected=e384e931b06084dbd441be8c5407f1d80db2594b
+PASS pinned-input:bafc7262a96da90c03c262896a90b50f8efebf67:tests/test_s1c_semantics.py :: observed=a73a6b59dda779fb3703420b1cea91b3c7a7f501 expected=a73a6b59dda779fb3703420b1cea91b3c7a7f501
+PASS pinned-input:HEAD:tests/test_s1c_semantics.py :: observed=a73a6b59dda779fb3703420b1cea91b3c7a7f501 expected=a73a6b59dda779fb3703420b1cea91b3c7a7f501
+PASS pinned-input:bafc7262a96da90c03c262896a90b50f8efebf67:tests/test_s1c_spec_consistency.py :: observed=88c8018545cb1a70c11767a11b931119e6fb0e62 expected=88c8018545cb1a70c11767a11b931119e6fb0e62
+PASS pinned-input:HEAD:tests/test_s1c_spec_consistency.py :: observed=88c8018545cb1a70c11767a11b931119e6fb0e62 expected=88c8018545cb1a70c11767a11b931119e6fb0e62
+PASS exists:python/aix_isa/data/isa_encoding.json :: -rw-r--r--@ 1 kevinli  wheel  16490 Dec 20 08:29 python/aix_isa/data/isa_encoding.json
+PASS nonempty:python/aix_isa/data/isa_encoding.json :: bytes=16490
+PASS sha256:python/aix_isa/data/isa_encoding.json :: observed=1db05dbf75b283a7b9b4d0ae13ea4ea85b3b7b9ca32b1aaedf6dff5d84b096c3 expected=1db05dbf75b283a7b9b4d0ae13ea4ea85b3b7b9ca32b1aaedf6dff5d84b096c3
+PASS worktree-blob:python/aix_isa/data/isa_encoding.json :: observed=aab12627119ce745aa66f7ab26a3ad73fcae8af9 expected=aab12627119ce745aa66f7ab26a3ad73fcae8af9
+PASS candidate-blob:python/aix_isa/data/isa_encoding.json :: observed=aab12627119ce745aa66f7ab26a3ad73fcae8af9 expected=aab12627119ce745aa66f7ab26a3ad73fcae8af9
+PASS ref-blob:38c25e54dd966a5b16fd3072c020a301db2d2483:python/aix_isa/data/isa_encoding.json :: observed=aab12627119ce745aa66f7ab26a3ad73fcae8af9 expected=aab12627119ce745aa66f7ab26a3ad73fcae8af9
+PASS bytes-equal:38c25e54dd966a5b16fd3072c020a301db2d2483:python/aix_isa/data/isa_encoding.json :: git-show-exit=0 ref-bytes=16490 worktree-bytes=16490
+PASS ref-blob:46b8ceefdca73dd6294efae8153d6ae19cf47aff:python/aix_isa/data/isa_encoding.json :: observed=aab12627119ce745aa66f7ab26a3ad73fcae8af9 expected=aab12627119ce745aa66f7ab26a3ad73fcae8af9
+PASS bytes-equal:46b8ceefdca73dd6294efae8153d6ae19cf47aff:python/aix_isa/data/isa_encoding.json :: git-show-exit=0 ref-bytes=16490 worktree-bytes=16490
+PASS exists:generated/aix_isa_pkg.sv :: -rw-r--r--@ 1 kevinli  wheel  12312 Dec 20 08:29 generated/aix_isa_pkg.sv
+PASS nonempty:generated/aix_isa_pkg.sv :: bytes=12312
+PASS sha256:generated/aix_isa_pkg.sv :: observed=31bbb21bc5d92f0f4ee615a430961f3b3fb7a1915820a66bb8b6fa4551f9e7b0 expected=31bbb21bc5d92f0f4ee615a430961f3b3fb7a1915820a66bb8b6fa4551f9e7b0
+PASS worktree-blob:generated/aix_isa_pkg.sv :: observed=1866249896cbef749972566eda28a3cfd52819da expected=1866249896cbef749972566eda28a3cfd52819da
+PASS candidate-blob:generated/aix_isa_pkg.sv :: observed=1866249896cbef749972566eda28a3cfd52819da expected=1866249896cbef749972566eda28a3cfd52819da
+PASS ref-blob:38c25e54dd966a5b16fd3072c020a301db2d2483:generated/aix_isa_pkg.sv :: observed=1866249896cbef749972566eda28a3cfd52819da expected=1866249896cbef749972566eda28a3cfd52819da
+PASS bytes-equal:38c25e54dd966a5b16fd3072c020a301db2d2483:generated/aix_isa_pkg.sv :: git-show-exit=0 ref-bytes=12312 worktree-bytes=12312
+PASS ref-blob:46b8ceefdca73dd6294efae8153d6ae19cf47aff:generated/aix_isa_pkg.sv :: observed=1866249896cbef749972566eda28a3cfd52819da expected=1866249896cbef749972566eda28a3cfd52819da
+PASS bytes-equal:46b8ceefdca73dd6294efae8153d6ae19cf47aff:generated/aix_isa_pkg.sv :: git-show-exit=0 ref-bytes=12312 worktree-bytes=12312
+PASS exists:generated/aix_isa.h :: -rw-r--r--@ 1 kevinli  wheel  4460 Dec 20 08:29 generated/aix_isa.h
+PASS nonempty:generated/aix_isa.h :: bytes=4460
+PASS sha256:generated/aix_isa.h :: observed=d11e6bb7d1e6a627d7b9011c195126b64387e48b48b28a67728c843a211328fc expected=d11e6bb7d1e6a627d7b9011c195126b64387e48b48b28a67728c843a211328fc
+PASS worktree-blob:generated/aix_isa.h :: observed=a72301c180eef9b37f5577a112f03c8012d11637 expected=a72301c180eef9b37f5577a112f03c8012d11637
+PASS candidate-blob:generated/aix_isa.h :: observed=a72301c180eef9b37f5577a112f03c8012d11637 expected=a72301c180eef9b37f5577a112f03c8012d11637
+PASS ref-blob:38c25e54dd966a5b16fd3072c020a301db2d2483:generated/aix_isa.h :: observed=a72301c180eef9b37f5577a112f03c8012d11637 expected=a72301c180eef9b37f5577a112f03c8012d11637
+PASS bytes-equal:38c25e54dd966a5b16fd3072c020a301db2d2483:generated/aix_isa.h :: git-show-exit=0 ref-bytes=4460 worktree-bytes=4460
+PASS ref-blob:46b8ceefdca73dd6294efae8153d6ae19cf47aff:generated/aix_isa.h :: observed=a72301c180eef9b37f5577a112f03c8012d11637 expected=a72301c180eef9b37f5577a112f03c8012d11637
+PASS bytes-equal:46b8ceefdca73dd6294efae8153d6ae19cf47aff:generated/aix_isa.h :: git-show-exit=0 ref-bytes=4460 worktree-bytes=4460
+PASS exists:python/aix_isa/data/metadata.schema.json :: -rw-r--r--@ 1 kevinli  wheel  27037 Dec 20 08:29 python/aix_isa/data/metadata.schema.json
+PASS nonempty:python/aix_isa/data/metadata.schema.json :: bytes=27037
+PASS sha256:python/aix_isa/data/metadata.schema.json :: observed=b8b841a5b8f964e2a3741a22e898a03e83139ec2458223046ae5bf9ae1163942 expected=b8b841a5b8f964e2a3741a22e898a03e83139ec2458223046ae5bf9ae1163942
+PASS worktree-blob:python/aix_isa/data/metadata.schema.json :: observed=830dc46bcfc6cd34f83c2beccfe353533d3c5097 expected=830dc46bcfc6cd34f83c2beccfe353533d3c5097
+PASS candidate-blob:python/aix_isa/data/metadata.schema.json :: observed=830dc46bcfc6cd34f83c2beccfe353533d3c5097 expected=830dc46bcfc6cd34f83c2beccfe353533d3c5097
+PASS ref-blob:38c25e54dd966a5b16fd3072c020a301db2d2483:python/aix_isa/data/metadata.schema.json :: observed=830dc46bcfc6cd34f83c2beccfe353533d3c5097 expected=830dc46bcfc6cd34f83c2beccfe353533d3c5097
+PASS bytes-equal:38c25e54dd966a5b16fd3072c020a301db2d2483:python/aix_isa/data/metadata.schema.json :: git-show-exit=0 ref-bytes=27037 worktree-bytes=27037
+PASS ref-blob:46b8ceefdca73dd6294efae8153d6ae19cf47aff:python/aix_isa/data/metadata.schema.json :: observed=830dc46bcfc6cd34f83c2beccfe353533d3c5097 expected=830dc46bcfc6cd34f83c2beccfe353533d3c5097
+PASS bytes-equal:46b8ceefdca73dd6294efae8153d6ae19cf47aff:python/aix_isa/data/metadata.schema.json :: git-show-exit=0 ref-bytes=27037 worktree-bytes=27037
+PASS checks-executed :: executed=47 expected=47 before this check
+# checks: 48 ; failed: 0
+EV-4E17: PASS
+exit 0

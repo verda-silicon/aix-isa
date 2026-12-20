@@ -2,7 +2,7 @@
  "format": "aix-isa-semantics-source",
  "source_version": 1,
  "status": "draft",
- "specification_revision": "v0.1.0-E16",
+ "specification_revision": "v0.1.0-E17",
  "description": "Draft compiler-independent semantic metadata of AIX ISA v0.1 instructions (ISA-S1 S1-c, corrective revision against v0.1.0-E9, migrated to v0.1.0-E13). Every fact carries a status. Consumer rules: (1) only an established fact, with its clause basis, may be relied on; unresolved and contradictory facts cite an open item and assert nothing, whatever values they hold; not-applicable means that the attribute does not exist for the operand and asserts nothing else; (2) the absence of a fact, constraint, requirement or fault is never permission and never a statement that nothing applies, in any record, a complete record included; (3) a complete record holds no unresolved or contradictory fact among those recorded; it is not a claim that the instruction is fully specified; (4) an open item titled 'Not expressible' (XP-n) is a limit of this schema, not an open question of the specification: the clause is established and is carried as a general rule or a described constraint, and a fact that cites the item fails closed like any unresolved fact (E16). element_semantics holds only exact, clause-backed selection or copy rules; numerics holds clause references and never values. Modelling convention (not an ISA statement): data effects (effect, extent) and tile-state effects (valid_region, p_ready) are recorded as separate facts. Not accepted; the consumer-facing schema is not frozen.",
  "open_items": {
   "TS-2": {
@@ -73,7 +73,8 @@
     "§5.2",
     "§8.6.4",
     "E9"
-   ]
+   ],
+   "note": "Narrowed by E17 (§6.7): the addressing and accessed bytes of a defined zero-offset subset of LOAD.2D and STORE.2D are established (described constraint zero-offset-addressing; XP-6). G-4 stays open for every other form: nonzero row0 / col0, region.stride[1] different from the element size, block-scaled qualifiers with a nonzero col0, accesses beyond region.shape, zero extents, zero strides in a store, STORE.2D with wide = 1, and LOAD.3D with its third dimension."
   },
   "AT-7": {
    "kind": "unresolved",
@@ -242,6 +243,16 @@
     "E16"
    ],
    "note": "§6.3 rule 1 (E16) sets P-ready only for VCVT t, t, bf16.inplace, at its completion; it is recorded as the described constraint inplace-p-ready. No atom states whether dst = src (SC-10), and the form with the in-place qualifier and dst ≠ src is open (OQ-2; no legality is stated for it), so the case inplace = true of VCVT dst fails closed. Representation limit of schema 0.2.0, not an open question of the specification. That holds for dst = src; the form with the in-place qualifier and dst ≠ src is the separate open question OQ-2, which the case also cites, and nothing is stated or concluded for it here. A fact that cites this item fails closed: it asserts nothing (not set, clear, unchanged or not-applicable) and is no permission to keep, drop or reorder any instruction. Consumer applicability: docs/isa-s1/e16/consumer-applicability.md."
+  },
+  "XP-6": {
+   "kind": "unresolved",
+   "title": "Not expressible: the zero-offset addressing subset of LOAD.2D and STORE.2D (E17; descriptor stride, shape and extent conditions)",
+   "clauses": [
+    "§6.7",
+    "§8.6.4",
+    "E17"
+   ],
+   "note": "§6.7 (E17) states the element addresses and the accessed bytes of LOAD.2D and STORE.2D for a defined subset; it is recorded as the described constraint zero-offset-addressing of each. Its conditions region.stride[1] = e, rows_valid ≤ region.shape[0], cols_valid ≤ region.shape[1], the tile-shape bound and, for STORE.2D, rows that do not overlap relate descriptor values and extents, which no atom of this schema expresses: no atom reads descriptor strides or shapes or tile shapes, and none compares quantities. So the case row0 = 0 and col0 = 0 of dram.bytes and of the tile operand's extent fails closed; it also cites G-4, which still governs the zero-offset forms outside the subset. Representation limit of schema 0.2.0, not an open question of the specification. A fact that cites this item fails closed: it asserts nothing (no bytes value and no extent) and is no permission to keep, drop or reorder any instruction or to assume any footprint. Consumer applicability: docs/isa-s1/e17/consumer-applicability.md."
   }
  },
  "general_rules": [
@@ -661,7 +672,27 @@
       "status": "unresolved",
       "open": [
        "G-4"
-      ]
+      ],
+      "cases": [
+       {
+        "when": [
+         {
+          "field": "row0",
+          "eq": 0
+         },
+         {
+          "field": "col0",
+          "eq": 0
+         }
+        ],
+        "status": "unresolved",
+        "open": [
+         "XP-6",
+         "G-4"
+        ]
+       }
+      ],
+      "note": "The case is the zero-offset subset of §6.7 (E17), carried as the described constraint zero-offset-addressing; it fails closed (XP-6), and G-4 governs the zero-offset forms outside the subset. This fact asserts no extent for any form."
      },
      "slots": {
       "status": "established",
@@ -709,7 +740,27 @@
      "status": "unresolved",
      "open": [
       "G-4"
-     ]
+     ],
+     "cases": [
+      {
+       "when": [
+        {
+         "field": "row0",
+         "eq": 0
+        },
+        {
+         "field": "col0",
+         "eq": 0
+        }
+       ],
+       "status": "unresolved",
+       "open": [
+        "XP-6",
+        "G-4"
+       ]
+      }
+     ],
+     "note": "The case is the zero-offset subset of §6.7 (E17), carried as the described constraint zero-offset-addressing; it fails closed (XP-6) because its descriptor and extent conditions are not predicates, and G-4 governs the zero-offset forms outside the subset. This fact asserts no bytes value for any form."
     },
     "scales": {
      "status": "established",
@@ -739,6 +790,19 @@
       "§4",
       "§10"
      ]
+    },
+    {
+     "id": "zero-offset-addressing",
+     "kind": "described",
+     "statement": "E17 (§6.7), a defined subset: where row0 = 0 and col0 = 0, the qualifier and dst are bf16 into INP or WGT, f32 into VEC or STATE, i32 into VEC, or f8.t into INP or WGT (a 2-D tile if dst is in VEC), region.stride[1] equals the element size e (bf16 2, f32 4, i32 4, f8.t 1), 1 ≤ rows_valid ≤ region.shape[0], 1 ≤ cols_valid ≤ region.shape[1], and rows_valid and cols_valid are within the tile shape of dst: element (i, j) of the tile operand, i < rows_valid and j < cols_valid, is the DRAM element at address(i, j) = base + i·stride[0] + j·e, and the accessed bytes (§8.6.4) are exactly the union of [address(i, j), address(i, j) + e); no scale or padding byte is accessed. This states no conversion beyond the pairs named, no valid region and no legality, and adds no fault. Outside the subset nothing is stated (G-4): nonzero row0 or col0, stride[1] ≠ e, other qualifier and operand pairs, block-scaled qualifiers, accesses beyond region.shape, zero extents, a VEC row tile, alignment, LOAD.3D, LOAD.IDX. The descriptor and extent conditions are not predicates of schema 0.2.0 (XP-6).",
+     "checkable": false,
+     "fault": null,
+     "status": "established",
+     "basis": [
+      "§6.7",
+      "§8.6.4",
+      "E17"
+     ]
     }
    ],
    "faults": [
@@ -747,6 +811,7 @@
    ],
    "open": [
     "G-4",
+    "XP-6",
     "TS-4"
    ],
    "numerics": {
@@ -1256,7 +1321,31 @@
       "status": "unresolved",
       "open": [
        "G-4"
-      ]
+      ],
+      "cases": [
+       {
+        "when": [
+         {
+          "field": "row0",
+          "eq": 0
+         },
+         {
+          "field": "col0",
+          "eq": 0
+         },
+         {
+          "field": "wide",
+          "eq": false
+         }
+        ],
+        "status": "unresolved",
+        "open": [
+         "XP-6",
+         "G-4"
+        ]
+       }
+      ],
+      "note": "The case is the zero-offset subset of §6.7 (E17), carried as the described constraint zero-offset-addressing; it fails closed (XP-6), and G-4 governs the zero-offset forms outside the subset. This fact asserts no extent for any form."
      },
      "slots": {
       "status": "established",
@@ -1330,7 +1419,31 @@
      "status": "unresolved",
      "open": [
       "G-4"
-     ]
+     ],
+     "cases": [
+      {
+       "when": [
+        {
+         "field": "row0",
+         "eq": 0
+        },
+        {
+         "field": "col0",
+         "eq": 0
+        },
+        {
+         "field": "wide",
+         "eq": false
+        }
+       ],
+       "status": "unresolved",
+       "open": [
+        "XP-6",
+        "G-4"
+       ]
+      }
+     ],
+     "note": "The case is the zero-offset subset of §6.7 (E17), carried as the described constraint zero-offset-addressing; it fails closed (XP-6) because its descriptor and extent conditions are not predicates, and G-4 governs the zero-offset forms outside the subset. This fact asserts no bytes value for any form."
     },
     "scales": {
      "status": "established",
@@ -1359,6 +1472,19 @@
       "§4",
       "§10"
      ]
+    },
+    {
+     "id": "zero-offset-addressing",
+     "kind": "described",
+     "statement": "E17 (§6.7), a defined subset: where row0 = 0, col0 = 0 and wide = 0, the qualifier and src are f32 from ACC or from a 2-D VEC tile of FP32 elements, or i32 from a 2-D VEC tile of INT32 elements, region.stride[1] equals the element size e (f32 4, i32 4), 1 ≤ rows_valid ≤ region.shape[0], 1 ≤ cols_valid ≤ region.shape[1], rows_valid and cols_valid are within the tile shape of src, and region.stride[0] ≥ cols_valid·e: element (i, j) of the tile operand, i < rows_valid and j < cols_valid, is the DRAM element at address(i, j) = base + i·stride[0] + j·e, and the accessed bytes (§8.6.4) are exactly the union of [address(i, j), address(i, j) + e); no scale or padding byte is accessed. This states no conversion beyond the pairs named, no valid region and no legality, and adds no fault. Outside the subset nothing is stated (G-4): nonzero row0 or col0, stride[1] ≠ e, other qualifier and operand pairs, block-scaled qualifiers, accesses beyond region.shape, zero extents, a VEC row tile, alignment, wide = 1, region.stride[0] < cols_valid·e (zero included), bf16, STORE.IDX. The descriptor and extent conditions are not predicates of schema 0.2.0 (XP-6).",
+     "checkable": false,
+     "fault": null,
+     "status": "established",
+     "basis": [
+      "§6.7",
+      "§8.6.4",
+      "E17"
+     ]
     }
    ],
    "faults": [
@@ -1367,6 +1493,7 @@
    ],
    "open": [
     "G-4",
+    "XP-6",
     "XP-3",
     "TS-4",
     "OQ-6"
