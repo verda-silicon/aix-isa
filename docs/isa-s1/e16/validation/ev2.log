@@ -1,0 +1,49 @@
+# EV-2 2026-12-20T13:01:49Z HEAD 6e333cab49073567997806c08f8a856f97214f4e
+python3 -m pytest -q
+........................................................................ [ 42%]
+........................................................................ [ 84%]
+............F.............                                               [100%]
+=================================== FAILURES ===================================
+_________ test_e16_closes_ts1_and_od3_and_marks_representation_limits __________
+
+    def test_e16_closes_ts1_and_od3_and_marks_representation_limits():               # E16; XP-3, XP-4; consumer rule (4)
+        oi = SEM["open_items"]
+        assert "TS-1" not in oi and "OD-3" not in oi
+        assert "TS-1" not in M.export_text() and "OD-3" not in json.dumps(SEM["instructions"])
+        for k in ("XP-3", "XP-4"):
+            assert oi[k]["title"].startswith("Not expressible: ") and "E16" in oi[k]["clauses"]
+            assert "Representation limit of schema 0.2.0, not an open question of the specification." in oi[k]["note"]
+            assert "docs/isa-s1/e16/consumer-applicability.md" in oi[k]["note"]
+        desc = M.build_export()["semantics"]["description"]
+        assert "(4) an open item titled 'Not expressible' (XP-n) is a limit of this schema" in desc
+        gr = {g["id"]: g for g in SEM["general_rules"]}
+        assert all(gr[k]["status"] == "established" and "E16" in gr[k]["basis"] for k in ("GR-11", "GR-12", "GR-13"))
+        assert "names a tile only as a source does not change its P-ready" in gr["GR-11"]["statement"]
+        assert "rule 1 or rule 2 governs it; this makes no such form legal" in gr["GR-11"]["statement"]
+        assert "after reset, §10.3 (c) applies" in gr["GR-12"]["statement"]
+        assert "an MMA with N = 0 under E11 does not clear it" in gr["GR-13"]["statement"]
+        e2s = _operand("VEXP2.SUM", "dst")
+        assert e2s["domain"] == {"status": "established", "basis": ["§6.6", "E16"], "scratchpads": ["VEC"]}
+        assert e2s["state"]["p_ready"] == {"status": "not-applicable"}
+        for op in ("VROWMAX", "VROWSUM", "VEXP2.SUM"):
+            assert _operand(op, "dst")["requires"] == [{"attribute": "kind-2d", "fault": None, "status": "established",
+                                                        "basis": ["§6.6", "E16"]}], op
+            assert _operand(op, "dst")["state"]["valid_region"]["status"] == "unresolved", op     # TS-2: no region rule
+>       cons = {(op, c["id"]): c for op, r in SEM["instructions"].items() for c in r["constraints"] if "E16" in c["basis"]}
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_s1c_semantics.py:418: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+.0 = <dict_itemiterator object at 0x1052b1530>
+
+>   cons = {(op, c["id"]): c for op, r in SEM["instructions"].items() for c in r["constraints"] if "E16" in c["basis"]}
+                                                                                                            ^^^^^^^^^^
+E   KeyError: 'basis'
+
+tests/test_s1c_semantics.py:418: KeyError
+=========================== short test summary info ============================
+FAILED tests/test_s1c_semantics.py::test_e16_closes_ts1_and_od3_and_marks_representation_limits
+1 failed, 169 passed in 0.82s
+make: *** [test] Error 1
+exit 2
