@@ -184,3 +184,27 @@ def test_e15_fixed48_accuracy_is_informative_and_e5_is_kept():                  
     assert "bounded by `2^-23 · 128" not in s9                                         # the superseded statement
     assert SPEC.count("bounded by `2^-23 · 128 · max|A row| · max|B col|` in general") == 2   # E5 record + E15 quote
     assert "| E15 | " in SPEC and "It is **superseded**." in SPEC
+
+
+def test_e16_tile_state_is_stated_and_e14_e15_are_kept():                       # E16 (E-S1D9; ES-1 to ES-4)
+    import hashlib
+    a = SPEC.index("### 10.1 Scope (erratum E14)")
+    assert hashlib.sha256(SPEC[a:SPEC.index("\n---", a)].encode("utf-8")).hexdigest() == (
+        "f8949df24849c92f9e2aa0ec881b84877f5f20aa93382925cd9cb38f25214987")             # E14 span unchanged (H-4)
+    assert "- *`fixed48` accuracy (informative; erratum E15).*" in _section("## 9.")      # E15 kept
+    s2 = _section("## 2.")
+    assert "*Full tile; per-row vector (erratum E16).*" in s2
+    assert "*Valid regions for full tiles and per-row vectors (erratum E16).* These rules hold where the operands named " \
+        "are full or are per-row vectors. Other valid regions remain unspecified (TS-2)." in s2
+    s5 = _section("## 5.")
+    assert "*`MMA.T` (erratum E16).* When T_K = T_N, `MMA.T acc, a, b, accumulate` computes" in s5
+    assert "that of any VEC write into ACC (§6.3, erratum E16). |" in s5 and "TS-1" not in s5      # ES-4
+    s6 = _section("## 6.")
+    assert "*P-ready transitions (erratum E16).*" in s6 and "### 6.6 Per-row results (erratum E16)" in s6
+    assert "**Exception (A-K1).** An instruction to which the paragraph" in s6
+    assert "After the fault and until reset, the `P-ready` attribute of every tile is not specified, as the contents " \
+        "are not (§8.6.5); after reset, §10.3 (c) applies." in s6                                     # ES-1
+    assert "except that after reset no tile is `P-ready` (§10.3 (c), E14)." in s6                    # ES-2
+    assert "**What a conformant program can rely on.**" in s6
+    assert "and not specified after a fault until reset (§10.3 (c))." in SPEC                       # ES-3
+    assert "| E16 | " in SPEC and "New errata start at E17." in SPEC and SPEC.count("E-S1D9") == 2   # former label

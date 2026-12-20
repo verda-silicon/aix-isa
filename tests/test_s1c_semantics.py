@@ -31,7 +31,7 @@ def test_envelope_identifies_every_version_and_the_exact_sources():
     assert doc["format"] == "aix-isa-metadata" and doc["schema_status"] == "draft"
     assert doc["schema_version"] == M.SCHEMA_VERSION == M.load_schema()["x-schema-version"]
     assert doc["encoding_version"] == 1 and doc["isa_version"] == "0.1.0"
-    assert doc["specification_revision"] == "v0.1.0-E15"                           # E15 (W-F1): revision only
+    assert doc["specification_revision"] == "v0.1.0-E16"                           # E16 (E-S1D9)
     for src in doc["sources"]:
         assert src["sha256"] == S.sha256(S.source_bytes(src["name"]))
 
@@ -349,3 +349,80 @@ def test_e11_and_e13_general_rules_are_present():                               
     assert "happens-before" in gr["GR-9"]["statement"]
     assert "distinct from data effects" in gr["GR-10"]["statement"] and "makes no form legal" in gr["GR-10"]["statement"]
     assert "GR-6" not in gr                                 # no rule identifies effect with the classification (MQ-5)
+
+
+# ---------------------------------------------------------------- E16 (E-S1D9): P-ready, route SB-0 (CP-3 fail closed)
+
+_E16_DEST = [("LOAD.IDX", "dst"), ("VSUB", "src"), ("VMUL", "src"), ("VADD", "src"), ("VMAX", "src"), ("VNEG", "src"),
+             ("VSCALE_ACC", "acc"), ("VGATE", "acc"), ("VCOPY", "dst"), ("VMASK", "acc"), ("VEXP2", "t"),
+             ("VEXP2.SUM", "t"), ("VRCP", "t"), ("VLOG2", "t"), ("VSIGMOID", "t"), ("VSEL", "dst")]
+_E16_READ = [("STORE.2D", "src"), ("STORE.IDX", "src"), ("MMA", "a"), ("MMA.T", "a"), ("MMA.MASKED", "a"),
+             ("MMA.MASKED", "mask"), ("VROWMAX", "src"), ("VROWSUM", "src"), ("VGATE", "vec"), ("VCOPY", "src"),
+             ("VTOPK", "src"), ("VSEL", "a"), ("VSEL", "b"), ("VSEL", "mask"), ("SEND", "src"), ("VCVT", "src")]
+_E16_ACC = [("MMA", "acc"), ("MMA.T", "acc"), ("MMA.MASKED", "acc")]
+
+
+def test_e16_p_ready_destinations_reads_and_accumulators():                     # E16 rules 1 to 3, A-K1; SB-0
+    acc = [{"operand_in": ["ACC"]}]
+    for op, name in _E16_DEST:
+        assert _operand(op, name)["state"]["p_ready"] == {"status": "established", "basis": ["§6.3", "E16"],
+                                                          "default": "clear", "applies_when": acc}, (op, name)
+    vcvt = _operand("VCVT", "dst")["state"]["p_ready"]
+    assert vcvt["cases"] == [{"when": [{"field": "inplace", "eq": True}], "default": "set", "status": "established",
+                              "basis": ["§6.3"]},
+                             {"when": [{"operand": "dst", "in": ["ACC"]}], "default": "clear", "status": "established",
+                              "basis": ["§6.3", "E16"]}]
+    for group, item in ((_E16_READ, "XP-3"), (_E16_ACC, "XP-4")):
+        for op, name in group:
+            f = _operand(op, name)["state"]["p_ready"]
+            assert f["status"] == "unresolved" and f["open"] == [item] and f["applies_when"] == acc, (op, name)
+            assert "default" not in f and all("default" not in c for c in f.get("cases", [])), (op, name)
+            assert f["note"].startswith(f"Representation limit ({item}), not an open question") and \
+                "This fact asserts nothing: not set, clear, unchanged or not-applicable, and no permission." in f["note"]
+    assert _operand("VCVT", "src")["state"]["p_ready"]["cases"] == [
+        {"when": [{"field": "inplace", "eq": True}], "status": "unresolved", "open": ["OQ-2", "XP-3"]}]   # EBV-5
+    every = [(op, o["name"]) for op, r in SEM["instructions"].items() for o in r["operands"]
+             if set(o["state"]["p_ready"].get("open", [])) & {"XP-3", "XP-4"}]
+    assert sorted(every) == sorted(_E16_READ + _E16_ACC)                            # exactly 16 + 3 = 19 facts
+    for op in ("MMA", "MMA.T", "MMA.MASKED"):
+        c = next(c for c in SEM["instructions"][op]["constraints"] if c["id"] == "acc-p-ready")
+        assert (c["kind"], c["checkable"], c["fault"], c["status"], c["basis"]) == (
+            "described", False, None, "established", ["§5.4", "§6.3", "E11", "E16"]), op
+        assert "except where the paragraph 'MMA with no output columns'" in c["statement"] and "XP-4" in c["statement"]
+        assert "XP-4" in SEM["instructions"][op]["open"] and "TS-1" not in SEM["instructions"][op]["open"]
+
+
+def test_e16_closes_ts1_and_od3_and_marks_representation_limits():               # E16; XP-3, XP-4; consumer rule (4)
+    oi = SEM["open_items"]
+    assert "TS-1" not in oi and "OD-3" not in oi
+    assert "TS-1" not in M.export_text() and "OD-3" not in json.dumps(SEM["instructions"])
+    for k in ("XP-3", "XP-4"):
+        assert oi[k]["title"].startswith("Not expressible: ") and "E16" in oi[k]["clauses"]
+        assert "Representation limit of schema 0.2.0, not an open question of the specification." in oi[k]["note"]
+        assert "docs/isa-s1/e16/consumer-applicability.md" in oi[k]["note"]
+    desc = M.build_export()["semantics"]["description"]
+    assert "(4) an open item titled 'Not expressible' (XP-n) is a limit of this schema" in desc
+    gr = {g["id"]: g for g in SEM["general_rules"]}
+    assert all(gr[k]["status"] == "established" and "E16" in gr[k]["basis"] for k in ("GR-11", "GR-12", "GR-13"))
+    assert "names a tile only as a source does not change its P-ready" in gr["GR-11"]["statement"]
+    assert "rule 1 or rule 2 governs it; this makes no such form legal" in gr["GR-11"]["statement"]
+    assert "after reset, §10.3 (c) applies" in gr["GR-12"]["statement"]
+    assert "an MMA with N = 0 under E11 does not clear it" in gr["GR-13"]["statement"]
+    e2s = _operand("VEXP2.SUM", "dst")
+    assert e2s["domain"] == {"status": "established", "basis": ["§6.6", "E16"], "scratchpads": ["VEC"]}
+    assert e2s["state"]["p_ready"] == {"status": "not-applicable"}
+    for op in ("VROWMAX", "VROWSUM", "VEXP2.SUM"):
+        assert _operand(op, "dst")["requires"] == [{"attribute": "kind-2d", "fault": None, "status": "established",
+                                                    "basis": ["§6.6", "E16"]}], op
+        assert _operand(op, "dst")["state"]["valid_region"]["status"] == "unresolved", op     # TS-2: no region rule
+    cons = {(op, c["id"]): c for op, r in SEM["instructions"].items() for c in r["constraints"] if "E16" in c["basis"]}
+    assert all(c["kind"] == "described" and c["checkable"] is False and c["fault"] is None and c["status"] == "established"
+               for c in cons.values())
+    assert sorted(cons) == sorted(
+        [(op, "full-tile-closure") for op in ("VSUB", "VMUL", "VADD", "VMAX", "VEXP2", "VEXP2.SUM", "VRCP", "VLOG2",
+                                              "VSIGMOID", "VSCALE_ACC", "MMA", "MMA.T")] +
+        [("VCVT", "inplace-full-tile-closure"), ("VCOPY", "copy-valid-region"), ("MMA.T", "transposed-index"),
+         ("VEXP2.SUM", "dst-distinct")] +
+        [(op, "per-row-result") for op in ("VROWMAX", "VROWSUM", "VEXP2.SUM")] +
+        [(op, "vec-per-row") for op in ("VSUB", "VMUL", "VADD", "VMAX", "VSCALE_ACC", "VEXP2")] +
+        [(op, "acc-p-ready") for op in ("MMA", "MMA.T", "MMA.MASKED")])
