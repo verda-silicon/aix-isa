@@ -2,6 +2,8 @@
 
 **Status. Revision 2: direction accepted by the owner, execution not authorized; nothing implemented.** The ISA owner
 selected option 2 of `../application/application-record.md` §5. Revision 1 is the text at `2d5b367`.
+- **Later (this text unchanged otherwise).** The corrective S1-c submission was accepted and this revision was
+  authorized for execution; the execution, its departures and its results are in `e13-execution/README.md`.
 - **Precondition.** Implementation is conditional on acceptance of the corrective S1-c submission
   (`isa-s1/s1c-corrective-e9`) and on a separate authorization of the budget in §7.
 - **What was changed or run.** No file under `python/`, `generated/`, `tests/` or `spec/` was changed to prepare this

@@ -18,9 +18,12 @@ v0.1.0-E9). Stop point: **S1-d and S1-e are not started; nothing here is merged 
 | **K-3 proposed normative clarification (standalone; for wording review)** | `k3-mma-n0-clarification.md` |
 | **K-3 handoff to the RTL owner (repair gate released)** | `k3-rtl-handoff.md` |
 | **S1-c corrective route: owner decision (no waivers; agent reviewer accepted as internal non-author); corrective branch `isa-s1/s1c-corrective-e9`; migration answers MQ-1..MQ-5** | `s1c-review/owner-decision-and-corrective-route.md` |
+| **Corrective S1-c accepted** (`aaa21e95`; schema 0.2.0; 162-test validation in scope); S1-b follow-up SBF-1/SBF-2; SRQ-1 (`SETSCALE`/`SETMASK` immediate) | `s1c-review/corrective-acceptance-record.md`, `s1b-followup/README.md`, `application/srq-1-set-immediate.md` |
 | **Owner acceptance of E10–E13 (not a clean validated release; not merged); option 2; authorizations in force; E-S1D9/E-RR reconciled with docs/153, docs/155** | `application/acceptance-record.md`, `application/reconciliation-docs153-docs155.md` |
 | **S1-c non-author review SRV-1..9 (does not pass: SRV-3, SRV-6; 3 blocking findings) and SRV-10 reproduction (142 passed, check-gen passed; E9 candidate only); S1-c not accepted** | `s1c-review/README.md` |
-| **E9-to-E13 metadata migration plan and validation budget (conditional on S1-c acceptance; not implemented)** | `migration/E9-to-E13-metadata-migration-plan.md` |
+| **E9-to-E13 metadata migration plan and validation budget** (revision 2; executed this round) | `migration/E9-to-E13-metadata-migration-plan.md` |
+| **E9-to-E13 migration execution: INT-1, MIG-1..3, preregistration, review, VB-1..VB-4** | `migration/e13-execution/README.md` |
+| **Release preparation (not applied): E-RR, E-S1D9; compiler pin consequences of an E13 merge** | `release-prep/` |
 | **Errata application (E10 SFU, E11 K-3, E12 VFILL, E13 tile-write ordering; candidate v0.1.0-E13, not merged); S1-D9 final wording; reconciled reset erratum; pinned compiler authorization (PZ-1); B-1/C10-Q1 acceptance; S1-c review authorization; validation record** | `application/application-record.md` |
 | **Semantic errata closure: E10, K-3 and VFILL final wording; tile-write ordering (B-1) and reset proposals; provisional compiler authorization PA-1/2/3/5; checker handoff; S1-c dispositions** | `closure/README.md` |
 | **M2-B P1: ISA dispositions of the E10/E11 dependencies; proposed provisional authorization PA-1 to PA-3; architecture r1.1 record** | `fa-clarification/p1-isa-dependency-dispositions.md` |

@@ -1,6 +1,6 @@
 # E9-to-E13 metadata migration: execution record and preregistration
 
-**Status. Preregistered; budget not yet spent.** Authorized by the owner in this round: execute migration plan
+**Status. Preregistered (amendment A1 after the non-author review, §6); budget not yet spent.** Authorized by the owner in this round: execute migration plan
 revision 2 (`../E9-to-E13-metadata-migration-plan.md`) on `isa-s1/implementation`, with INT-1, MIG-1, MIG-2, MIG-3
 and the four-execution budget VB-1 to VB-4. Corrective S1-c acceptance: `../../s1c-review/corrective-acceptance-record.md`.
 Prefix `MEX-` (migration execution), checked against every branch of the eight repositories.
@@ -45,6 +45,14 @@ Log: `validation/int1-preconditions.log`.
 | MEX-D6 | MG-E10-3, MG-E10-4 statements | each adds "The sign, payload and quietness of a NaN result are not specified." | E10 (§16 row) states it; without it the statement could be read as specifying the NaN |
 | MEX-D7 | MG-E12-3 domain note | begins "ACC: one slot." | E12 *Domain* |
 
+Declared after the review (A1, MRV-4, MRV-5; no data change):
+
+| # | Plan | Executed | Reason |
+|---|---|---|---|
+| MEX-D8 | MG-E12-11 statement | adds "(E12)" and "A dst in INP, WGT or STATE, or an extent beyond the tile shape, is illegal." | E12 *Illegal forms* |
+| MEX-D9 | MG-E11-2, MG-E11-3 notes; AT-7 note (MG-E12-13); `VMAX` statement (MG-E10-3) | the E11 notes name the constraint `n-zero-zero-work` and add "N is runtime-derived and is not a predicate (SC-10)"; the AT-7 note adds "Narrowed in place by E12 (MQ-3)"; the `VMAX` statement follows the E10 row order | cross-reference and traceability only |
+| MEX-D10 | MG-E11-1 condition: E11 item 1 "its semantics are established by the other provisions of this specification" | "its effects are established by other facts of this record" | **a narrower condition** (MRV-5): with `acc` `p_ready` unresolved (TS-1) in the three MMA records it is not met from the metadata alone. Fail-closed: it asserts less than E11, never more. Restoring the clause wording needs a later authorized round |
+
 No other departure. Every value added is in the closed vocabularies of schema 0.2.0 (`write`, `valid-fields`,
 `clear`, `replace`/`fields`, `none`); the schema file is not edited.
 
@@ -81,9 +89,9 @@ and copied to `validation/` afterwards. Exit codes are captured directly, withou
 |---|---|---|---|
 | VB-1 | `PYTHONPATH=python python3 -m aix_isa export-metadata` | exit 0; `git status --short` shows only ` M generated/draft/aix_isa_metadata.json`. Its new hash is recorded, not predicted (computing it would be an execution) | non-zero exit, any other changed or new path, or no change to the draft |
 | MIG-3 | `git add generated/draft/aix_isa_metadata.json && git commit` | commit of the draft as produced | — |
-| VB-2 | `make test` | exit 0 and the summary line exactly `165 passed` (no failed, error, skipped, xfailed or warning count) | any other outcome |
+| VB-2 | `make test` | exit 0, and the last line of pytest output matches `^165 passed in [0-9.]+s$`, with no `failed`, `error`, `skipped`, `xfailed`, `xpassed`, `warning` or `deselected` count anywhere in the log (A1, MRV-3) | any other outcome |
 | VB-3 | `make check-gen` | exit 0 | non-zero exit |
-| VB-4 | `shasum -a 256` of the three files in §3, and `git diff --stat 6783f6a --` and `git diff --stat aaa21e95 --` of the same three files | the three hashes of §3; both diffs empty | any hash differs or any diff is non-empty |
+| VB-4 | `shasum -a 256` of the three files in §3; `git diff --stat 6783f6a -- generated/aix_isa_pkg.sv generated/aix_isa.h` (the two views against main, as plan §7; `isa_encoding.json` does not exist at main, S1-b added it); `git diff --stat aaa21e95 --` and `git diff --stat 64b5e7d --` of all three files (A1, MRV-1) | the three hashes of §3; all three diffs empty | any hash differs or any diff is non-empty |
 
 **Stop rule.** At the first outcome that differs from this table, work stops. The remaining executions are not run
 and are recorded as not run. No retry, no in-budget repair, no test edit, no scope expansion. A failure is recorded
@@ -102,6 +110,18 @@ as found. A corrective round needs a new owner authorization with its own budget
   byte-identical to `aaa21e95` (162 measured there), so **165**.
 
 ## 6. Review gate
+
+**Review record:** `review-record.md` (MRV-1 to MRV-9). Gate "no" on MRV-1 (blocking: the VB-4 diff against main
+over three files could not be empty). **Amendment A1** (docs only; no change to the data, the tests or the §3 input
+hashes): VB-4 diffs only the two views against main, plus all three files against `aaa21e95` and `64b5e7d` (MRV-1);
+the VB-2 expectation is restated as a pattern (MRV-3); MEX-D8 to MEX-D10 are declared (MRV-4, MRV-5); the worktree is
+committed clean before VB-1 (MRV-2). Known limitations recorded, not changed inside this budget: MRV-6 (TN-2's atom
+half is implied by the schema and `cross_check`; TN-3's identifier allowlist lets alphanumeric tokens such as "A2"
+through), MRV-7 (`outside-domain` does not list the zero-extent forms, carried by the AT-7 cases), MRV-8 (`acc`
+`effect` has no N = 0 note), MRV-9 (editorial: §9.1 is special values, not accuracy; "P-ready" without "for acc in
+ACC"; GR-1's E11 sentence unconditional, as the §2.1 parenthetical). The delta confirmation of A1 is in
+`review-record.md` §A1.
+
 
 A non-author review of this preregistration, of the MIG-1 and MIG-2 diffs against plan revision 2 and of the
 departures in §2.1 is recorded in `review-record.md` before VB-1. The reviewer is an agent of the same model family:
