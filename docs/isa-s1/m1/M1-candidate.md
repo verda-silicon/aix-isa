@@ -1,6 +1,6 @@
 # M1: metadata-only corrective unit after E16
 
-**Status:** reviewed candidate `C` (non-author static review recorded in §5, gate yes). Base: main `46b8ceefdca73dd6294efae8153d6ae19cf47aff`
+**Status:** reviewed candidate `C` (`e5717df`; non-author static review in §5, gate yes). EV-1M to EV-4M all met: `validation/README.md`. Base: main `46b8ceefdca73dd6294efae8153d6ae19cf47aff`
 (v0.1.0-E16). Branch `isa-s1/m1-metadata-maintenance`.
 
 **Authority:** owner work package WP21 item 1. This is a metadata-only correction of the two minor issues recorded at

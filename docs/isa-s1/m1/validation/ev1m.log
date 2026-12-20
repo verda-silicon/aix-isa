@@ -1,0 +1,8 @@
+# EV-1M 2026-12-20T16:04:12Z HEAD e5717df7118ee3e71a7dc0cd76882b8560fd3dff
+# pre-status lines: 0
+# old sha256 d4cb82d4d4b131f448924b7a2368e7fb1b60bd031b4152033a13ff1b70228b8f  generated/draft/aix_isa_metadata.json
+exit 0
+# changed:
+ M generated/draft/aix_isa_metadata.json
+# new sha256 b54553b761a424115e06d3b9c8ecdfc41e4c871bcd8a6e859c1505adc6a7698f  generated/draft/aix_isa_metadata.json
+# expected   b54553b761a424115e06d3b9c8ecdfc41e4c871bcd8a6e859c1505adc6a7698f
