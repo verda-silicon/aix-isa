@@ -27,7 +27,8 @@ comparison.
 ## 2. Command (exact)
 
 ```
-bash docs/isa-s1/migration/e13-execution/vb4r.sh > <log outside the worktree> 2>&1; echo "exit $?"
+ls -d /private/tmp/claude-501/s/849513448308/scratchpad/ >> <log>   # MRV-R1: the temporary-directory parent exists
+bash docs/isa-s1/migration/e13-execution/vb4r.sh >> <log> 2>&1; echo "exit $?" >> <log>   # MRV-R2
 ```
 
 The script (`vb4r.sh`, committed with this record) runs **35 checks**:

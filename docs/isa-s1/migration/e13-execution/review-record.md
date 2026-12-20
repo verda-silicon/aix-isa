@@ -80,3 +80,25 @@ against `bc5ee26`.
 Precondition MRV-2: the four doc files must be committed and `git status --short` empty before VB-1.
 
 **Gate: yes**, once those files are committed and the worktree is clean.
+
+## VB-4-R. Review of the corrective VB-4 preregistration and script (at `7509ced`)
+
+The same reviewer, same limits, read-only; `vb4r.sh` was not run. Its `check()` and `one()` functions were copied
+unchanged into a throwaway repository under the scratchpad to test the failure modes.
+- Every path is a literal quoted argument; `bash -n` passes; no CR characters.
+- A missing file fails all 7 of its checks. An empty file fails `nonempty` and `bytes-equal`. An absent reference
+  blob fails `ref-blob` and `bytes-equal`. An unwritable temporary directory fails `bytes-equal`. `cmp -s` catches
+  byte differences. The hash must match `^[0-9a-f]{64}$`.
+- The expected blobs and SHA-256 values agree at `154e9e3`, `aaa21e95`, `64b5e7d` and HEAD, and the two views at
+  `6783f6a`. `isa_encoding.json` is absent at `6783f6a`.
+- The count of 35 is right and enforced.
+- The non-docs and worktree checks are correct (between the candidate and HEAD only 8 files under
+  `docs/isa-s1/migration/e13-execution/` changed). Limitation: a `git diff` error would read as 0, but only with a bad
+  candidate id or a wrong directory, and either makes the run fail elsewhere.
+- **Findings, neither blocking:**
+  - MRV-R1 (minor): `mktemp` is not checked; record with `ls -d` that the scratchpad exists before the run.
+  - MRV-R2 (minor): the exit status went to the terminal, not to the log.
+  - **Both are addressed in the preregistration's §2 command before the run** (docs only).
+
+**Gate: yes.**
+
