@@ -10,7 +10,7 @@
 | # | Run (UTC) | On | Result | Criterion | Log |
 |---|---|---|---|---|---|
 | VR-1 | 2026-12-20T07:56:43Z | `C` | exit 0. Only the draft export changed. Its delta is exactly the envelope and semantics `specification_revision` E13 → E14 and the `isa_semantics.json` source SHA-256 `87ae68f9…` → `8502cdc5…`. The new export SHA-256 is `c803268101de77500d274a412beb330bae04ab0ef8540aa1bc6baee9c6b2be53` | met | `vr1.log` |
-| VR-2 | 2026-12-20T07:5xZ | `C+1` | exit 0; `166 passed in 3.82s`; no other result class | met | `vr2.log` |
+| VR-2 | 2026-12-20T07:56:57Z | `C+1` | exit 0; `166 passed in 3.82s`; no other result class | met | `vr2.log` |
 | VR-3 | 2026-12-20T07:57:06Z | `C+1` | `make check-gen` exit 0 | met | `vr3.log` |
 | VR-4 | 2026-12-20 | `C+1` | 39 PASS lines and 0 FAIL; `VR-4: PASS`; exit 0. The encoding and the SV/C views are byte-identical to `01f24a3` and `aaa21e95`; the four reviewed inputs are pinned at `C` and at HEAD | met | `vr4.log` |
 
