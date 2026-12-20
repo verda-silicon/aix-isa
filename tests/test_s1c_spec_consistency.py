@@ -173,8 +173,14 @@ def test_e15_fixed48_accuracy_is_informative_and_e5_is_kept():                  
     assert "|y − S̃| ≤ 2^-150 when |S̃| < 2^-126 (subnormal range)" in s9
     assert "If |S̃| ≥ 2^128 − 2^103, y is ±∞ (E5) and no bound applies." in s9
     assert "No bound of the `fixed48` result relative to E1's binary32 sequential sums is stated." in s9
-    assert "tcta commit `701d777`" in s9 and "not with E1" in s9
+    assert "Both sources are in tcta at commit `701d777`" in s9                         # WRV-1
+    assert "reports errors measured against E1's sequential binary32 sums" in s9
+    assert "which does not compute these figures" in s9
+    assert "Against the float64 product of the BF16 operands it asserts" in s9           # WRV-2
+    assert "Against E1's sequential sums it asserts a maximum error no larger than E1's" in s9
+    assert "These figures hold for those data only." in s9
     assert "This specification does not establish that claim." in s9
+    assert "has no traceable content" not in SPEC
     assert "bounded by `2^-23 · 128" not in s9                                         # the superseded statement
     assert SPEC.count("bounded by `2^-23 · 128 · max|A row| · max|B col|` in general") == 2   # E5 record + E15 quote
     assert "| E15 | " in SPEC and "It is **superseded**." in SPEC

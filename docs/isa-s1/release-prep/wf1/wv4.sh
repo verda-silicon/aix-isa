@@ -48,10 +48,10 @@ pin() {  # pin <path> <blob>
     b=$(git rev-parse --verify -q "$ref:$1"); [ -n "$b" ] && [ "$b" = "$2" ]; check "pinned-input:$ref:$1" $? "observed=${b:-ABSENT} expected=$2"
   done
 }
-pin spec/aix-isa-v0.1.md 51313852acfa79cd174fe1100801475884463f3c
+pin spec/aix-isa-v0.1.md be29da4c12c34067784a207254bd565f851f5a91
 pin python/aix_isa/data/isa_semantics.json 9b8e582b46ae740033f2ebf78151adaf5ac66f64
 pin tests/test_s1c_semantics.py 761d723ba9e90ecab79ba533a312a63f3075d723
-pin tests/test_s1c_spec_consistency.py 3ffa6e282d871779b89beb903bfab2515750892c
+pin tests/test_s1c_spec_consistency.py b44cd3f9ba021a1a098ed791e0b0f3e06f977777
 
 one python/aix_isa/data/isa_encoding.json aab12627119ce745aa66f7ab26a3ad73fcae8af9 1db05dbf75b283a7b9b4d0ae13ea4ea85b3b7b9ca32b1aaedf6dff5d84b096c3 153e077c3fd6d09b8ca04a445e635d618ac13de7 aaa21e95c8119733f217e9ca1db709bcc0a041a3
 one generated/aix_isa_pkg.sv 1866249896cbef749972566eda28a3cfd52819da 31bbb21bc5d92f0f4ee615a430961f3b3fb7a1915820a66bb8b6fa4551f9e7b0 153e077c3fd6d09b8ca04a445e635d618ac13de7 aaa21e95c8119733f217e9ca1db709bcc0a041a3
