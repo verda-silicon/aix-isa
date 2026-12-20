@@ -1,0 +1,187 @@
+SCR-26	open_items.TS-3.note	self-definition stated
+SCR-26	open_items.TS-4.note	self-definition stated
+SCR-26	open_items.OD-1.note	self-definition stated
+SCR-26	open_items.OD-2.note	self-definition stated
+SCR-26	open_items.OD-3.note	self-definition stated
+SCR-26	open_items.OD-4.note	self-definition stated
+SCR-26	open_items.TS-2.note	inconsistency with LOAD.3D removed; self-definition stated
+SCR-27	open_items.M-7.kind	question -> contradiction
+SCR-0	open_items.OQ-1	new
+SCR-0	open_items.OQ-2	new
+SCR-0	open_items.OQ-3	new
+SCR-0	open_items.OQ-4	new
+SCR-0	open_items.OQ-5	new
+SCR-0	open_items.XP-1	new
+SCR-9/SCR-21	description	consumer rules; GR-6 content moved here as a modelling convention
+SCR-21	general_rules.GR-1.statement	§2.1 wording
+SCR-21	general_rules.GR-6	removed (modelling principle, not stated by §2.1 / §6.3)
+SCR-1	STORE.2D.src.domain.cases[0]	status established
+SCR-1	STORE.2D.src.slots.cases[0]	status established, basis ['§6.5']
+SCR-1	MMA.acc.domain.cases[0]	status established
+SCR-1	MMA.acc.effect.cases[0]	status established, basis ['§5.4']
+SCR-1	MMA.acc.slots.cases[0]	status established, basis ['§6.5']
+SCR-1	MMA.T.acc.effect.cases[0]	status established, basis ['§5.4']
+SCR-1	MMA.MASKED.acc.effect.cases[0]	status established, basis ['§5.4']
+SCR-1	VSCALE_ACC.acc.slots.cases[0]	status established, basis ['§6.5']
+SCR-1	VCVT.dst.domain.cases[0]	status established
+SCR-1	VCVT.src.effect.cases[0]	status established, basis ['§5.3', '§6.3']
+SCR-2	VSUB.src.extent	established -> unresolved TS-2
+SCR-2	VMUL.src.extent	established -> unresolved TS-2
+SCR-2	VADD.src.extent	established -> unresolved TS-2
+SCR-2	VMAX.src.extent	established -> unresolved TS-2
+SCR-2	VSCALE_ACC.acc.extent	established -> unresolved TS-2
+SCR-2	VEXP2.t.extent	established -> unresolved TS-2
+SCR-2	VEXP2.SUM.t.extent	established -> unresolved TS-2
+SCR-2	VRCP.t.extent	established -> unresolved TS-2
+SCR-2	VLOG2.t.extent	established -> unresolved TS-2
+SCR-2	VSIGMOID.t.extent	established -> unresolved TS-2
+SCR-2	VCOPY.dst.extent	established -> unresolved TS-2
+SCR-3	LOAD.IDX.idx.requires[0].fault	BAD_SHAPE -> null
+SCR-3	STORE.IDX.idx.requires[0].fault	BAD_SHAPE -> null
+SCR-3	STORE.IDX.idx.requires[0].basis	cites §5.1 (the index semantics §5.2 refers to)
+SCR-3	LOAD.IDX.faults	BAD_SHAPE removed
+SCR-3	VCVT.constraints.row0-taller-destination.fault	BAD_SHAPE -> null
+SCR-3	PUSH.constraints.edge-legal.basis	+ §10
+SCR-3	POP.constraints.edge-legal.basis	+ §10
+SCR-3	LOAD.2D.constraints.qualifier-destination.basis	+ §10
+SCR-3	LOAD.3D.constraints.qualifier-destination.basis	+ §10
+SCR-3	LOAD.IDX.constraints.qualifier-destination.basis	+ §10
+SCR-3	STORE.2D.constraints.qualifier-store.basis	+ §10
+SCR-3	STORE.IDX.constraints.qualifier-store.basis	+ §10
+SCR-4	LOAD.IDX.dram.scales	default in-row -> per-qualifier; basis §4, §6.1, Appendix A; M-6 cases kept
+SCR-5	LOAD.2D.dst.extent	established (row0 = col0 = 0) -> unresolved G-4
+SCR-5	STORE.2D.src.extent	established (row0 = col0 = 0) -> unresolved G-4
+SCR-5	LOAD.2D.dst.state.valid_region	established (row0 = col0 = 0) -> unresolved G-4
+SCR-5	LOAD.2D.dram.bytes	established (row0 = col0 = 0) -> unresolved G-4
+SCR-5	STORE.2D.dram.bytes	established (row0 = col0 = 0) -> unresolved G-4
+SCR-6	MMA.acc.extent.cases[0]	established -> unresolved XP-1
+SCR-6	MMA.acc.valid_region.cases[0]	established -> unresolved XP-1
+SCR-6	MMA.MASKED.acc.extent.cases[0]	established -> unresolved OQ-5
+SCR-6	MMA.MASKED.acc.valid_region.cases[0]	established -> unresolved OQ-5
+SCR-6	MMA.constraints.row0-addendum	new described constraint (the addendum, verbatim)
+SCR-7	SETBASE	complete -> contradictory (OQ-1)
+SCR-15	STORE.2D.src.state.p_ready	not-applicable -> unresolved TS-1 (ACC)
+SCR-15	STORE.IDX.src.state.p_ready	not-applicable -> unresolved TS-1 (ACC)
+SCR-15	MMA.a.state.p_ready	not-applicable -> unresolved TS-1 (ACC)
+SCR-15	MMA.T.a.state.p_ready	not-applicable -> unresolved TS-1 (ACC)
+SCR-15	MMA.MASKED.a.state.p_ready	not-applicable -> unresolved TS-1 (ACC)
+SCR-15	MMA.MASKED.mask.state.p_ready	not-applicable -> unresolved TS-1 (ACC)
+SCR-15	VROWMAX.src.state.p_ready	not-applicable -> unresolved TS-1 (ACC)
+SCR-15	VROWSUM.src.state.p_ready	not-applicable -> unresolved TS-1 (ACC)
+SCR-15	VGATE.vec.state.p_ready	not-applicable -> unresolved TS-1 (ACC)
+SCR-15	VCVT.src.state.p_ready	not-applicable -> unresolved TS-1 (ACC)
+SCR-15	VCOPY.src.state.p_ready	not-applicable -> unresolved TS-1 (ACC)
+SCR-15	VTOPK.src.state.p_ready	not-applicable -> unresolved TS-1 (ACC)
+SCR-15	VSEL.a.state.p_ready	not-applicable -> unresolved TS-1 (ACC)
+SCR-15	VSEL.b.state.p_ready	not-applicable -> unresolved TS-1 (ACC)
+SCR-15	VSEL.mask.state.p_ready	not-applicable -> unresolved TS-1 (ACC)
+SCR-15	SEND.src.state.p_ready	not-applicable -> unresolved TS-1 (ACC)
+SCR-16	VEXP2.SUM.dst.state.p_ready	not-applicable -> unresolved OD-3
+SCR-16	RECV.ANY.dst.state.p_ready	not-applicable -> unresolved OD-4
+SCR-8	LOAD.2D.dst.requires	+ kind requirement unresolved TS-4
+SCR-8	LOAD.3D.dst.requires	+ kind requirement unresolved TS-4
+SCR-8	LOAD.IDX.dst.requires	+ kind requirement unresolved TS-4
+SCR-8	STORE.2D.src.requires	+ kind requirement unresolved TS-4
+SCR-8	STORE.IDX.src.requires	+ kind requirement unresolved TS-4
+SCR-8	VSUB.src.requires	+ kind requirement unresolved TS-4
+SCR-8	VSUB.vec.requires	+ kind requirement unresolved TS-4
+SCR-8	VMUL.src.requires	+ kind requirement unresolved TS-4
+SCR-8	VMUL.vec.requires	+ kind requirement unresolved TS-4
+SCR-8	VADD.src.requires	+ kind requirement unresolved TS-4
+SCR-8	VADD.vec.requires	+ kind requirement unresolved TS-4
+SCR-8	VMAX.src.requires	+ kind requirement unresolved TS-4
+SCR-8	VMAX.vec.requires	+ kind requirement unresolved TS-4
+SCR-8	VNEG.src.requires	+ kind requirement unresolved TS-4
+SCR-8	VSCALE_ACC.vec.requires	+ kind requirement unresolved TS-4
+SCR-8	VCOPY.dst.requires	+ kind requirement unresolved TS-4
+SCR-8	VCOPY.src.requires	+ kind requirement unresolved TS-4
+SCR-8	VMASK.vec.requires	+ kind requirement unresolved TS-4
+SCR-8	VEXP2.t.requires	+ kind requirement unresolved TS-4
+SCR-8	VEXP2.vec.requires	+ kind requirement unresolved TS-4
+SCR-8	VEXP2.SUM.t.requires	+ kind requirement unresolved TS-4
+SCR-8	VEXP2.SUM.vec.requires	+ kind requirement unresolved TS-4
+SCR-8	VRCP.t.requires	+ kind requirement unresolved TS-4
+SCR-8	VLOG2.t.requires	+ kind requirement unresolved TS-4
+SCR-8	VSIGMOID.t.requires	+ kind requirement unresolved TS-4
+SCR-8	VSEL.dst.requires	+ kind requirement unresolved TS-4
+SCR-8	VSEL.a.requires	+ kind requirement unresolved TS-4
+SCR-8	VSEL.b.requires	+ kind requirement unresolved TS-4
+SCR-8	VSEL.mask.requires	+ kind requirement unresolved TS-4
+SCR-8	SEND.src.requires	+ kind requirement unresolved TS-4
+SCR-8	RECV.dst.requires	+ kind requirement unresolved TS-4
+SCR-34	MMA.a.extent	established operand-valid -> unresolved OQ-4
+SCR-34	MMA.b.extent	established operand-valid -> unresolved OQ-4
+SCR-34	MMA.T.a.extent	established operand-valid -> unresolved OQ-4
+SCR-34	MMA.T.b.extent	established operand-valid -> unresolved OQ-4
+SCR-34	MMA.MASKED.a.extent	established operand-valid -> unresolved OQ-4
+SCR-34	MMA.MASKED.b.extent	established operand-valid -> unresolved OQ-4
+SCR-34	MMA.MASKED.mask.extent	established operand-valid -> unresolved OQ-4
+SCR-34	VROWSUM.src.extent	established operand-valid -> unresolved OQ-4
+SCR-34	VSUB.vec.extent	established operand-valid -> unresolved OQ-4
+SCR-34	VMUL.vec.extent	established operand-valid -> unresolved OQ-4
+SCR-34	VADD.vec.extent	established operand-valid -> unresolved OQ-4
+SCR-34	VMAX.vec.extent	established operand-valid -> unresolved OQ-4
+SCR-34	VSCALE_ACC.vec.extent	established operand-valid -> unresolved OQ-4
+SCR-34	VGATE.vec.extent	established operand-valid -> unresolved OQ-4
+SCR-34	VCVT.src.extent	established operand-valid -> unresolved OQ-4
+SCR-34	VCOPY.src.extent	established operand-valid -> unresolved OQ-4
+SCR-34	VEXP2.vec.extent	established operand-valid -> unresolved OQ-4
+SCR-34	VEXP2.SUM.vec.extent	established operand-valid -> unresolved OQ-4
+SCR-34	VTOPK.src.extent	established operand-valid -> unresolved OQ-4
+SCR-34	VCOUNT.idx.extent	established operand-valid -> unresolved OQ-4
+SCR-34	VSEL.a.extent	established operand-valid -> unresolved OQ-4
+SCR-34	VSEL.b.extent	established operand-valid -> unresolved OQ-4
+SCR-34	VSEL.mask.extent	established operand-valid -> unresolved OQ-4
+SCR-17	VMASK.acc.effect.default	read-write -> write (§5.3: write −inf per mask)
+SCR-22	LOOP.constraints.loop-depth.statement	§5.7 wording only
+SCR-35	LOOP	complete -> partial (OQ-3)
+SCR-23	VCVT.constraints.inplace-same-tile	established -> unresolved OQ-2
+SCR-24	VFILL.dram	established -> unresolved AT-7
+SCR-25	PUSH.dram.basis	§1, §5 -> §8.6.4
+SCR-25	POP.dram.basis	§1, §5 -> §8.6.4
+SCR-25	MMA.dram.basis	§1, §5 -> §8.6.4
+SCR-25	MMA.T.dram.basis	§1, §5 -> §8.6.4
+SCR-25	MMA.MASKED.dram.basis	§1, §5 -> §8.6.4
+SCR-25	VROWMAX.dram.basis	§1, §5 -> §8.6.4
+SCR-25	VROWSUM.dram.basis	§1, §5 -> §8.6.4
+SCR-25	VSUB.dram.basis	§1, §5 -> §8.6.4
+SCR-25	VMUL.dram.basis	§1, §5 -> §8.6.4
+SCR-25	VADD.dram.basis	§1, §5 -> §8.6.4
+SCR-25	VMAX.dram.basis	§1, §5 -> §8.6.4
+SCR-25	VNEG.dram.basis	§1, §5 -> §8.6.4
+SCR-25	VSCALE_ACC.dram.basis	§1, §5 -> §8.6.4
+SCR-25	VGATE.dram.basis	§1, §5 -> §8.6.4
+SCR-25	VCVT.dram.basis	§1, §5 -> §8.6.4
+SCR-25	VCOPY.dram.basis	§1, §5 -> §8.6.4
+SCR-25	VMASK.dram.basis	§1, §5 -> §8.6.4
+SCR-25	VEXP2.dram.basis	§1, §5 -> §8.6.4
+SCR-25	VEXP2.SUM.dram.basis	§1, §5 -> §8.6.4
+SCR-25	VRCP.dram.basis	§1, §5 -> §8.6.4
+SCR-25	VLOG2.dram.basis	§1, §5 -> §8.6.4
+SCR-25	VSIGMOID.dram.basis	§1, §5 -> §8.6.4
+SCR-25	VTOPK.dram.basis	§1, §5 -> §8.6.4
+SCR-25	VCOUNT.dram.basis	§1, §5 -> §8.6.4
+SCR-25	VSEL.dram.basis	§1, §5 -> §8.6.4
+SCR-25	LOOP.dram.basis	§1, §5 -> §8.6.4
+SCR-25	ENDLOOP.dram.basis	§1, §5 -> §8.6.4
+SCR-25	FINISH.dram.basis	§1, §5 -> §8.6.4
+SCR-25	SETSCALE.dram.basis	§1, §5 -> §8.6.4
+SCR-25	SETBASE.dram.basis	§1, §5 -> §8.6.4
+SCR-25	SETMASK.dram.basis	§1, §5 -> §8.6.4
+SCR-27	VTOPK.src.domain	established ACC -> contradictory M-7; record contradictory
+SCR-20	MMA.constraints.k-max-fixed48.basis	+ E5 (defines acc_mode)
+SCR-20	MMA.T.constraints.k-max-fixed48.basis	+ E5 (defines acc_mode)
+SCR-20	MMA.MASKED.constraints.k-max-fixed48.basis	+ E5 (defines acc_mode)
+SCR-28	VEXP2.numerics	clause reference ['§5.3', '§9']
+SCR-28	VRCP.numerics	clause reference ['§5.3', '§9']
+SCR-28	VLOG2.numerics	clause reference ['§5.3', '§9']
+SCR-28	VSIGMOID.numerics	clause reference ['§5.3', '§9']
+SCR-28	VEXP2.SUM.numerics	clause reference ['§5.3', '§9', 'E1']
+SCR-28	VROWSUM.numerics	clause reference ['E1']
+SCR-28	LOAD.2D.numerics	clause reference ['§4', '§9']
+SCR-28	LOAD.3D.numerics	clause reference ['§4', '§9']
+SCR-28	LOAD.IDX.numerics	clause reference ['§4', '§9']
+SCR-28	STORE.2D.numerics	clause reference ['§4']
+SCR-28	STORE.IDX.numerics	clause reference ['§4']
+SCR-28	VCVT.numerics	clause reference ['§5.3', '§6.3']
+SCR-28	VROWMAX.element_semantics	E6 tie rule (an E9 omission)

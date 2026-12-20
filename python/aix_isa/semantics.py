@@ -1,7 +1,9 @@
 """Draft compiler-independent semantic metadata (ISA-S1 S1-c) and its export envelope (S1-D5). Standard library only.
 
     load_semantics_source(path=None) -> dict        data/isa_semantics.json, schema-validated and cross-checked
-    access_summary(sem) -> dict                     (queue -> reads / writes) derived from ESTABLISHED operand domains
+    access_summary(sem) -> dict                     (queue -> reads / writes): union of ESTABLISHED domains by ESTABLISHED
+                                                    data effect; a may-summary compared with §1 / §2.2, not an ordering
+                                                    classification (see metadata.schema.json $defs.access_summary)
     build_export() -> dict                          the export envelope
     export_text() -> str                            deterministic serialization (sorted keys, ASCII, one trailing newline)
     read_export(text, ...) -> dict                  parse, version policy, schema validation of an export
@@ -20,10 +22,10 @@ from .model import QUEUE_OF
 
 SEMANTICS_SOURCE = "isa_semantics.json"
 SCHEMA_FILE = "metadata.schema.json"
-SCHEMA_VERSION = "0.1.0"
+SCHEMA_VERSION = "0.2.0"
 SCHEMA_STATUS = "draft"
 EXPORT_FORMAT = "aix-isa-metadata"
-ISA_VERSION = "0.1.0"
+ISA_VERSION = S.load_encoding_source()["isa_version"]     # one statement of the ISA version (RVF-29)
 
 
 class MetadataError(ValueError):
@@ -127,6 +129,8 @@ def cross_check(sem: dict) -> None:
     open_ids = set(sem["open_items"])
     faults = set(sem["fault_classes"])
     for path, node in _walk(sem):
+        if isinstance(node, dict) and "when" in node and "status" not in node:
+            errs.append(f"{path}: a conditional alternative without a status")
         if isinstance(node, dict) and "status" in node:
             st = node["status"]
             if st == "established" and not node.get("basis"):
@@ -172,11 +176,14 @@ def cross_check(sem: dict) -> None:
         for f in rec["faults"]:
             if f not in faults:
                 errs.append(f"{op}: unknown fault {f!r}")
+        attributed = [c["fault"] for c in rec["constraints"]] + [q["fault"] for o in rec["operands"] for q in o["requires"]]
+        for f in attributed:
+            if f is not None and f not in rec["faults"]:
+                errs.append(f"{op}: fault {f!r} attributed by a constraint or requirement but not in the record's faults")
         referenced = {o for _, n in _walk(rec) if isinstance(n, dict) and isinstance(n.get("open"), list) for o in n["open"]}
         if not referenced <= set(rec["open"]):
             errs.append(f"{op}: open items {sorted(referenced - set(rec['open']))} used but not declared")
-        statuses = {n["status"] for _, n in _walk(rec) if isinstance(n, dict) and "status" in n} | \
-                   {n["status"] for _, n in _walk(rec) if isinstance(n, dict) and "when" in n and "status" in n}
+        statuses = {n["status"] for _, n in _walk(rec) if isinstance(n, dict) and "status" in n}
         comp = rec["completeness"]
         if comp == "complete" and statuses & {"unresolved", "contradictory"}:
             errs.append(f"{op}: complete, but holds unresolved or contradictory facts")
@@ -203,7 +210,7 @@ def _effects(fact: dict) -> set:
     out = set()
     if fact["status"] != "established":
         return out
-    vals = [fact.get("default")] + [c.get("effect") for c in fact.get("cases", []) if c.get("status", "established") == "established"]
+    vals = [fact.get("default")] + [c.get("effect") for c in fact.get("cases", []) if c["status"] == "established"]
     for v in vals:
         if v in ("read", "read-write"):
             out.add("read")
@@ -217,13 +224,17 @@ def _domain(fact: dict) -> set:
         return set()
     out = set(fact.get("scratchpads", []))
     for c in fact.get("cases", []):
-        if c.get("status", "established") == "established":
+        if c["status"] == "established":
             out |= set(c.get("scratchpads", []))
     return out
 
 
 def access_summary(sem: dict) -> dict:
-    """Queue-level (reads, writes) per queue, from ESTABLISHED domains and effects only (S1-D3)."""
+    """Per queue, the union over established alternatives of established domains, by established data effect (S1-D3).
+
+    A may-summary of data effects over domains, compared with the permission tables of §1 and §2.2. It is not an
+    ordering classification (§8.2, §8.4 and E4 apply to operand references) and not a per-instance access set.
+    """
     out = {q.value: {"reads": set(), "writes": set()} for q in set(QUEUE_OF.values())}
     for op, rec in sem["instructions"].items():
         q = QUEUE_OF.get(op)
@@ -275,7 +286,11 @@ def _semver(s: str) -> tuple:
 
 
 def check_version(doc_version: str, supported: str = SCHEMA_VERSION, allow_newer_minor: bool = False) -> str:
-    """The compatibility policy (docs/isa-s1/metadata-versioning.md). Returns 'exact', 'older-minor' or 'newer-minor'."""
+    """The compatibility policy (docs/isa-s1/s1c-corrective/README.md §4). Returns 'exact', 'older-minor' or 'newer-minor'.
+
+    0.x: any minor change is breaking and never accepted; a patch is editorial. From 1.0: an older minor is read; a newer
+    minor is read only with allow_newer_minor, which tolerates unknown members but not unknown enum values.
+    """
     d, s = _semver(doc_version), _semver(supported)
     if d[0] != s[0]:
         raise MetadataError(f"unsupported schema major {d[0]} (reader supports {s[0]})")
@@ -289,7 +304,8 @@ def check_version(doc_version: str, supported: str = SCHEMA_VERSION, allow_newer
 
 
 def read_export(text: str, supported: str = SCHEMA_VERSION, allow_newer_minor: bool = False) -> dict:
-    """Parse and validate an export. Rejects malformed JSON, wrong format, unsupported versions, schema violations."""
+    """Parse and validate an export. Rejects malformed JSON, wrong format, unsupported versions, schema violations,
+    and an `encoding` member that is not a structurally valid encoding source (S.validate_encoding_source)."""
     try:
         doc = S.parse_json(text.encode("utf-8") if isinstance(text, str) else text, "metadata export")
     except S.SourceError as e:
@@ -299,6 +315,10 @@ def read_export(text: str, supported: str = SCHEMA_VERSION, allow_newer_minor: b
     mode = check_version(doc.get("schema_version"), supported, allow_newer_minor)
     schema = load_schema()
     schema_validate(doc, schema, schema, "$", allow_unknown=(mode == "newer-minor"))
+    try:
+        S.validate_encoding_source(doc["encoding"])
+    except (S.SourceError, KeyError, TypeError, AttributeError, ValueError) as e:
+        raise MetadataError(f"$.encoding: not a valid encoding source ({e})") from None
     return doc
 
 

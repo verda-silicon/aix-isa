@@ -55,6 +55,18 @@ def _doc():
     ("bad_clause_reference", lambda d: d["semantics"]["instructions"]["MMA"].__setitem__("basis", ["section 5"])),
     ("unknown_instruction_member", lambda d: d["semantics"]["instructions"]["MMA"].__setitem__("latency", 3)),
     ("derived_member", lambda d: d["derived"].__setitem__("schedule", {})),
+    # S1-c corrective (SCR-10, SCR-1, SCR-30): closed vocabularies, a status on every case, a valid encoding member
+    ("open_effect_vocabulary", lambda d: d["semantics"]["instructions"]["MMA"]["operands"][0]["effect"].__setitem__(
+        "default", "writes")),
+    ("open_extent_vocabulary", lambda d: d["semantics"]["instructions"]["VNEG"]["operands"][0]["extent"].__setitem__(
+        "default", "everything")),
+    ("open_p_ready_vocabulary", lambda d: d["semantics"]["instructions"]["VCVT"]["operands"][0]["state"]["p_ready"][
+        "cases"][0].__setitem__("default", "maybe")),
+    ("open_dram_vocabulary", lambda d: d["semantics"]["instructions"]["LOAD.2D"]["dram"]["scales"].__setitem__(
+        "default", "inline")),
+    ("case_without_status", lambda d: d["semantics"]["instructions"]["MMA"]["operands"][0]["effect"]["cases"][0].pop(
+        "status")),
+    ("bad_encoding_member", lambda d: d["encoding"].__setitem__("format", "x")),
 ])
 def test_malformed_exports_are_rejected(name, mutate):
     d = _doc()
@@ -70,8 +82,9 @@ def test_malformed_json_is_rejected():
 
 
 @pytest.mark.parametrize("version,allow,ok", [
-    ("0.1.0", False, True), ("0.1.7", False, True),          # patch: editorial, accepted
-    ("0.2.0", False, False), ("0.2.0", True, False),         # 0.x minors are breaking: never accepted
+    ("0.2.0", False, True), ("0.2.7", False, True),          # patch: editorial, accepted
+    ("0.3.0", False, False), ("0.3.0", True, False),         # 0.x minors are breaking: never accepted
+    ("0.1.0", False, False),                                 # nor an older 0.x minor (schema 0.1.0 -> 0.2.0, SCR-10)
     ("1.0.0", False, False), ("x.y", False, False),
 ])
 def test_version_policy_for_the_draft_reader(version, allow, ok):
@@ -109,6 +122,11 @@ def _broken(fn):
     ("partial_with_contradiction", lambda s: s["instructions"]["STORE.IDX"].__setitem__("completeness", "partial")),
     ("record_missing", lambda s: s["instructions"].pop("VSEL")),
     ("unknown_fault", lambda s: s["instructions"]["LOAD.2D"]["faults"].append("OOPS")),
+    ("case_without_status", lambda s: s["instructions"]["MMA"]["operands"][0]["effect"]["cases"][0].pop("status")),
+    ("constraint_fault_not_in_record", lambda s: s["instructions"]["VCVT"]["constraints"][1].__setitem__(
+        "fault", "BAD_SHAPE")),
+    ("requirement_fault_not_in_record", lambda s: s["instructions"]["STORE.IDX"]["operands"][1]["requires"][0].__setitem__(
+        "fault", "BAD_SHAPE")),
 ])
 def test_cross_check_rejects_inconsistent_sources(name, mutate):
     with pytest.raises(M.MetadataError):
@@ -121,26 +139,36 @@ def _statuses(rec):
             yield n
 
 
+def _operand(op, name):
+    return next(o for o in SEM["instructions"][op]["operands"] if o["name"] == name)
+
+
 def test_nothing_about_vfill_is_established():
     rec = SEM["instructions"]["VFILL"]
     assert rec["completeness"] == "encoded-undocumented"
-    assert {n["status"] for n in _statuses(rec["operands"])} <= {"unresolved", "not-applicable"}
+    assert {n["status"] for n in _statuses(rec)} <= {"unresolved", "not-applicable"}      # the whole record, DRAM included
     assert all(n["status"] != "established" for n in (rec["operands"][0][k] for k in ("domain", "effect", "extent")))
+    assert rec["dram"] == {"class": "none", "status": "unresolved", "open": ["AT-7"]}
 
 
 def test_contradictions_are_explicit_and_exactly_the_recorded_ones():
     kinds = {k: v["kind"] for k, v in SEM["open_items"].items()}
-    assert sorted(k for k, v in kinds.items() if v == "contradiction") == ["M-1", "M-2", "M-3", "M-4", "M-5", "M-6", "Q-1"]
+    assert sorted(k for k, v in kinds.items() if v == "contradiction") == [
+        "M-1", "M-2", "M-3", "M-4", "M-5", "M-6", "M-7", "OQ-1", "Q-1"]                   # M-7, OQ-1: SCR-27, SCR-7
     contradictory_ops = sorted(op for op, r in SEM["instructions"].items() if r["completeness"] == "contradictory")
-    assert contradictory_ops == ["LOAD.IDX", "RECV.ANY", "SEND", "STORE.IDX", "VMASK"]
+    assert contradictory_ops == ["LOAD.IDX", "RECV.ANY", "SEND", "SETBASE", "STORE.IDX", "VMASK", "VTOPK"]
 
 
 def test_incomplete_addressing_is_preserved():
+    # SCR-5: E9 leaves the meaning of row0 / col0 unspecified whatever their value, zero included (G-4)
     ins = SEM["instructions"]
-    assert ins["LOAD.3D"]["dram"]["bytes"]["status"] == "unresolved"
-    for op in ("LOAD.2D", "STORE.2D"):
-        cases = ins[op]["dram"]["bytes"]["cases"]
-        assert {c["when"][0]["field"] for c in cases if c["status"] == "unresolved"} == {"row0", "col0"}
+    for op in ("LOAD.2D", "LOAD.3D", "STORE.2D"):
+        b = ins[op]["dram"]["bytes"]
+        assert b["status"] == "unresolved" and b["open"] == ["G-4"] and "default" not in b and "cases" not in b
+    for op, name in (("LOAD.2D", "dst"), ("LOAD.3D", "dst"), ("STORE.2D", "src")):
+        assert _operand(op, name)["extent"] == {"status": "unresolved", "open": ["G-4"]}
+    for op in ("LOAD.2D", "LOAD.3D"):
+        assert _operand(op, "dst")["state"]["valid_region"] == {"status": "unresolved", "open": ["G-4"]}
 
 
 def test_tile_state_effects_are_separate_from_data_effects():
@@ -158,3 +186,79 @@ def test_no_compiler_or_mlir_policy_terms_in_the_metadata():
     text = M.export_text().lower()
     for term in ("mlir", "dialect", "tiling", "bufferiz", "schedul", "pipelin", "allocat", "tilelang", "tvm"):
         assert term not in text, term
+
+
+# ---------------------------------------------------------------- S1-c corrective revision against E9 (SCR-n)
+
+def test_every_conditional_alternative_states_its_status():                     # SCR-1 (RVF-1)
+    for path, n in M._walk(SEM):
+        if isinstance(n, dict) and "when" in n:
+            assert "status" in n, path
+
+
+def test_access_summary_is_labelled_as_a_may_summary_of_data_effects():         # SCR-9 (RVF-9, SC-4)
+    desc = M.load_schema()["$defs"]["access_summary"]["description"]
+    assert "union" in desc and "data effects" in desc and "not an ordering classification" in desc
+    assert "not an" in M.access_summary.__doc__ and "ordering" in M.access_summary.__doc__
+
+
+def test_the_export_states_the_consumer_rules():                                # SCR-9 (SC-1, SC-7)
+    desc = M.build_export()["semantics"]["description"]
+    assert "only an established fact" in desc and "never permission" in desc and "a complete record included" in desc
+
+
+def test_no_extent_is_established_beyond_its_clause():                          # SCR-2, SCR-5, SCR-34
+    for op, name in (("VSUB", "src"), ("VMUL", "src"), ("VADD", "src"), ("VMAX", "src"), ("VSCALE_ACC", "acc"),
+                     ("VEXP2", "t"), ("VEXP2.SUM", "t"), ("VRCP", "t"), ("VLOG2", "t"), ("VSIGMOID", "t"), ("VCOPY", "dst")):
+        assert _operand(op, name)["extent"] == {"status": "unresolved", "open": ["TS-2"]}, op
+    established = {(op, o["name"]): o["extent"]["default"] for op, r in SEM["instructions"].items() for o in r["operands"]
+                   if o["extent"]["status"] == "established"}
+    assert established == {("LOAD.IDX", "dst"): "index-rows", ("LOAD.IDX", "idx"): "index-entries",
+                           ("STORE.IDX", "idx"): "index-entries", ("VNEG", "src"): "operand-valid",
+                           ("VROWMAX", "src"): "operand-valid"}
+
+
+def test_no_fault_is_attributed_without_a_clause():                             # SCR-3 (RVF-3)
+    ins = SEM["instructions"]
+    for op in ("LOAD.IDX", "STORE.IDX"):
+        assert _operand(op, "idx")["requires"][0]["fault"] is None
+    assert "BAD_SHAPE" not in ins["LOAD.IDX"]["faults"]
+    assert next(c for c in ins["VCVT"]["constraints"] if c["id"] == "row0-taller-destination")["fault"] is None
+    bad_shape = {(op, c["id"]) for op, r in ins.items() for c in r["constraints"] if c["fault"] == "BAD_SHAPE"} | \
+                {(op, o["name"]) for op, r in ins.items() for o in r["operands"] for q in o["requires"] if q["fault"] == "BAD_SHAPE"}
+    assert bad_shape == {(op, k) for op in ("MMA", "MMA.T", "MMA.MASKED") for k in ("k-nonzero", "k-max-fixed48")}
+
+
+def test_load_idx_scales_follow_the_qualifier():                                # SCR-4 (RVF-4)
+    s = SEM["instructions"]["LOAD.IDX"]["dram"]["scales"]
+    assert s["status"] == "established" and s["default"] == "per-qualifier" and "§4" in s["basis"]
+    assert [(c["when"], c["status"], c["open"]) for c in s["cases"]] == [
+        ([{"field": "region.dtype", "eq": "f8.b32"}], "contradictory", ["M-6"]),
+        ([{"field": "region.dtype", "eq": "f4.b32"}], "contradictory", ["M-6"])]
+
+
+def test_every_vec_capable_operand_has_a_kind_requirement():                    # SCR-8 (RVF-8)
+    for op, r in SEM["instructions"].items():
+        for o in r["operands"]:
+            d = o["domain"]
+            sps = set(d.get("scratchpads", [])) | {s for c in d.get("cases", []) if c["status"] == "established"
+                                                   for s in c.get("scratchpads", [])}
+            if d["status"] == "established" and "VEC" in sps:
+                assert any(q["attribute"] in ("kind-row", "kind-2d") for q in o["requires"]), (op, o["name"])
+
+
+def test_mma_row0_is_not_established_by_a_predicate():                          # SCR-6 (RVF-6)
+    for op, item in (("MMA", "XP-1"), ("MMA.MASKED", "OQ-5")):
+        acc = _operand(op, "acc")
+        for sub in (acc["extent"], acc["state"]["valid_region"]):
+            assert sub["cases"] == [{"when": [{"field": "row0", "ne": 0}], "status": "unresolved", "open": [item]}]
+    add = next(c for c in SEM["instructions"]["MMA"]["constraints"] if c["id"] == "row0-addendum")
+    assert add["kind"] == "described" and add["checkable"] is False and add["fault"] is None and add["basis"] == ["§5.4"]
+
+
+def test_records_with_unspecified_cases_are_not_complete():                     # SCR-7, SCR-35 (RVF-7, RVF-35)
+    ins = SEM["instructions"]
+    assert ins["LOOP"]["completeness"] == "partial" and ins["LOOP"]["open"] == ["OQ-3"]
+    assert ins["SETBASE"]["completeness"] == "contradictory" and ins["SETBASE"]["open"] == ["OQ-1"]
+    assert sorted(op for op, r in ins.items() if r["completeness"] == "complete") == [
+        "ENDLOOP", "FINISH", "POP", "PUSH", "SETMASK", "SETSCALE"]

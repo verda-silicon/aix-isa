@@ -2,8 +2,8 @@
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "aix-isa-metadata.schema.json",
  "title": "AIX ISA metadata export (draft)",
- "description": "Schema of the compiler-independent AIX ISA metadata export (ISA-S1 S1-c, S1-D5). DRAFT: not frozen. Validated in aix_isa by a standard-library implementation of the JSON Schema subset this file uses: type, enum, const, required, properties, additionalProperties, items, minItems, minimum, pattern, anyOf, $ref to #/$defs.",
- "x-schema-version": "0.1.0",
+ "description": "Schema of the compiler-independent AIX ISA metadata export (ISA-S1 S1-c, S1-D5). DRAFT: not frozen. Validated in aix_isa by a standard-library implementation of the JSON Schema subset this file uses: type, enum, const, required, properties, additionalProperties, items, minItems, minimum, pattern, anyOf, $ref to #/$defs. Schema 0.2.0 (S1-c corrective revision): every case carries a status; the effect, extent, valid-region, P-ready and DRAM vocabularies are closed; derived.access_summary is labelled.",
+ "x-schema-version": "0.2.0",
  "type": "object",
  "additionalProperties": false,
  "required": [
@@ -76,7 +76,8 @@
     "access_summary": {
      "$ref": "#/$defs/access_summary"
     }
-   }
+   },
+   "description": "Views derived from the sources; see $defs.access_summary."
   }
  },
  "$defs": {
@@ -84,7 +85,7 @@
    "type": "array",
    "items": {
     "type": "string",
-    "pattern": "^(§[0-9]+(\\.[0-9]+)*|E[0-9]+|Appendix [A-Z])$"
+    "pattern": "^(\u00a7[0-9]+(\\.[0-9]+)*|E[0-9]+|Appendix [A-Z])$"
    }
   },
   "openref": {
@@ -225,7 +226,8 @@
      },
      "additionalProperties": false
     }
-   ]
+   ],
+   "description": "A bounded predicate atom. 'field' names an encoded field of the instruction (\u00a712), or 'region.dtype', the dtype code of the instruction's region descriptor (\u00a712 descriptor table); the latter is a descriptor-table value, not an instruction field. A field atom is evaluated on the value the instruction executes with: for a loop-variant field (\u00a75.7, \u00a712 extension words) that is the effective value at dispatch, which a static reader may be unable to determine; such a reader treats every alternative as possible. 'operand ... in' and 'operand_in' test the scratchpad code of a tile reference, which no loop increment changes. 'device' names a device-configuration property that a cited clause defines: 'acc_mode' is the accumulation format of \u00a79 and E5. No atom refers to a valid region or to a quantity derived from one."
   },
   "when": {
    "type": "array",
@@ -275,7 +277,8 @@
   "case": {
    "type": "object",
    "required": [
-    "when"
+    "when",
+    "status"
    ],
    "additionalProperties": false,
    "properties": {
@@ -308,7 +311,8 @@
      "type": "integer",
      "minimum": 1
     }
-   }
+   },
+   "description": "A conditional alternative of a fact. Cases are evaluated in order and the first whose 'when' holds applies; the fact's own default applies when none holds. Every case states its status; a case is never assumed established."
   },
   "fact": {
    "type": "object",
@@ -391,7 +395,8 @@
      "type": [
       "string",
       "null"
-     ]
+     ],
+     "description": "The fault code the cited clause attributes to a violation; null when no clause attributes one. Null does not assert that no fault is raised."
     },
     "status": {
      "$ref": "#/$defs/status"
@@ -444,10 +449,10 @@
      "$ref": "#/$defs/fact"
     },
     "effect": {
-     "$ref": "#/$defs/fact"
+     "$ref": "#/$defs/effect_fact"
     },
     "extent": {
-     "$ref": "#/$defs/fact"
+     "$ref": "#/$defs/extent_fact"
     },
     "slots": {
      "$ref": "#/$defs/fact"
@@ -467,10 +472,10 @@
      "additionalProperties": false,
      "properties": {
       "valid_region": {
-       "$ref": "#/$defs/fact"
+       "$ref": "#/$defs/valid_region_fact"
       },
       "p_ready": {
-       "$ref": "#/$defs/fact"
+       "$ref": "#/$defs/p_ready_fact"
       }
      }
     }
@@ -504,10 +509,10 @@
      "type": "string"
     },
     "bytes": {
-     "$ref": "#/$defs/fact"
+     "$ref": "#/$defs/dram_bytes_fact"
     },
     "scales": {
-     "$ref": "#/$defs/fact"
+     "$ref": "#/$defs/dram_scales_fact"
     },
     "status": {
      "$ref": "#/$defs/status"
@@ -657,7 +662,8 @@
      "type": [
       "string",
       "null"
-     ]
+     ],
+     "description": "The fault code the cited clause attributes to a violation; null when no clause attributes one. Null does not assert that no fault is raised."
     },
     "status": {
      "$ref": "#/$defs/status"
@@ -703,7 +709,8 @@
       "partial",
       "contradictory",
       "encoded-undocumented"
-     ]
+     ],
+     "description": "complete: no unresolved or contradictory fact among those recorded; not a claim that the instruction is fully specified. partial: at least one unresolved fact, none contradictory. contradictory: at least one contradictory fact. encoded-undocumented: encoded, with semantics the specification does not give. In every class, an absent fact, constraint, requirement or fault is not permission."
     },
     "v1": {
      "enum": [
@@ -961,6 +968,407 @@
        ]
       }
      }
+    }
+   },
+   "description": "Derived, not a source fact. Per queue, the union over every established alternative (a fact's default and its established cases) of the scratchpads in established operand domains, split by the established data effect (read, write). It is a may-summary of data effects over domains, compared with the E9 permission tables of \u00a71 and \u00a72.2. It is not an ordering classification: the token obligations and checks of \u00a78.2 and \u00a78.4 apply to operand references (E4), and this summary does not represent them. It does not state what any single instruction instance accesses."
+  },
+  "effect_value": {
+   "description": "Data effect of an operand on tile elements: read, write, or both.",
+   "enum": [
+    "read",
+    "write",
+    "read-write"
+   ]
+  },
+  "extent_value": {
+   "description": "Elements accessed. operand-valid: the operand's valid region; valid-fields: the region given by the instruction's rows_valid / cols_valid fields; source-valid: the valid region of the source operand; rows-at-row0: rows starting at row0 of a taller destination; index-rows: the rows selected by the index operand (\u00a76.1); index-entries: the entries of the index operand that the instruction reads (\u00a76.1).",
+   "enum": [
+    "operand-valid",
+    "valid-fields",
+    "source-valid",
+    "rows-at-row0",
+    "index-rows",
+    "index-entries"
+   ]
+  },
+  "p_ready_value": {
+   "description": "Effect on the P-ready attribute (\u00a76.3): set, clear, or not-applicable (the operand has no P-ready attribute in that case).",
+   "enum": [
+    "set",
+    "clear",
+    "not-applicable"
+   ]
+  },
+  "region_rule": {
+   "type": "object",
+   "required": [
+    "rule"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "rule": {
+     "enum": [
+      "replace",
+      "preserve",
+      "union-rows"
+     ]
+    },
+    "from": {
+     "enum": [
+      "fields"
+     ]
+    },
+    "at": {
+     "enum": [
+      "row0"
+     ]
+    }
+   }
+  },
+  "dram_bytes_value": {
+   "description": "DRAM bytes accessed: valid-fields (the block the rows_valid / cols_valid fields bound) or index-rows (the rows the indices select).",
+   "enum": [
+    "valid-fields",
+    "index-rows"
+   ]
+  },
+  "dram_scales_value": {
+   "description": "Where scale bytes come from: per-qualifier (as \u00a74 and Appendix A define for the qualifier) or in-row (inside the gathered row, \u00a76.1).",
+   "enum": [
+    "per-qualifier",
+    "in-row"
+   ]
+  },
+  "effect_case": {
+   "type": "object",
+   "required": [
+    "when",
+    "status"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "when": {
+     "$ref": "#/$defs/when"
+    },
+    "status": {
+     "$ref": "#/$defs/status"
+    },
+    "basis": {
+     "$ref": "#/$defs/basis"
+    },
+    "open": {
+     "$ref": "#/$defs/openref"
+    },
+    "effect": {
+     "$ref": "#/$defs/effect_value"
+    }
+   }
+  },
+  "effect_fact": {
+   "type": "object",
+   "required": [
+    "status"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "status": {
+     "$ref": "#/$defs/status"
+    },
+    "basis": {
+     "$ref": "#/$defs/basis"
+    },
+    "open": {
+     "$ref": "#/$defs/openref"
+    },
+    "cases": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/effect_case"
+     }
+    },
+    "note": {
+     "type": "string"
+    },
+    "default": {
+     "$ref": "#/$defs/effect_value"
+    }
+   }
+  },
+  "extent_case": {
+   "type": "object",
+   "required": [
+    "when",
+    "status"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "when": {
+     "$ref": "#/$defs/when"
+    },
+    "status": {
+     "$ref": "#/$defs/status"
+    },
+    "basis": {
+     "$ref": "#/$defs/basis"
+    },
+    "open": {
+     "$ref": "#/$defs/openref"
+    },
+    "default": {
+     "$ref": "#/$defs/extent_value"
+    }
+   }
+  },
+  "extent_fact": {
+   "type": "object",
+   "required": [
+    "status"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "status": {
+     "$ref": "#/$defs/status"
+    },
+    "basis": {
+     "$ref": "#/$defs/basis"
+    },
+    "open": {
+     "$ref": "#/$defs/openref"
+    },
+    "cases": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/extent_case"
+     }
+    },
+    "note": {
+     "type": "string"
+    },
+    "default": {
+     "$ref": "#/$defs/extent_value"
+    }
+   }
+  },
+  "valid_region_case": {
+   "type": "object",
+   "required": [
+    "when",
+    "status"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "when": {
+     "$ref": "#/$defs/when"
+    },
+    "status": {
+     "$ref": "#/$defs/status"
+    },
+    "basis": {
+     "$ref": "#/$defs/basis"
+    },
+    "open": {
+     "$ref": "#/$defs/openref"
+    },
+    "default": {
+     "$ref": "#/$defs/region_rule"
+    }
+   }
+  },
+  "valid_region_fact": {
+   "type": "object",
+   "required": [
+    "status"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "status": {
+     "$ref": "#/$defs/status"
+    },
+    "basis": {
+     "$ref": "#/$defs/basis"
+    },
+    "open": {
+     "$ref": "#/$defs/openref"
+    },
+    "cases": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/valid_region_case"
+     }
+    },
+    "note": {
+     "type": "string"
+    },
+    "default": {
+     "$ref": "#/$defs/region_rule"
+    }
+   }
+  },
+  "p_ready_case": {
+   "type": "object",
+   "required": [
+    "when",
+    "status"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "when": {
+     "$ref": "#/$defs/when"
+    },
+    "status": {
+     "$ref": "#/$defs/status"
+    },
+    "basis": {
+     "$ref": "#/$defs/basis"
+    },
+    "open": {
+     "$ref": "#/$defs/openref"
+    },
+    "default": {
+     "$ref": "#/$defs/p_ready_value"
+    }
+   }
+  },
+  "p_ready_fact": {
+   "type": "object",
+   "required": [
+    "status"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "status": {
+     "$ref": "#/$defs/status"
+    },
+    "basis": {
+     "$ref": "#/$defs/basis"
+    },
+    "open": {
+     "$ref": "#/$defs/openref"
+    },
+    "cases": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/p_ready_case"
+     }
+    },
+    "note": {
+     "type": "string"
+    },
+    "default": {
+     "$ref": "#/$defs/p_ready_value"
+    },
+    "applies_when": {
+     "$ref": "#/$defs/when"
+    }
+   }
+  },
+  "dram_bytes_case": {
+   "type": "object",
+   "required": [
+    "when",
+    "status"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "when": {
+     "$ref": "#/$defs/when"
+    },
+    "status": {
+     "$ref": "#/$defs/status"
+    },
+    "basis": {
+     "$ref": "#/$defs/basis"
+    },
+    "open": {
+     "$ref": "#/$defs/openref"
+    },
+    "default": {
+     "$ref": "#/$defs/dram_bytes_value"
+    }
+   }
+  },
+  "dram_bytes_fact": {
+   "type": "object",
+   "required": [
+    "status"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "status": {
+     "$ref": "#/$defs/status"
+    },
+    "basis": {
+     "$ref": "#/$defs/basis"
+    },
+    "open": {
+     "$ref": "#/$defs/openref"
+    },
+    "cases": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/dram_bytes_case"
+     }
+    },
+    "note": {
+     "type": "string"
+    },
+    "default": {
+     "$ref": "#/$defs/dram_bytes_value"
+    }
+   }
+  },
+  "dram_scales_case": {
+   "type": "object",
+   "required": [
+    "when",
+    "status"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "when": {
+     "$ref": "#/$defs/when"
+    },
+    "status": {
+     "$ref": "#/$defs/status"
+    },
+    "basis": {
+     "$ref": "#/$defs/basis"
+    },
+    "open": {
+     "$ref": "#/$defs/openref"
+    },
+    "default": {
+     "$ref": "#/$defs/dram_scales_value"
+    }
+   }
+  },
+  "dram_scales_fact": {
+   "type": "object",
+   "required": [
+    "status"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "status": {
+     "$ref": "#/$defs/status"
+    },
+    "basis": {
+     "$ref": "#/$defs/basis"
+    },
+    "open": {
+     "$ref": "#/$defs/openref"
+    },
+    "cases": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/dram_scales_case"
+     }
+    },
+    "note": {
+     "type": "string"
+    },
+    "default": {
+     "$ref": "#/$defs/dram_scales_value"
     }
    }
   }
