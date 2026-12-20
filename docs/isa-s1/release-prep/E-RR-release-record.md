@@ -4,6 +4,14 @@
 E9-to-E13 metadata migration applies it, and no file under `spec/`, `python/`, `tests/` or `generated/` is changed
 for it. Prefix `RLE-` (release preparation), checked against every branch of the eight repositories.
 
+> **Later.** After the E13 integration (main `01f24a3`), E-RR was prepared as candidate erratum **E14** on branch
+> `isa-s1/e-rr-candidate` (record `docs/isa-s1/release-prep/E-RR-candidate.md` on that branch). It is based on
+> `aix-arch` `44a9dd77` docs/161 RRH-1 to RRH-4, plus the owner's G-1b strengthening of 10.2 items 2 and 4 (no fetch,
+> dispatch, front-end execution, issue, publication, consumption, retirement or `FINISH`; no counter change ends the
+> stop; draining kept separate; how the stop is held is unspecified).
+> - **Review:** independent non-author review, revisions 1, 2 and 2a.
+> - **Gates:** H-4 architecture confirmation and a separate validation authorization. Not validated, not merged.
+
 ## 1. Wording and inputs
 
 | Item | Pin |

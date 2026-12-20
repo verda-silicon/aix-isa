@@ -24,6 +24,8 @@ v0.1.0-E9). Stop point: **S1-d and S1-e are not started; nothing here is merged 
 | **E9-to-E13 metadata migration plan and validation budget** (revision 2; executed this round) | `migration/E9-to-E13-metadata-migration-plan.md` |
 | **E9-to-E13 migration execution: INT-1, MIG-1..3, preregistration, review, VB-1..VB-4** | `migration/e13-execution/README.md` |
 | **Release preparation (not applied): E-RR, E-S1D9; compiler pin consequences of an E13 merge** | `release-prep/` |
+| **E13 integrated to main `01f24a3`** (v0.1.0-E13; encoding version 1 unchanged); VB-4-R; integration record; compiler handoff after E13; findings register | `migration/e13-execution/integration-record.md`, `migration/e13-execution/vb4r-preregistration.md`, `release-prep/compiler-handoff-after-e13.md`, `migration/e13-execution/findings-register.md` |
+| **E-RR candidate E14** (branch `isa-s1/e-rr-candidate`; reviewed; awaiting H-4 and a validation authorization) | `release-prep/E-RR-candidate.md` on that branch |
 | **Errata application (E10 SFU, E11 K-3, E12 VFILL, E13 tile-write ordering; candidate v0.1.0-E13, not merged); S1-D9 final wording; reconciled reset erratum; pinned compiler authorization (PZ-1); B-1/C10-Q1 acceptance; S1-c review authorization; validation record** | `application/application-record.md` |
 | **Semantic errata closure: E10, K-3 and VFILL final wording; tile-write ordering (B-1) and reset proposals; provisional compiler authorization PA-1/2/3/5; checker handoff; S1-c dispositions** | `closure/README.md` |
 | **M2-B P1: ISA dispositions of the E10/E11 dependencies; proposed provisional authorization PA-1 to PA-3; architecture r1.1 record** | `fa-clarification/p1-isa-dependency-dispositions.md` |
