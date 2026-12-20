@@ -258,7 +258,7 @@ before it:
 |---|---|
 | Absence of basis accepted only where the schema permits it | Schema 0.2.0 `constraint.required` is `id, kind, status, fault`; `basis` is optional. The cross-check (`semantics.py`) requires a non-empty basis for every `established` node. The four basis-less constraints are unresolved or contradictory, each with an open item. The new assertion pins exactly these four, so a fifth would fail the test |
 | Established facts still satisfy their basis requirements | the new `all(c["basis"] … if c["status"] == "established")` asserts it for constraints. `cross_check` (run at load by every test) still enforces it for every node |
-| The intended assertion is not weakened | The intended selection is the constraints whose basis contains E16. A constraint without a basis cannot be one, so `.get(…, [])` selects the same set. The exact list of 26 E16 constraints (25 + `inplace-p-ready`, R2-2) and their kind, checkability, fault and status are still asserted. The test is **strengthened** by the two new assertions |
+| The intended assertion is not weakened | The intended selection is the constraints whose basis contains E16. A constraint without a basis cannot be one, so `.get(…, [])` selects the same set. The exact list of 29 E16 constraints (28 from revision 1 + `inplace-p-ready`, R2-2) and their kind, checkability, fault and status are still asserted. The test is **strengthened** by the two new assertions |
 | The four older constraints keep their status | the data is unchanged for them (`apply_e16_r2.py` asserts the four with their statuses); the new assertion pins the statuses |
 
 ### 7.3 R2-2: the `VCVT` in-place case (ERV16-1; owner item 3)
