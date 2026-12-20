@@ -203,6 +203,7 @@ def test_incomplete_addressing_is_preserved():
         for fact in (ins[op]["dram"]["bytes"], _operand(op, name)["extent"]):
             assert fact["status"] == "unresolved" and fact["open"] == ["G-4"] and "default" not in fact, op
             assert fact["cases"] == [{"when": when, "status": "unresolved", "open": ["XP-6", "G-4"]}], op
+            assert set(fact) == {"status", "open", "cases", "note"} and "asserts no" in fact["note"], op
     for op in ("LOAD.2D", "LOAD.3D"):
         assert _operand(op, "dst")["state"]["valid_region"] == {"status": "unresolved", "open": ["G-4"]}
 
@@ -492,6 +493,7 @@ def test_e17_zero_offset_subset_is_described_and_fails_closed():                
             assert frag in c["statement"], (op, frag)
         assert ("f8.t" in c["statement"]) == (op == "LOAD.2D"), op
         assert ("wide = 0" in c["statement"]) == (op == "STORE.2D"), op
+        assert "other qualifier and operand pairs" in c["statement"], op
         assert "XP-6" in r["open"] and "G-4" in r["open"] and r["completeness"] == "partial", op
     assert "XP-6" not in json.dumps(SEM["instructions"]["LOAD.3D"])
     assert not [c for c in SEM["instructions"]["LOAD.3D"]["constraints"] if c["id"] == "zero-offset-addressing"]

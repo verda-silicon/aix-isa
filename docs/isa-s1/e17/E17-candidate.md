@@ -1,6 +1,6 @@
 # E17 candidate: zero-offset `LOAD.2D` / `STORE.2D` addressing (G-4 step 1)
 
-**Status:** candidate, before non-author review. **Not integrated, and not to be integrated before owner acceptance.**
+**Status:** candidate **revision 2**, before its delta review. The revision 1 review (`441b425`) returned gate no (§8); nothing had been executed. **Not integrated, and not to be integrated before owner acceptance.**
 Base: main `38c25e54dd966a5b16fd3072c020a301db2d2483` (v0.1.0-E16 with M1). Branch `isa-s1/e17-candidate`.
 
 **Authority:** owner direction G4-O1, the D-4 and D-5 dispositions, and items 4 to 6 of the same message. The decision
@@ -16,7 +16,7 @@ package is `docs/isa-s1/g4/G4-decision-package.md` (`isa-s1/implementation` `64d
 
 | # | Where | Change |
 |---|---|---|
-| ES17-1 | spec, new §6.7 | the subset (item 1), the element address `base + i·stride[0] + j·e` (item 2), the accessed bytes (item 3), what is not stated (item 4) and the limit on claims (item 5) |
+| ES17-1 | spec, new §6.7 | the subset (item 1; revision 2: qualifier and operand **pairs**, and `stride[0] ≥ cols_valid · e` for every `STORE.2D`), the element address `base + i·stride[0] + j·e` (item 2), the accessed bytes (item 3), what is not stated (item 4) and the limit on claims (item 5) |
 | ES17-2 | spec §5.1, §5.2 | the G-4 notes point to §6.7 for the subset only. §5.1 says E17 states nothing for `LOAD.3D` |
 | ES17-3 | spec §8.6.4 | one sentence: E17 defines the accessed bytes of the subset; for every other form, and for `LOAD.3D`, the paragraph is unchanged |
 | ES17-4 | spec header, §16 | revision line v0.1.0-E17; "E17 defines v0.1.0-E17. New errata start at E18."; the E17 row |
@@ -33,21 +33,21 @@ The script also checks, before writing:
 | Owner limit | Where it is met |
 |---|---|
 | `row0 = col0 = 0` | §6.7 item 1, first bullet; evaluated on executed values, loop-variant fields included |
-| Established dense instruction and dtype forms only | item 1, second bullet: `bf16`, `f32`, `i32`, plus `f8.t` for `LOAD.2D` only, each in a scratchpad §4 allows. `STORE.2D` is limited to the §4 store list without `f4.r16`. VEC is 2-D tiles only (row-tile kind TS-4 is not decided) |
+| Established dense instruction and dtype forms only | item 1, second bullet (revision 2). Only pairs that need no conversion, or whose dequantization §4 and §9 state, are in the subset. `LOAD.2D`: `bf16` → INP/WGT, `f32` → VEC/STATE, `i32` → VEC, `f8.t` → INP/WGT. `STORE.2D`: `f32` from ACC or from a 2-D VEC tile of FP32 elements, and `i32` from a 2-D VEC tile of INT32 elements. Pairs whose conversion is not stated are listed outside the subset in item 4: `LOAD.2D` `f32` → INP/WGT, `STORE.2D` `bf16`, and mismatched element types. E17 addresses only 2-D VEC tiles and does not decide whether `LOAD.2D`/`STORE.2D` accept row tiles (TS-4) |
 | `stride[1]` = element size | item 1, third bullet; e is defined from the §4 DRAM layout |
 | In-bounds extents | item 1, fourth bullet (1 ≤ extent ≤ `shape`) and fifth bullet (within the tile shape) |
 | Existing valid-region and tile-shape requirements | item 2: "no valid-region or other tile-state effect"; §2.1, §6.2 and TS-2 are unchanged. The `LOAD.2D` `dst` `valid_region` fact keeps G-4 |
 | The owner's address relation | item 2, verbatim: `address(i, j) = base + i · stride[0] + j · e` |
 | Accessed-byte set for E8 | item 3 and the §8.6.4 sentence |
 | A defined subset, not illegality of other strides | preamble ("a defined subset, not a partition") and item 4 |
-| No wide, zero-extent, conversion, block-scaled or partial-tile form established | item 1 (`wide = 0`, extents ≥ 1) and item 2 ("states no conversion or rounding and no valid-region or other tile-state effect"). Block-scaled is excluded in item 4. For partial extents see EQ-2 |
+| No wide, zero-extent, conversion, block-scaled or partial-tile form established | item 1 (`wide = 0`, extents ≥ 1, conversion-free pairs or the stated `f8.t` dequantization) and item 2 ("unconverted" or "dequantized as §4 and §9 state"; "Beyond this … no conversion or rounding and no valid-region or other tile-state effect"). Block-scaled is excluded in item 4. For partial extents see EQ-2 |
 | D-4: access beyond `region.shape` unspecified; no fault, no permission, no footprint | item 4 ("stays unspecified … adds no fault, grants no permission and supplies no footprint … no superset … follows from `region.shape`") |
 | D-5: block-scaled with nonzero `col0` unspecified | item 4 |
 | No conformance claim for unresolved forms | item 5 |
 | `LOAD.3D` excluded | item 4, §5.1 note, §8.6.4 sentence; the metadata leaves `LOAD.3D` untouched (pinned by test) |
 
-**One condition added beyond the owner's list (EQ-4):** `STORE.2D` needs `rows_valid = 1` or
-`stride[0] ≥ cols_valid · e`. Overlapping store rows would make the written bytes order-dependent, and zero strides in a
+**One condition added beyond the owner's list (EQ-4):** `STORE.2D` needs `stride[0] ≥ cols_valid · e`, for every
+`rows_valid` (revision 2). Overlapping store rows would make the written bytes order-dependent, and zero strides in a
 store are a named open form (§8.6.4). The condition narrows the subset and decides nothing outside it.
 
 ## 3. Schema 0.2.0 expressiveness and CP-3
@@ -55,7 +55,7 @@ store are a named open form (§8.6.4). The condition narrows the subset and deci
 | Condition or statement | Expressible as a schema 0.2.0 atom or value? | Treatment |
 |---|---|---|
 | `row0 = 0`, `col0 = 0`, `wide = 0` | **yes**: field atoms | the `when` of the case |
-| Qualifier is dense (by `region.dtype`) | partly: `region.dtype` `eq` takes one code per atom, so a disjunction needs one case per dtype | not used: the case fails closed anyway |
+| Qualifier is dense (by `region.dtype`) | yes for the dtype: one case with `ne` atoms on `region.dtype` for the three block-scaled codes. The pairing with the tile's element type is not expressible: no atom reads a VEC tile's element type | not used: the case fails closed anyway |
 | Tile operand in an allowed scratchpad | the domain facts and `qualifier-destination` / `qualifier-store` already carry it (established) | unchanged |
 | `region.stride[1] = e` | **no**: no atom reads descriptor strides | in the described constraint; XP-6 |
 | `rows_valid ≤ region.shape[0]`, `cols_valid ≤ region.shape[1]` | **no**: field atoms test equality and inequality, not ≤, and no atom reads `shape`. `index-in-range` is a constraint kind, not a predicate | XP-6 |
@@ -74,8 +74,8 @@ store are a named open form (§8.6.4). The condition narrows the subset and deci
 
 | Consumer | Reading of the subset | Assessment |
 |---|---|---|
-| Reference simulator (`tcta` `701d777`, `machine.py:359-398`) | `base + (row0 + i)·s0 + col0·e`, `cols·e` contiguous bytes | equal on the subset (row0 = col0 = 0, s1 = e). `f8.t` reads `cols` bytes (e = 1) |
-| v1 RTL (`aix-rtl` `3cad03a`, `dma_load.sv:188-305`, `dma_store.sv:264-342`) | same formula; s1 unused | equal on the subset |
+| Reference simulator (`tcta` `701d777`, `machine.py:359-398`; store `:438-463`) | `base + (row0 + i)·s0 + col0·e`, `cols·e` contiguous bytes | equal on the subset (row0 = col0 = 0, s1 = e). `f8.t` reads `cols` bytes (e = 1) |
+| v1 RTL (`aix-rtl` `3cad03a`, `dma_load.sv:188-305`, `dma_store.sv:264-342`) | same formula; s1 unused | same element addresses on the subset. The store is exact (byte enables). **The load fetches whole 16-byte beats**, up to 15 bytes past the last element of a row whose length is not a multiple of 16. The extra bytes are discarded, but they form a physical read superset that could raise `PAGE_FAULT` at a page edge. This is an RTL matter, not an ISA statement. The PZ-1 rows (256 and 512 bytes) are exact |
 | RTL E8 monitor (`test/e8/hbm.py:257-289`) | same formula | equal |
 | Native compiler ordering (`InsertTokens`, `VerifyMemoryOrder`, `aix-compiler` `295131f`) | `base + (row0 + i)·s0 + col0·s1`, per row when s1 = e | equal on the subset |
 | Legacy `aixc` `passes/memory.py` | same | equal |
@@ -86,11 +86,11 @@ No conflict with any implementation was found on the subset. This is not a confo
 
 ## 5. PZ-1 coverage against the proposed text
 
-The PZ-1 domain: "For `LOAD.2D` and `STORE.2D` with `row0 = 0` and `col0 = 0`, the fields introduce no address offset:
+The PZ-1 domain is the grant's. Its stream is defined in `application/pinned-authorization-record.md` §2, and its descriptor plan is `aix-compiler` `a127fbd5` §6 as applied in §4 there: per-block descriptors with base = tensor base + 32768·j, shape `[128, 128]`, `bf16`, stride `[256, 2]`, zero fields; one descriptor each for Q and O. The text: "For `LOAD.2D` and `STORE.2D` with `row0 = 0` and `col0 = 0`, the fields introduce no address offset:
 the instruction accesses exactly the elements the named `region` descriptor and `rows_valid`/`cols_valid` select, as if
 the fields were absent", within the bounded M2-B-0 stream (`application/pinned-authorization-record.md` §2, §4).
 
-The stream's instances are read from `aix-compiler` `295131f`: `RecurrenceLowering.cpp:60-125` (tiles, qualifiers) and
+The emitter checked against that domain is `aix-compiler` `295131f`, a descendant of `a127fbd5`: `RecurrenceLowering.cpp:60-125` (tiles, qualifiers) and
 `:305-344` (regions, `LoadOp`/`StoreOp` with 0, 0). Static n ∈ {1, 2, 4, 8}, OEC-1; no loop-variant fields.
 
 | Instance | Tile (shape) | q, e | Region `base`; shape; stride | rows × cols | `row0`, `col0`, `wide` | Each §6.7 item 1 condition | Covered |
@@ -98,7 +98,7 @@ The stream's instances are read from `aix-compiler` `295131f`: `RecurrenceLoweri
 | Q: `LOAD.2D` | INP slot 0 ([64, 128]) | `bf16`, 2 (INP allowed) | 0; [64, 128]; [256, 2] | 64 × 128 | 0, 0, — | zero ✓, dense and allowed ✓, s1 = 2 ✓, 64 ≤ 64 and 128 ≤ 128 ✓, within tile ✓ | **yes** |
 | K_j: `LOAD.2D`, j < n | WGT slots 0/1 ([128, 128]) | `bf16`, 2 (WGT allowed) | 16384 + 32768·j; [128, 128]; [256, 2] | 128 × 128 | 0, 0, — | all ✓ | **yes** |
 | V_j: `LOAD.2D`, j < n | WGT slots 2/3 ([128, 128]) | `bf16`, 2 | vB + 32768·j, with vB = alignUp(16384 + 128·n·256, 4096); [128, 128]; [256, 2] | 128 × 128 | 0, 0, — | all ✓ | **yes** |
-| O: `STORE.2D` | ACC slot 1 ([64, 128]) | `f32`, 4 (store list) | oB (4096-aligned); [64, 128]; [512, 4] | 64 × 128 | 0, 0, 0 | all ✓; rows do not overlap: 512 ≥ 128·4 | **yes** |
+| O: `STORE.2D` | ACC slot 1 ([64, 128]) | `f32` from ACC (FP32), 4 | oB (4096-aligned); [64, 128]; [512, 4] | 64 × 128 | 0, 0, 0 | all ✓; rows do not overlap: 512 ≥ 128·4 | **yes** |
 
 PZ-1's statement and the §6.7 statement coincide on these instances. §6.7 item 2's address relation is "exactly the
 elements the descriptor and the fields select", with the select rule made explicit. §6.7 item 3 is at least as specific
@@ -114,16 +114,17 @@ question (EQ-1) does not affect coverage: every stream base is a multiple of 409
 | # | Question | Author's position |
 |---|---|---|
 | EQ-1 | Alignment of `base` and `stride[0]`: the subset neither requires nor removes any requirement (item 4) | keep. Adding an alignment condition would narrow the subset without an ISA basis. Every PZ-1 instance is aligned anyway |
-| EQ-2 | Partial extents (1 ≤ extent < tile shape): item 2 gives their **addressing** and item 3 their bytes, but no tile-state effect. Is that within "do not establish … partial-tile forms"? | yes. §6.2 already establishes that the valid fields bound the DRAM access, and E17 adds only which bytes. If the owner reads the limit as excluding partial extents, the subset can be narrowed to full extents before execution. That would still cover PZ-1, since all its instances are full |
+| EQ-2 | Partial extents (1 ≤ extent < tile shape): item 2 gives their **addressing** and item 3 their bytes, but no tile-state effect. Is that within "do not establish … partial-tile forms"? **Owner ruling requested for both instructions** | yes. For `LOAD.2D`, §6.2 already establishes that the valid fields bound the DRAM access. For `STORE.2D` the basis is §8.6.4 (E8): accessed bytes "bounded by the valid region (§6.2)" for every `LOAD.*` and `STORE.*`. SCR-5 also treated the `STORE.2D` `src` extent as blocked only by G-4; OQ-4 and OQ-6 on the read extent and valid region of `src` are unchanged. E17 adds only which bytes. If the owner reads the limit as excluding partial extents, the subset can be narrowed to full extents before execution. That would still cover PZ-1, since all its instances are full |
 | EQ-3 | `f8.t` in `LOAD.2D`: its conversion `x × s → BF16` is established in §4 and §9 (dequant RNE), and its scale is in the descriptor (no DRAM scale byte) | include |
-| EQ-4 | The added `STORE.2D` non-overlap condition (§2) | include |
-| EQ-5 | VEC operands limited to 2-D tiles; row tiles stay outside (TS-4) | include |
+| EQ-4 | The added `STORE.2D` condition `stride[0] ≥ cols_valid · e` (§2; revision 2 drops the `rows_valid = 1` alternative, so a single-row store with `stride[0] = 0` is outside the subset, consistent with the open zero-stride store form) | include |
+| EQ-5 | VEC operands limited to 2-D tiles. E17 does not decide whether `LOAD.2D`/`STORE.2D` accept either kind (TS-4); the item 1 legality sentence covers this. The documented `LOAD.2D … i32` load of index row tiles (§5.3) is outside the subset | include |
+| EQ-6 | Pairs excluded in revision 2 because §4 states no conversion or rounding for them: `LOAD.2D` `f32` → INP/WGT ("f32→bf16 convert", rounding unstated) and `STORE.2D` `bf16` from FP32 (rounding unstated), plus mismatched element types | exclude (fail-safe). The owner may admit them for addressing only in a later step. PZ-1 is covered either way |
 
 ## 7. Preregistration (one execution each; dependency order; stop on the first failure)
 
 | # | Command (repository root; own `bash` invocation; exit captured; log outside the repository) | On | Met when | Stop on |
 |---|---|---|---|---|
-| EV-1E17 | `PYTHONPATH=python python3 -m aix_isa export-metadata` | `C` (this record with its review) | exit 0. Only `generated/draft/aix_isa_metadata.json` changes, from `b54553b7…698f` to **`f3f346ea793e6d716f284ee2ac13a6ae29b6dee696bc6d82eec96d55041be73e`**. The output is committed as `C+1` | anything else |
+| EV-1E17 | `PYTHONPATH=python python3 -m aix_isa export-metadata` | `C` (this record with its review) | exit 0. Only `generated/draft/aix_isa_metadata.json` changes, from `b54553b7…698f` to **`eff41f487318a4e036f1422adbd69b8f6bfcb7add97a99ee69786f72c0040b50`** (revision 2). The output is committed as `C+1` | anything else |
 | EV-2E17 | `PYTHONPATH=python python3 -m pytest -q` | `C+1` | exit 0, **`173 passed`**, no other result class (171 at main + 2 new) | anything else |
 | EV-3E17 | `make check-gen` (plain, as preregistered) | `C+1` | exit 0 | anything else |
 | EV-4E17 | `bash docs/isa-s1/e17/ev4e17.sh <C, literal>` | `C+1` | 48 PASS, 0 FAIL, `EV-4E17: PASS`, exit 0 | anything else |
@@ -131,6 +132,34 @@ question (EQ-1) does not affect coverage: every stream base is a multiple of 409
 After the four checks the candidate is **submitted for owner acceptance**. No merge to main before it. Nothing runs a
 simulator or the RTL. There is no remote CI, and every push carries `[skip ci]`.
 
-## 8. Review
+## 8. Reviews
 
-(to be recorded: non-author review of the semantic delta, metadata applicability and compatibility; gate)
+### 8.1 Revision 1 (`441b425`): non-author static review, gate no
+
+Nothing was executed, so no budget was used. Revision 1 stays in git history.
+
+| # | Finding | Severity | Revision 2 |
+|---|---|---|---|
+| ER17-1 | `STORE.2D` admitted qualifier and source pairs whose conversion §4 does not state (`i32` from FP32 ACC; `f32`/`bf16` from INT32 VEC), and item 2 cited §4 for them | **blocking** | pairs limited to conversion-free ones and `f8.t`; others listed in item 4; item 2 reworded ("unconverted" / "dequantized as §4 and §9 state"); constraint statements, §16 row, CA17-1 and §2 updated |
+| ER17-2 | `LOAD.2D` `f32` → INP/WGT and `STORE.2D` `bf16` from FP32: conversion rounding unstated | minor | **excluded**; recorded as EQ-6 for the owner |
+| ER17-3 | EQ-2's basis covered `LOAD.2D` only | minor | §8.6.4 and SCR-5 basis for `STORE.2D` recorded; owner ruling requested |
+| ER17-4 | a single-row `STORE.2D` with `stride[0] = 0` was in the subset, although zero store strides are open | minor | the `rows_valid = 1` alternative dropped |
+| ER17-5 | schema-expressiveness wording (§3 dense row; XP-6 "atoms test encoded fields and region.dtype only") | minor | reworded; conclusion unchanged |
+| ER17-6 | the constraint statements' exclusion lists were shared and incomplete | minor | per-instruction lists |
+| ER17-7 | the re-pinned SCR-5 tolerated added keys | minor | key-set and note pins added |
+| ER17-8 | the RTL row overstated "equal" (load over-fetch within the final beat) | minor | row qualified |
+| ER17-9 | EQ-5 wording implied the 2-D kind is decided | minor | reworded |
+| ER17-10 | define the PZ-1 domain from the grant, not the emitter | none | §5 cites the grant and `a127fbd5` §6 |
+| ER17-11 | after any fix, regenerate the apply outputs, prediction, pins and replica before execution | process | done: apply re-run from the `38c25e5` inputs; new blobs and prediction in §7 and `ev4e17.sh` |
+
+Verified without finding in revision 1, and unchanged in kind by revision 2:
+- the export-prediction method;
+- the CP-3 treatment and first-match behaviour;
+- `cross_check` acceptance;
+- the 173 count;
+- the PZ-1 numbers;
+- the compatibility formulas.
+
+### 8.2 Revision 2: delta review
+
+(to be recorded)

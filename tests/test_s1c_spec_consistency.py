@@ -216,7 +216,9 @@ def test_e17_zero_offset_addressing_is_stated_and_bounded():                    
     assert "`address(i, j) = base + i · stride[0] + j · e`" in s6
     for frag in ("It is a defined subset, not a partition", "`region.stride[1] = e`;",
                  "1 ≤ `rows_valid` ≤ `region.shape[0]` and 1 ≤ `cols_valid` ≤ `region.shape[1]`;",
-                 "for `STORE.2D`: `wide = 0`, and `rows_valid = 1` or `region.stride[0] ≥ cols_valid · e`.",
+                 "for `STORE.2D`: `wide = 0` and `region.stride[0] ≥ cols_valid · e`.",
+                 "for `STORE.2D`, `f32` from ACC or from a 2-D VEC tile of FP32 elements, and `i32` from a 2-D VEC tile",
+                 "a qualifier and tile-operand pair not listed in item 1, whose conversion this section does not address",
                  "This section adds no requirement and removes none",
                  "**Accessed bytes (§8.6.4).** The accessed bytes of an instance in the subset are exactly the union",
                  "(a block-scaled form with a nonzero `col0` stays unspecified)",
