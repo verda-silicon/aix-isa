@@ -4,7 +4,8 @@
 
 > **Later: revision 3** (`e-rr/revision-3.md`) applies `aix-arch` `docs/165` (r7, `a8524d3b`) EHW-1 to EHW-6.
 > The H-4 span is now 4808 bytes, SHA-256 `f8949df2…4987`. The spec blob is `1fc3bf85…`.
-> H-4 is closed by the project owner's conditional authorization based on r7, not by an Architecture confirmation.
+> H-4 closes under the project owner's conditional authorization based on r7, once its conditions (a) to (c) are met.
+> It is not an Architecture confirmation. The conditions were met by the revision 3 delta review, gate yes (`e-rr/review-record.md`).
 > Revision 3 supersedes the pins of §2.2, §3 and §4. The §6 validation request is unchanged, apart from `C`.
 - **Review gates passed.**
   - The independent non-author review of revision 1 gave "Gate: no".

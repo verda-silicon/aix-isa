@@ -101,3 +101,45 @@ The same reviewer, same limits, read-only; `vr4.sh` was run only on a scratch cl
 - **ERV-R2-4** is left for the architecture's H-4 response; accepted.
 
 **Gate: yes** for submitting the bounded validation request VR-1 to VR-4.
+
+## Revision 3 delta review (non-author, static; on `2fd94b8`)
+
+Scope: aix-arch `docs/165` (r7, `a8524d3b`) EHW-1 to EHW-6, and the project owner's conditions (a) to (c)
+(`revision-3.md` §1.1). The reviewer did not author revision 3. The review was static only. Its one run of
+`apply_e_rr.py` was in a temporary directory outside the worktree, on the `01f24a3` inputs. It reproduced all four
+committed blobs.
+
+Evidence:
+- **Span.** The span at `2fd94b8` is 4808 bytes, SHA-256 `f8949df2…4987`, which equals EHR-7.
+- **Independent derivation.** The reviewer parsed EHW-1 to EHW-6 directly from `docs/165` §2.2 and applied them in
+  order to the `a568909` span. Each old string occurred once. The result is byte-identical to the `2fd94b8` span.
+- **Whole-file spec diff `a568909`..`2fd94b8`.** It contains only:
+  - 10.2 item 2 (EHW-1 to EHW-3);
+  - item 4 (EHW-4);
+  - 10.4 (EHW-5 and EHW-6);
+  - the §16 E14 row.
+  
+  Nothing else changed in 10.1, 10.2 items 1 and 3, 10.3, 10.5, the revision line or the numbering note.
+- **Test.** Two strings were replaced by full-sentence, stronger forms. Assertions were added for EHW-2, EHW-3, EHW-5
+  and EHW-6. None was removed or weakened. All 16 strings occur in §10 (by AST and string containment).
+- **`vr4.sh`.** The pins equal the `2fd94b8` blobs, and the check count is still 38 + 1.
+- **Unchanged:** `isa_semantics.json`, `test_s1c_semantics.py`, the encoding and the generated views.
+
+| # | Severity | Finding | Disposition |
+|---|---|---|---|
+| ERV-R3-1 | minor | the candidate-record banner said that H-4 "is closed" before condition (b) was met | **corrected** (docs only): "closes … once its conditions (a) to (c) are met" |
+| ERV-R3-2 | minor | §16 row: "nor is any word returned by a pre-reset fetch" is narrower than 10.4's "a fetch started before it" (the recovery boundary). The span governs, so this is not a normative discrepancy | **not changed**: a change would alter the spec blob and need another delta review. The governing text is 10.4. Recorded for a later editorial erratum, if wanted |
+| ERV-R3-3 | minor | DATE 2026-12-20 holds only for an application on UTC 2026-12-20 | **accepted**: the validation and application run on 2026-12-20 UTC. A later date stops the release for a delta review |
+| ERV-R3-4 | editorial | the assertion count mixed two measures | **corrected** in `revision-3.md` |
+| ERV-R3-5 | editorial | "in their own words, summarised" | **corrected**: "quoted with one elision" |
+
+**Gate: yes.**
+- (a) The span hash matches EHR-7.
+- (b) Exactly EHW-1 to EHW-6 were made.
+- (c) No other H-4-controlled text changed.
+- There is no semantic discrepancy.
+
+So the project owner's conditional H-4 authorization (`revision-3.md` §1.1) takes effect on this span. That is a
+project-owner authorization based on r7. **No Architecture commit confirming H-4 exists, and none is claimed.**
+This commit is the reviewed candidate `C` for VR-1 to VR-4.
+

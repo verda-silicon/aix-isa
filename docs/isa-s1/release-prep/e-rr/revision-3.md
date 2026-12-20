@@ -15,7 +15,7 @@ this file says otherwise.
 
 ### 1.1 Project-owner H-4 authorization (recorded as given; not an Architecture confirmation)
 
-The project owner directed the following on 2026-12-20, in their own words, summarised here:
+The project owner directed the following on 2026-12-20, quoted with one elision:
 
 > As project owner, I conditionally authorize H-4 closure on this exact replacement text once: the span hash
 > matches; the non-author delta review confirms that precisely the prescribed changes were made; no other
@@ -57,7 +57,7 @@ ERV-R2-4 is resolved by W-9: "(§8.6.1)" now follows "dispatched" only, and fetc
   - the item 4 assertion follows W-12, on the full sentence;
   - new assertions for W-10 (the full definition and return sentences), W-11, W-13 and W-14.
   
-  No assertion is removed or shortened. It now has 16 string assertions, against 11 before.
+  No assertion is removed or shortened. It now has 16 non-heading strings in 15 `assert` statements, against 12 strings in 11 statements before (ERV-R3-4).
 - **`vr4.sh`.** The spec and consistency-test pins are re-pinned (§3). The semantics and envelope-test pins are
   unchanged. There are still 39 PASS lines.
 - **Unchanged:**
