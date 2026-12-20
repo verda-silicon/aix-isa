@@ -1,4 +1,4 @@
-"""E-RR candidate application (erratum E14): exact edits on main 01f24a3 (v0.1.0-E13). Run once from the root.
+"""E-RR candidate application, revision 2 (erratum E14; answers review ERV-1 to ERV-9): exact edits on main 01f24a3 (v0.1.0-E13). Run once from the root.
 
 Fail closed: every replaced text must occur exactly once and every input must have its expected SHA-256. Writes the
 specification, isa_semantics.json (specification_revision only) and the two test files. Imports nothing from aix_isa.
@@ -13,7 +13,7 @@ BASE = {
     "tests/test_s1c_semantics.py": "421bf3d11e3804f8d6f4e62746cd7034aaf8b25b56f3bec397a7cdbed7c9b02d",
     "tests/test_s1c_spec_consistency.py": "08ced84f2742245211faba4412a94408220e3ce4fe7557c97e1a027cb330e99a",
 }
-DATE = "2026-12-20"
+DATE = "2026-12-20"  # ERV-6: the UTC date of the application commit; reset (and re-reviewed) if applied later
 
 
 def read(p):
@@ -56,9 +56,9 @@ S10 = """
 ### 10.2 Fault latching and recovery (erratum E14)
 
 1. *Latched status.* After a hardware fault, the status word that identifies it remains readable and unchanged until reset. If several faults become visible in the same cycle, one of them is reported; which one is implementation-defined but deterministic for a given implementation and configuration.
-2. *Latched stop.* From the fault until reset, the core stays stopped: no instruction is dispatched (§8.6.1) or issues, no `PUSH` or `POP` retires, and no `FINISH` succeeds. Nothing but reset ends this state: not the passage of time, not any change of an internal counter (its expiry, clearing, reload or wrap), not a later token arrival or completion, not `start`, and not a read of the status word. An instruction issued before the fault may complete or be abandoned (§10.4); that is not issue and does not end the stop. How an implementation holds the stop is not specified.
+2. *Latched stop.* From the fault until reset, the core stays stopped: no instruction is fetched or dispatched (§8.6.1), no control instruction (§1) is executed, no work instruction issues, no `PUSH` publishes its token or retires, no `POP` consumes a token or retires, and no `FINISH` succeeds. Nothing but reset ends this state: not the passage of time, not any change of an internal counter (its expiry, clearing, reload or wrap), not the completion of an instruction issued before the fault, not `start`, and not a read of the status word. An instruction issued before the fault may complete or be abandoned (§10.4); that is not issue and does not end the stop. How an implementation holds the stop is not specified.
 3. *Reset is the only recovery.* v0.1 defines no other recovery or acknowledge operation. A program is not resumed after a fault. It may be started again from its beginning after reset.
-4. *`start` after a fault.* A `start` after a hardware fault and before reset has no effect: no fetch, dispatch, issue or retirement occurs, and the status word is unchanged.
+4. *`start` after a fault.* A `start` after a hardware fault and before reset has no effect: no fetch, dispatch, front-end execution, issue, publication, consumption or retirement occurs, and the status word is unchanged.
 
 ### 10.3 Core state after reset (erratum E14)
 
@@ -75,7 +75,7 @@ The completion of reset is the recovery boundary of the core. An instruction iss
 
 ### 10.5 Outside the ISA (erratum E14)
 
-This section states the core's architectural state only. It does not establish, and an implementation's conformance to it does not imply:
+§10 states the core's architectural state only. It does not establish, and an implementation's conformance to §10 does not imply:
 - **memory-write quiescence:** that every DRAM write of a faulted program has completed, or will never be performed, before a later program's first DRAM access;
 - **system resource release:** the release, reauthorization or scrubbing of any DRAM buffer, translation mapping, DMA channel share or other core's resource, or the meaning of a faulted program's output buffers;
 - **host and system coherence:** any ordering or visibility with respect to the host, other cores or the system (§8.6.6);
@@ -93,9 +93,10 @@ j = s.index("\n", i)
 ROW = (f"| E14 | {DATE} | semantic clarification of the host protocol (§10; new §10.1 to §10.5). No instruction, "
        "opcode, field, token edge, fault code, status-word field or encoding change | Formerly E-RR. For every hardware "
        "fault code (`TOKEN_TIMEOUT` and `TOKEN_LEAK` included), the status word and the stop are latched until reset: "
-       "from the fault no instruction is dispatched or issues, no `PUSH`/`POP` retires and no `FINISH` succeeds, and "
-       "nothing else (time, any change of an internal counter, later token arrival or completion, `start`, status "
-       "reads) ends the stop; work issued before the fault may complete or be abandoned; how the stop is held is not "
+       "from the fault no instruction is fetched or dispatched, no control instruction is executed, no work instruction "
+       "issues, no `PUSH` publishes or `POP` consumes a token, no `PUSH`/`POP` retires and no `FINISH` succeeds, and "
+       "nothing else (time, any change of an internal counter, completion of pre-fault work, `start`, status reads) "
+       "ends the stop; work issued before the fault may complete or be abandoned; how the stop is held is not "
        "specified. If several faults are visible at once, one is reported by a deterministic implementation-defined "
        "choice. `start` after a fault has no effect. Reset is the only recovery; a program is restarted, never "
        "resumed. After reset the core's control state is initial, queues and token FIFOs are empty, every valid "
@@ -134,12 +135,17 @@ def test_e14_fault_latching_is_stated_in_section_10():                          
               "### 10.5 Outside the ISA (erratum E14)"):
         assert h in s10, h
     assert "`TOKEN_LEAK` and `TOKEN_TIMEOUT` included" in s10
-    assert "no instruction is dispatched (§8.6.1) or issues, no `PUSH` or `POP` retires, and no `FINISH` succeeds" in s10
+    assert "remains readable and unchanged until reset" in s10                                  # item 1
+    assert ("no instruction is fetched or dispatched (§8.6.1), no control instruction (§1) is executed, no work "
+            "instruction issues, no `PUSH` publishes its token or retires, no `POP` consumes a token or retires, and "
+            "no `FINISH` succeeds") in s10                                                          # item 2 (G-1b)
+    assert "Nothing but reset ends this state" in s10
     assert "not any change of an internal counter (its expiry, clearing, reload or wrap)" in s10 and "not `start`" in s10
     assert "may complete or be abandoned (§10.4); that is not issue and does not end the stop" in s10
     assert "How an implementation holds the stop is not specified." in s10
-    assert "no fetch, dispatch, issue or retirement occurs" in s10
-    assert "The recovery boundary is a property of the core only." in s10 and "memory-write quiescence" in s10
+    assert "no fetch, dispatch, front-end execution, issue, publication, consumption or retirement occurs" in s10
+    assert "The recovery boundary is a property of the core only." in s10
+    assert "§10 states the core's architectural state only" in s10 and "memory-write quiescence" in s10  # RSH-S1..S4
 '''
-open(p, "w", encoding="utf-8").write(t + "\n")
+open(p, "w", encoding="utf-8").write(t)
 print("applied")

@@ -137,10 +137,14 @@ def test_e14_fault_latching_is_stated_in_section_10():                          
               "### 10.5 Outside the ISA (erratum E14)"):
         assert h in s10, h
     assert "`TOKEN_LEAK` and `TOKEN_TIMEOUT` included" in s10
-    assert "no instruction is dispatched (§8.6.1) or issues, no `PUSH` or `POP` retires, and no `FINISH` succeeds" in s10
+    assert "remains readable and unchanged until reset" in s10                                  # item 1
+    assert ("no instruction is fetched or dispatched (§8.6.1), no control instruction (§1) is executed, no work "
+            "instruction issues, no `PUSH` publishes its token or retires, no `POP` consumes a token or retires, and "
+            "no `FINISH` succeeds") in s10                                                          # item 2 (G-1b)
+    assert "Nothing but reset ends this state" in s10
     assert "not any change of an internal counter (its expiry, clearing, reload or wrap)" in s10 and "not `start`" in s10
     assert "may complete or be abandoned (§10.4); that is not issue and does not end the stop" in s10
     assert "How an implementation holds the stop is not specified." in s10
-    assert "no fetch, dispatch, issue or retirement occurs" in s10
-    assert "The recovery boundary is a property of the core only." in s10 and "memory-write quiescence" in s10
-
+    assert "no fetch, dispatch, front-end execution, issue, publication, consumption or retirement occurs" in s10
+    assert "The recovery boundary is a property of the core only." in s10
+    assert "§10 states the core's architectural state only" in s10 and "memory-write quiescence" in s10  # RSH-S1..S4

@@ -1,0 +1,55 @@
+# E-RR candidate (E14): independent internal non-author review record
+
+**Reviewer limits.** An agent of the same model family as the author: internal non-author review; not human
+sign-off; not independent-toolchain verification. The review was read-only: nothing was run through `make`, pytest
+or `aix_isa`, and the package was not imported. Standard-library scratch checks were run with `python3 -I` under the
+scratchpad, and none of them is validation evidence:
+- a word diff of the basis against the applied text;
+- a replica of the new test's strings and the `_section()` lookups;
+- a replay of `apply_e_rr.py` on copies of the `01f24a3` inputs.
+
+The report is recorded as returned, reformatted for this file.
+
+## Revision 1 (`9c1462f`)
+
+**Inputs.**
+- `aix-isa` main `01f24a3` (v0.1.0-E13) and candidate `9c1462f`.
+- `E-RR-candidate.md` and `apply_e_rr.py`.
+- `reset-erratum-reconciled.md` §1, §3, §5 and §6.
+- `aix-arch` `44a9dd77` `docs/161` §6.
+- At `9c1462f`: the spec (§1, §7, §8.6.1, §8.6.5, §8.6.6, §10, §16), the tests, `semantics.py`, the schema and the
+  Makefile.
+
+**Checks that hold.**
+- The replay reproduces all four edited files byte for byte, and the base SHA-256 `944d8eff…0eb3` matches.
+- The encoding and the two views have identical blobs at `aaa21e95`, `01f24a3` and `9c1462f`, and their SHA-256
+  values match the record. `generated/` is not touched.
+
+| # | Severity | Location | Problem | Consequence | Fix |
+|---|---|---|---|---|---|
+| ERV-1 | **blocking** | 10.2 item 2 | Synchronization is excluded only as "no `PUSH` or `POP` retires". §8.6.1 gives `PUSH` a separate publication event and `POP` a separate consumption event, both before retirement. `PUSH` and `POP` have no issue event, and the draining sentence covers only instructions issued before the fault. So the text still allows a token to be published or consumed after the fault, and "not a later token arrival" assumes tokens can still arrive | G-1b is not fully met; under H-4 a second round would be needed | exclude publication and consumption; replace "a later token arrival or completion" with "the completion of an instruction issued before the fault"; update the §16 row and the test |
+| ERV-2 | significant | 10.2 item 2; §1; §7 | dispatch is "placing an instruction in its queue". Control instructions are executed by the front end and never queued or issued. Item 2 forbids neither fetch nor front-end execution during the stop | a front end could keep running `SET*` or `LOOP` and writing R0 to R15 | "no instruction is fetched or dispatched (§8.6.1), no control instruction (§1) is executed, no work instruction issues, …"; under H-4 |
+| ERV-3 | significant | record; header | H-4 covers **any** change to 10.1, 10.2 items 1 to 4 or 10.4, editorial changes inside them included. The record asks for confirmation of only the two item changes, pins no exact text, and leaves "applied" ambiguous | the confirmation request is under-scoped | enumerate every difference; pin the commit, the spec blob and a SHA-256 of the §10.1 to §10.5 bytes; define "application"; any later change returns to H-4 and to a delta review |
+| ERV-4 | significant | 10.5 | under a `### 10.5` heading, "This section states the core's architectural state only" refers to §10.5 itself, so the RSH exclusion no longer clearly scopes §10.1 to §10.4 | the RSH-S1 to S4 boundary is weakened | "§10 states …; conformance to §10 does not imply …"; declare it; test it |
+| ERV-5 | significant | record §6, VR-4 | the VR-4 script does not exist, and the VR-1 delta and the commit chain are not stated | the request is not exact enough to authorize | commit a literal script derived from `vb4r.sh`; preregister the VR-1 delta; VR-2 to VR-4 run on the VR-1 commit |
+| ERV-6 | minor | revision line, §16 row, `DATE` | the date is fixed before confirmation | possible date mismatch | set it at application (UTC) and state the convention |
+| ERV-7 | minor | record §1, §5 | renumbering if another erratum lands first is not stated | — | state it; the script fails closed on the base hash |
+| ERV-8 | minor | new test | no assertion for "Nothing but reset ends this state" or for item 1; an extra trailing newline | weaker coverage | add the assertions and the ERV-1, ERV-2 and ERV-4 strings; drop the newline |
+| ERV-9 | editorial | record §2 | synchronization is equated with retirement | — | update after ERV-1 |
+
+**Verdicts.**
+- **R1 AGREE:** no undeclared difference from the basis.
+- **R2 DISAGREE (ERV-1, ERV-2):** persistence, counter changes, `start`, dispatch, issue and `FINISH` are covered,
+  and draining is kept separate. No RTL signal is made normative.
+- **R3 AGREE in substance, DISAGREE on scope (ERV-3).**
+- **R4 AGREE, subject to ERV-4.** No RTL conformance claimed; no grant change.
+- **R5 AGREE:** only `specification_revision` changes; `description` stays.
+- **R6 AGREE (static):** the `_section()` lookups are unaffected, the nine strings match, and the count is 166.
+- **R7 DISAGREE (ERV-5).**
+- **R8 AGREE, with ERV-6 and ERV-7.**
+
+**Gate: no.** Blocking: ERV-1. ERV-2 to ERV-5 must also be resolved. After that, a delta review is enough.
+
+## Revision 2 delta review
+
+(Recorded below after the reviewer's re-check.)
