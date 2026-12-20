@@ -1,7 +1,11 @@
 # E17 candidate validation ledger
 
-This ledger is separate from every earlier ledger. **E17 is not integrated.** Main stays at `38c25e5` (v0.1.0-E16 with
-M1), pending owner acceptance.
+This ledger is separate from every earlier ledger.
+
+**Owner acceptance (2026-12-20):** EV-1E17 to EV-4E17 are accepted within their demonstrated scope. EV-4E17 is accepted
+despite the sequencing deviation below, because both checks passed independently on the same pinned candidate and
+neither consumes the other's output. That acceptance covers this deviation only, and is not a general relaxation of
+fail-fast sequencing. The logs and timings below are unchanged. Applied: `../integration-record.md`.
 
 | Pin | Value |
 |---|---|
