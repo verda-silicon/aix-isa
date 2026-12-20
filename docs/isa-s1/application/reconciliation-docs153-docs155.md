@@ -1,5 +1,7 @@
 # E-S1D9 and E-RR reconciled against `aix-arch` docs/153 and docs/155; authorization labels
 
+> **Later:** RCN-1 is answered. `aix-arch` `ce05a3e0` `docs/157` ERN-6 confirms the narrowing of E-RR 10.4 to core-local state.
+
 **Status. Reconciliation record; nothing applied.** E-S1D9 and E-RR stay **separate erratum applications**, each to be
 applied (and numbered) on its own, and neither is combined with the metadata migration or with any encoding or
 metadata release. No wording in `S1D9-final-wording.md` or `reset-erratum-reconciled.md` is changed by this record.

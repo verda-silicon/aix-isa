@@ -1,18 +1,51 @@
 # Metadata migration plan: specification revision v0.1.0-E9 to v0.1.0-E13
 
-**Status. Plan for review; nothing implemented.** The ISA owner selected option 2 of `../application/application-record.md`
-§5: the metadata is migrated separately, after S1-c acceptance. **Implementation is conditional on S1-c acceptance**
-and on the owner's approval of this plan and of the validation budget in §7. No file under `python/`, `generated/`,
-`tests/` or `spec/` was changed to prepare it, and nothing was executed for it.
+**Status. Revision 2: direction accepted by the owner, execution not authorized; nothing implemented.** The ISA owner
+selected option 2 of `../application/application-record.md` §5. Revision 1 is the text at `2d5b367`.
+- **Precondition.** Implementation is conditional on acceptance of the corrective S1-c submission
+  (`isa-s1/s1c-corrective-e9`) and on a separate authorization of the budget in §7.
+- **What was changed or run.** No file under `python/`, `generated/`, `tests/` or `spec/` was changed to prepare this
+  plan, and nothing was executed for it.
 
-- **From.** `python/aix_isa/data/isa_semantics.json` at SHA-256 `505fca52…3ed062`, `specification_revision:
-  "v0.1.0-E9"`, schema `0.1.0` at SHA-256 `385eb618…4899` (`64b5e7d`; unchanged at `a5ba351`).
+- **From (revision 2).** The **corrected E9 baseline** of `isa-s1/s1c-corrective-e9`, once accepted. The preregistered
+  candidate is `b549a50` (revision 2; revision 1 was `deacba0`):
+  - `isa_semantics.json` `3339a6aa…09f276`, still `specification_revision: "v0.1.0-E9"`;
+  - schema **0.2.0** `b8b841a5…163942`;
+  - 162 tests expected.
+
+  Revision 2 adds OQ-6 (valid region of read-only operands) and XP-2 (VCVT `row0`). The migration leaves both
+  unchanged, because no erratum E10 to E13 settles them.
+
+  If that candidate changes before acceptance, the facts of §3 are re-derived against the accepted one. Revision 1
+  started from the uncorrected `64b5e7d` source (`505fca52…3ed062`, schema 0.1.0), which is no longer a valid base.
 - **To.** The same records describing v0.1.0-E13 (E10 `6371210`, E11 `fd9dd86`, E12 `ec0aca6`, E13 `d82792a`), as
   accepted in this round.
 - **Not in scope.** E-S1D9 and E-RR, which are not applied. Proposals, the pinned authorizations (PA-1, PA-2, PA-3,
   PA-5, PZ-1) and profile requirements (NC-7, NC-8, reduction association, SFU behaviour on arbitrary binary32
   inputs) are not specification text, so **none of them can be a metadata basis** (SC-6). The encoding, `isa_encoding.json`,
   the codec, the decoder and the generated SV/C views do not change.
+
+## 0. Revision 2: what changed and why (owner answers MQ-1 to MQ-5; corrected baseline)
+
+| # | Change | Reason |
+|---|---|---|
+| R2-1 | Base is the corrected E9 baseline, not `64b5e7d` | the owner did not accept S1-c with waivers; the corrective revision fixes RVF-1 to RVF-35 first |
+| R2-2 | **Integration step INT-1** before MIG-1. After the corrective submission is accepted, `isa-s1/s1c-corrective-e9` is merged into the branch that holds the E13 specification. That branch changed no file under `python/`, `tests/` or `generated/` since `64b5e7d`, so no conflict is expected; any conflict stops the work. **The merged state is not validated.** By design it fails the two checks that bind the metadata to the specification: `test_specification_revision_matches_the_specification` and the VFILL two-place check, because the specification is E13 and the metadata E9 | the E13 specification and the corrected metadata live on different branches |
+| R2-3 | MG-E10-1, MG-E10-2: the baseline already carries `numerics` references (§5.3, §9; E1 for the row sums). The migration **adds** §9.1 and E10 to their basis and the deferral sentence to the note | SCR-28 |
+| R2-4 | MG-E10-4: the baseline already carries the `VROWMAX` E6 tie (MQ-4, an E9 omission corrected with basis E6). The migration **extends** the statement with the E10 ordering, the row-of-−0 rule and N1, with basis `["§5.3", "E6", "E10"]` | MQ-4 answer |
+| R2-5 | **MG-E10-7 (new).** The `t` extent of `VEXP2`, `VRCP`, `VLOG2` and `VSIGMOID` moves from TS-2 (baseline SCR-2) to `established` `operand-valid`, with basis `["§5.3", "E10"]`. Ground: the E10 §5.3 row says "applied to each element of the valid region of `t`". `VEXP2.SUM` `t` stays TS-2, because its fused semantics are deferred | RVF-2 interplay; fail closed for fused forms |
+| R2-6 | MG-E11-1 on `MMA.MASKED`: a conditional `described` fact only. The statement makes explicit that it establishes no `MMA.MASKED`, partial-tile or other unresolved form | MQ-2 answer |
+| R2-7 | MG-E11-2: the baseline has no established `row0 ≠ 0` case (XP-1, OQ-5), so the note becomes "When N = 0 the valid region is unchanged (E11)". ML-5 is moot | SCR-6 |
+| R2-8 | MG-E11-6: the baseline GR-1 has the §2.1 wording. The migration appends the E11 exception to that wording | SCR-21 |
+| R2-9 | **MG-E12-3 corrected.** The VEC 2-D-only rule **is** expressible: a `kind-2d` requirement, `established`, basis E12, `when [{operand: dst, in: [VEC]}]`, `fault: null`. The precedent is `MMA.MASKED` `mask`. It also satisfies the baseline check that every VEC-capable operand has a kind requirement. The domain note is dropped. ML-3 is withdrawn. ML-4 (illegal against out-of-domain) remains, so the row-tile case stays in MG-E12-11's `described` text | revision 1 wrongly called it inexpressible |
+| R2-10 | **MG-E12-15 (new).** `VFILL.dram` moves from `unresolved` AT-7 (baseline SCR-24) to `established` `none`, with basis `["E12"]` ("it accesses no DRAM byte") | SCR-24 |
+| R2-11 | MG-E12-13: AT-7 narrowed in place. Its note keeps the E9 title and clauses for traceability: "Until v0.1.0-E12: 'VFILL: operand domain, immediate representation, written extent, valid-region and P-ready effects' (§5.3, §12, E9)" | MQ-3 answer |
+| R2-12 | MG-E13-2 (GR-10) **reworded**: it states the E13 reference-based classification as a separate rule. It **does not** claim that it coincides with `effect`. MG-E13-3 stays withdrawn; GR-6 is no longer in the baseline (SCR-21). MG-E13-4 no longer claims that every `effect` equals the classification | MQ-5 answer: no universal correspondence without evidence |
+| R2-13 | MG-V-3: schema **0.2.0** (the corrected baseline's), unchanged by the migration. Every value the migration adds is in the closed vocabularies: `write`, `valid-fields`, `clear`, `replace` | SCR-10 |
+| R2-14 | §4: the baseline already has TN-1, as `test_specification_revision_matches_the_specification`. Retargets are TC-1 to TC-4; new tests are TN-2 to TN-4. The expected count is **165** | reconciliation |
+| R2-15 | PZ-1 and PA-1, PA-2, PA-3, PA-5 remain provisional and bounded. They are **not** metadata facts, at any step | owner direction |
+
+Where §1 to §8 below differ from this table, this table governs. The rows it changes are marked "(R2)".
 
 ## 1. Rules the plan follows
 
@@ -68,7 +101,7 @@ E-S1D9). No signed-zero, NaN or cutoff value appears in any predicate.
 | MG-E11-2 | `instructions.{MMA, MMA.T, MMA.MASKED}.operands[acc].state.valid_region.note` (new) | absent | "The row0 ≠ 0 case does not apply when N = 0: the valid region is unchanged (E11). N is runtime-derived and is not a predicate (SC-10)." | F (note) |
 | MG-E11-3 | `…operands[acc].extent.note` (new) | absent | "When N = 0 no element is written (E11)." | F (note) |
 | MG-E11-4 | `…operands[acc].state.p_ready` | `unresolved`, TS-1 | **unchanged** (TS-1 stays open until E-S1D9). The N = 0 preservation lives in MG-E11-1 only | — |
-| MG-E11-5 | `…operands[acc].effect` | `write`, `read-write` when `accumulate` | **unchanged**: this is the ordering classification E11 item 2 and E13 confirm (see MG-E13-3) | A (existing) |
+| MG-E11-5 (R2) | `…operands[acc].effect` | `write`, `read-write` when `accumulate` | **unchanged**. It stays a data effect over the domain; the E11/E13 ordering classification is stated by GR-10 separately | A (existing) |
 | MG-E11-6 | `general_rules` GR-1 | "Elements outside the valid region … are undefined after the instruction that wrote it." basis `§2.1` | the same, followed by: "An MMA with no output columns writes no element and leaves them unchanged (§5.4, E11)." Basis `["§2.1", "E11"]` | rule |
 | MG-E11-7 | `constraints.k-nonzero` (E6) | `established` | **unchanged**. E11 requires K ≥ 1 for N = 0 too | — |
 
@@ -107,9 +140,9 @@ domain changes no summary row. `KNOWN_TABLE_BROADER` in `test_s1c_spec_consisten
 | # | Path | E9 | E13 (proposed) | Class |
 |---|---|---|---|---|
 | MG-E13-1 | `general_rules` GR-9 (new) | absent | `established`, basis `["§8.2", "E13"]`: "Two writes of the same tile by different queues must be ordered by happens-before (§8.2 obligation 5). After an unordered conflict the tile's elements, valid region and P-ready are unspecified, and a later ordered write specifies only what it writes and sets. Not represented per instruction (GR-8)." | G |
-| MG-E13-2 | `general_rules` GR-10 (new) | absent | `established`, basis `["§8.2", "E13"]`: "For ordering (§8.2, §8.4) an instruction writes a tile it has as a destination operand and reads a tile it has as a source operand, by reference, whether or not any element is accessed: a LOAD.* that sets an empty valid region writes dst; an MMA with no output columns writes acc. This classification makes no form legal." | F (rule) |
+| MG-E13-2 (R2) | `general_rules` GR-10 (new) | absent | `established`, basis `["§8.2", "E13"]`: "For ordering (§8.2 obligations 1, 2 and 5, and §8.4) an instruction writes a tile that §5 gives it as a destination operand and reads a tile that §5 gives it as a source operand, by reference, whether or not any element is accessed: a LOAD.* whose execution sets the valid region of dst writes dst; an MMA with no output columns writes acc; an in-place operand is read and written. This classification is distinct from data effects and tile-state effects, and makes no form legal." No statement relates it to the `effect` facts | F (rule) |
 | MG-E13-3 (**withdrawn**, MQ-5, §8) | `general_rules` GR-6 | "A data effect (read / write of tile elements) and a state effect (valid region, P-ready) are distinct; neither implies the other." basis `["§2.1", "§6.3"]` | "An operand's `effect` is its ordering classification by reference (E13). The elements actually read or written (data effect) are given by its `extent`, and its valid-region and P-ready effects (state effect) by `state`. The three are distinct; none implies another." Basis `["§2.1", "§6.3", "§8.2", "E13"]` (MQ-5) | rule |
-| MG-E13-4 | operand `effect` facts | as E9 | **unchanged**. Every `write` / `read-write` at E9 is already the reference classification E13 states | — |
+| MG-E13-4 (R2) | operand `effect` facts | as the corrected baseline | **unchanged**. No claim is made that they equal the E13 classification | — |
 | MG-E13-5 | `fault_classes` | 13 entries | **unchanged**. E13's diagnostic is not a fault code (§8.4) | — |
 
 ### 3.5 Envelope and counts
@@ -118,7 +151,7 @@ domain changes no summary row. `KNOWN_TABLE_BROADER` in `test_s1c_spec_consisten
 |---|---|---|---|
 | MG-V-1 | `isa_semantics.json` `specification_revision` | `v0.1.0-E9` | `v0.1.0-E13` |
 | MG-V-2 | export `specification_revision` (from the source) | `v0.1.0-E9` | `v0.1.0-E13` |
-| MG-V-3 | `schema_version` | `0.1.0` | **`0.1.0`, unchanged**: no vocabulary change (SC-5). The schema file is not edited |
+| MG-V-3 (R2) | `schema_version` | `0.2.0` (corrected baseline) | **`0.2.0`, unchanged**: no vocabulary change. The schema file is not edited |
 | MG-V-4 | `isa_version`, `encoding_version` | `0.1.0`, 1 | unchanged |
 | MG-V-5 | status counts (SC-6: 320 / 86 / 8 / 69) | as recorded | recounted after implementation and recorded. Not predicted here, because they depend on the S1-c review findings that are folded in |
 | MG-V-6 | `generated/draft/aix_isa_metadata.json` | `e1866…190a` | regenerated once by `export-metadata` (§7). The SV/C views stay byte-identical |
@@ -143,9 +176,19 @@ New checks (additions only):
 | TN-3 | no `numerics` note or `element_semantics` statement contains a numerical threshold, accuracy figure or ulp count. The only numerals allowed are clause references (`§9.1`, `E10`) and the signed zeros and infinities that the exact rules name (`+0`, `−0`, `±∞`). The test is a fixed pattern check over those strings | SCP-5, SC-9 guard |
 | TN-4 | GR-9 and GR-10 exist with basis E13, and GR-1 cites E11 | E11, E13 rules present |
 
-Expected result after implementation, if the tests are written as listed: **146 tests collected, 146 passed**: 142
-existing (3 retargeted, none removed) plus TN-1 to TN-4. Any other count, or any failure, is reported as found and not
-corrected inside the same budget.
+**(R2)** TN-1 is already in the corrected baseline (`test_specification_revision_matches_the_specification`). It
+starts passing once MIG-1 sets `v0.1.0-E13`. One more retarget is needed:
+
+| # | Test (corrected baseline) | Baseline assertion | Proposed E13 assertion |
+|---|---|---|---|
+| TC-4 | `test_no_extent_is_established_beyond_its_clause` | the exact set of established extents (five entries) and the eleven TS-2 extents | the exact set gains `VFILL dst: valid-fields` (E12) and `VEXP2`, `VRCP`, `VLOG2`, `VSIGMOID` `t: operand-valid` (E10, R2-5). The TS-2 list loses those four and keeps the other seven. Still an exact-set check |
+
+TC-2 in revision 2 also asserts the `kind-2d` requirement of R2-9 and the `dram` fact of R2-10.
+
+Expected result after implementation, if the tests are written as listed: **165 tests collected, 165 passed**. That is
+the 162 of the corrected baseline (TC-1 to TC-4 retargeted, none removed) plus TN-2 to TN-4. Any other count, or any
+failure, is reported as found and not corrected inside the same budget. If the accepted corrective baseline differs
+from 162, this figure is restated before the budget is spent.
 
 ## 5. Limitations recorded, not solved (for S1-D11)
 
@@ -153,13 +196,13 @@ corrected inside the same budget.
 |---|---|---|---|
 | ML-1 | No predicate over runtime valid regions (by rule) | E11 N = 0, M = 0; E13 empty-region `LOAD` | `described` constraint, notes, GR-10 |
 | ML-2 | No comparison between two device parameters | `MMA.T` scope `T_K = T_N` | inside the `described` text |
-| ML-3 | No per-slot device property (slot kind) | `VFILL` row-tile exclusion | domain `note` plus a `described` constraint |
+| ML-3 (withdrawn, R2-9) | — | the `VFILL` row-tile rule is a `kind-2d` requirement | — |
 | ML-4 | **The schema cannot tell "illegal" from "outside the domain".** Both have `fault: null`, and E12 distinguishes them | `VFILL`: beyond-tile extents (illegal, `le-device`) against zero extent (outside, `unresolved` case) | the distinction is carried by status (`established` constraint against `unresolved` case) and by the `described` text. No new member is added |
-| ML-5 | A case cannot carry an exception keyed on runtime state | `MMA` `row0 ≠ 0` union case when N = 0 | fact-level `note` (MG-E11-2) |
+| ML-5 (moot, R2-7) | A case cannot carry an exception keyed on runtime state | no established `row0` case in the baseline | note only |
 | ML-6 | `operand-extent` constraints use `quantity: K`, which is valid-region-derived, although SCP-3 only restricts predicate atoms | existing `k-nonzero`, `k-max-fixed48` | none. Reported for S1-D11 and the SRV-7 reading |
-| ML-7 | The `access_summary` label (SC-4) and the SCP-4 consumer rule (SC-1) are schema-description changes | export header | data-level GR-6 and GR-10 now. Schema-description text at the next schema revision only (MQ-5) |
+| ML-7 (resolved in the baseline) | The `access_summary` label (SC-4) and the consumer rules (SC-1) | export | made by the corrective baseline (schema 0.2.0 description, `semantics.description`); GR-10 is the separate E13 rule |
 
-## 6. Open questions for the reviewer and the owner
+## 6. Open questions for the reviewer and the owner (revision 2: all answered; see §0 and `../s1c-review/owner-decision-and-corrective-route.md` §3)
 
 | # | Question | Recommendation |
 |---|---|---|
@@ -167,16 +210,20 @@ corrected inside the same budget.
 | MQ-2 | Put the E11 fact on `MMA.MASKED`, whose N ≥ 1 masked semantics are only partly established? | yes, with the clause's own condition, so the record does not look silent on a form E11 names |
 | MQ-3 | Narrow AT-7 in place, or close it and open a new identifier for the residue? | narrow in place: `aix-arch` `docs/156` XOM-16 and the S1-c records cite AT-7 |
 | MQ-4 | The `VROWMAX` +0 tie (E6) had no fact at E9, although E6 is in the E9 baseline | include it in MG-E10-4 with basis E6, and record it as a correction of an E9 omission, not as an E10 change, unless the S1-c review dispositions it otherwise |
-| MQ-5 | Redefine `effect` as the ordering classification (MG-E13-3), or keep GR-6 and add a separate field? | **Revised after the S1-c review (SC-4 disagree, RVF-9):** do **not** redefine `effect`. The reviewer shows that `effect` and `access_summary` are computed as data effects over domains. MG-E13-3 is therefore withdrawn as proposed. GR-6 stays, and GR-10 alone states the E13 reference classification and that it coincides with `effect` for every N ≥ 1 form. Whether to add a separate classification field is for S1-D11 |
+| MQ-5 | Redefine `effect` as the ordering classification (MG-E13-3), or keep GR-6 and add a separate field? | **Revised after the S1-c review (SC-4 disagree, RVF-9):** do **not** redefine `effect`. The reviewer shows that `effect` and `access_summary` are computed as data effects over domains. MG-E13-3 is therefore withdrawn as proposed. GR-10 alone states the E13 reference classification. **(R2, owner answer)** No correspondence with `effect` is asserted, and GR-6 is no longer in the corrected baseline. Whether to add a separate classification field is for S1-D11 |
 
 ## 7. Implementation sequence and exact validation budget (for approval)
 
-**Preconditions.** (a) S1-c accepted by the owner (not met: see §8); (b) this plan approved, with answers to MQ-1 to MQ-5; (c) the S1-c
-review findings that touch these records are dispositioned.
+**Preconditions (R2).** All four must hold:
+- (a) the corrective S1-c submission is accepted by the owner. This is not met yet;
+- (b) MQ-1 to MQ-5 are answered. This is met;
+- (c) INT-1 (R2-2) is done;
+- (d) the owner authorizes this budget. Accepting the direction does not authorize execution.
 
 **Sequence (on `isa-s1/implementation`, or a branch the owner names; never main).**
+0. INT-1 (R2-2): merge the accepted corrective branch. It is not validated on its own.
 1. Commit MIG-1: `isa_semantics.json` edits of §3 only.
-2. Commit MIG-2: the test changes of §4 (TC-1 to TC-3, TN-1 to TN-4), each in its own hunk.
+2. Commit MIG-2: the test changes of §4 (TC-1 to TC-4, TN-2 to TN-4), each in its own hunk.
 3. Exactly one `python -m aix_isa export-metadata`, writing `generated/draft/aix_isa_metadata.json`. Commit MIG-3:
    the regenerated draft only.
 4. Validation (below). Then a record commit with the logs. Push with `[skip ci]`. Stop for acceptance.
@@ -188,7 +235,7 @@ MIG-1 and MIG-2 are not individually validated. The validation applies to the st
 | # | Execution | Expected | Recorded |
 |---|---|---|---|
 | VB-1 | `python -m aix_isa export-metadata` (one run, step 3) | writes only `generated/draft/aix_isa_metadata.json` | `git status` after the run |
-| VB-2 | `make test` (one run) | 146 passed | full log |
+| VB-2 | `make test` (one run) | 165 passed (R2-14) | full log |
 | VB-3 | `make check-gen` (one run) | exit 0 | full log |
 | VB-4 | SHA-256 of `isa_encoding.json`, `aix_isa_pkg.sv`, `aix_isa.h`, and `git diff main --` of the two views | `1db05dbf…96c3`, `31bbb21…f7b0`, `d11e6bb…28fc`; empty diff | hash list |
 
@@ -215,6 +262,4 @@ is not met. The findings that bear on this plan:
 | SC-9 (`element_semantics` and `note` can carry numerics) | MQ-1 remains a question. TN-3 limits what those strings may contain |
 | RVF-3, RVF-4, RVF-5, RVF-6 | not touched by E10 to E13. Corrected, if at all, by a separate S1-c revision against E9, never inside this migration |
 
-**Expected test count.** "146 passed" (VB-2) assumes the migration is applied to the S1-c candidate as it stands. If a
-corrective S1-c revision lands first, the expected count is restated in that revision's record before the budget is
-spent.
+**Expected test count (R2).** The corrective revision now exists, so the figure is restated as 165 (R2-14).
