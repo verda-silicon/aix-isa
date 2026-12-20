@@ -156,3 +156,31 @@ def test_e14_fault_latching_is_stated_in_section_10():                          
             "started before it, is observable in the core's architectural state") in s10           # EHW-6
     assert "The recovery boundary is a property of the core only." in s10
     assert "§10 states the core's architectural state only" in s10 and "memory-write quiescence" in s10  # RSH-S1..S4
+
+
+def test_e15_fixed48_accuracy_is_informative_and_e5_is_kept():                     # E15 (W-F1)
+    import hashlib
+    e5 = [l for l in SPEC.split("\n") if l.startswith("| E5 |")]
+    assert len(e5) == 1 and hashlib.sha256(e5[0].encode("utf-8")).hexdigest() == (
+        "607b7aa58e373f35f938a4911e634d04dddf93ea9b3d469357a41b95f9aca01e")             # E5 record unchanged
+    s9 = _section("## 9.")
+    assert "- *`fixed48` accuracy (informative; erratum E15).* This bullet states no requirement and changes no result" in s9
+    assert "It supersedes the accuracy sentence of E5" in s9
+    for term in ("S be the exact dot product", "S̃ be the pre-conversion `fixed48` sum",
+                 "y = RNE₃₂(S̃) be the final rounded binary32 result", "E1's `f32` result."):
+        assert term in s9, term
+    assert "In general |S̃ − S| ≤ (2^-15 + 2^-18) · A* · B*. This bounds S̃, not y." in s9
+    assert "|y − S̃| ≤ 2^-150 when |S̃| < 2^-126 (subnormal range)" in s9
+    assert "If |S̃| ≥ 2^128 − 2^103, y is ±∞ (E5) and no bound applies." in s9
+    assert "No bound of the `fixed48` result relative to E1's binary32 sequential sums is stated." in s9
+    assert "Both sources are in tcta at commit `701d777`" in s9                         # WRV-1
+    assert "reports errors measured against E1's sequential binary32 sums" in s9
+    assert "which does not compute these figures" in s9
+    assert "Against the float64 product of the BF16 operands it asserts" in s9           # WRV-2
+    assert "Against E1's sequential sums it asserts a maximum error no larger than E1's" in s9
+    assert "These figures hold for those data only." in s9
+    assert "This specification does not establish that claim." in s9
+    assert "has no traceable content" not in SPEC
+    assert "bounded by `2^-23 · 128" not in s9                                         # the superseded statement
+    assert SPEC.count("bounded by `2^-23 · 128 · max|A row| · max|B col|` in general") == 2   # E5 record + E15 quote
+    assert "| E15 | " in SPEC and "It is **superseded**." in SPEC

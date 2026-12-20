@@ -1,0 +1,6 @@
+# WV-3 2026-12-20T08:27:03Z HEAD 2c87bc6cc15c2da5a379081a3fbd7193ec991d92
+python3 -c "import aix_isa.generate as g, sys; \
+	  sv = open('generated/aix_isa_pkg.sv').read() == g.sv_package(); \
+	  c = open('generated/aix_isa.h').read() == g.c_header(); \
+	  sys.exit(0 if sv and c else 'generated/ is stale: run make gen')"
+exit 0

@@ -1,0 +1,21 @@
+# WV-1 2026-12-20T08:26:47Z HEAD 290a79d69dfa6a5d79578106e186d1441402c4f1
+# pre-status lines: 0
+# old sha256 c803268101de77500d274a412beb330bae04ab0ef8540aa1bc6baee9c6b2be53  generated/draft/aix_isa_metadata.json
+exit 0
+# changed:
+ M generated/draft/aix_isa_metadata.json
+# new sha256 21f222c425cb316da47042296faba38f2dc1d1a17a7d1837f2f7934e638cb98e  generated/draft/aix_isa_metadata.json
+# diff:
+diff --git a/generated/draft/aix_isa_metadata.json b/generated/draft/aix_isa_metadata.json
+index 63f2e31..76681db 100644
+--- a/generated/draft/aix_isa_metadata.json
++++ b/generated/draft/aix_isa_metadata.json
+@@ -8222 +8222 @@
+-  "specification_revision": "v0.1.0-E14",
++  "specification_revision": "v0.1.0-E15",
+@@ -8233 +8233 @@
+-   "sha256": "8502cdc56299949eddc06b1c0e0752e7c8f74cf67438e12011f4a4b3a6f7baf1",
++   "sha256": "312d60a21848e533367a0df932d5d42a60e5c4b0b869cefb8caa3d1964917ac0",
+@@ -8237 +8237 @@
+- "specification_revision": "v0.1.0-E14"
++ "specification_revision": "v0.1.0-E15"
