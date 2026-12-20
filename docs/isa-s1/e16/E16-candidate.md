@@ -401,3 +401,23 @@ The chain, the execution rule and the stop rule of §7.5 apply unchanged:
 | EV-2R | exit 0; last line `^170 passed in [0-9.]+s$` |
 | EV-3R | `make check-gen` exit 0 |
 | EV-4R | `bash docs/isa-s1/e16/ev4r.sh <C2, literal>`: 48 PASS, `EV-4R: PASS`, exit 0 (pins: semantics `34324811`, test `869986ae`) |
+
+### 8.4 Revision-2b delta review (non-author, static; on `3bd837a`): gate yes
+
+The reviewer re-implemented every assertion of the affected tests from the test text, against the 2b data, and found
+that all pass. Its other results:
+- **Expected count:** 170.
+- **The diff:** limited to the XP-5 note and title, GR-4 and one test line.
+- **GR-4:** restates §6.3 and states nothing for `dst ≠ src`.
+- **No established `set`:** none remains.
+- **EV-1R hash:** `d4cb82d4…8b8f`, recomputed independently.
+- **`ev4r.sh`:** the pins match.
+- **Reproduction:** the apply script reproduces both files byte for byte.
+- **Revision-1 evidence:** preserved, with an empty diff under `validation/`.
+
+| ID | Severity | Finding | Disposition |
+|---|---|---|---|
+| ERV16-R2b-1 | info | the §7 file table and §7.5's expected values are superseded only by §8.3 | **noted here:** §7's revision-2 blobs and expected values (`c17cb213`, `dacc2112`, `2ee756c7`) are superseded by §8.2 and §8.3 |
+| ERV16-R2b-2 | info | the two extra R2-1 assertions were accepted by the reviewer, not approved by the owner | worded so in §7.2 |
+
+**This commit is `C2`, the reviewed candidate for EV-1R to EV-4R.**
