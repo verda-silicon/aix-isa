@@ -31,7 +31,7 @@ def test_envelope_identifies_every_version_and_the_exact_sources():
     assert doc["format"] == "aix-isa-metadata" and doc["schema_status"] == "draft"
     assert doc["schema_version"] == M.SCHEMA_VERSION == M.load_schema()["x-schema-version"]
     assert doc["encoding_version"] == 1 and doc["isa_version"] == "0.1.0"
-    assert doc["specification_revision"] == "v0.1.0-E16"                           # E16 (E-S1D9)
+    assert doc["specification_revision"] == "v0.1.0-E17"                           # E17 (G-4 step 1)
     for src in doc["sources"]:
         assert src["sha256"] == S.sha256(S.source_bytes(src["name"]))
 
@@ -188,14 +188,21 @@ def test_contradictions_are_explicit_and_exactly_the_recorded_ones():
     assert contradictory_ops == ["LOAD.IDX", "RECV.ANY", "SEND", "SETBASE", "STORE.IDX", "VMASK", "VTOPK"]
 
 
+_E17_WHEN_LOAD = [{"field": "row0", "eq": 0}, {"field": "col0", "eq": 0}]
+_E17_WHEN_STORE = _E17_WHEN_LOAD + [{"field": "wide", "eq": False}]
+
+
 def test_incomplete_addressing_is_preserved():
     # SCR-5: E9 leaves the meaning of row0 / col0 unspecified whatever their value, zero included (G-4)
     ins = SEM["instructions"]
-    for op in ("LOAD.2D", "LOAD.3D", "STORE.2D"):
-        b = ins[op]["dram"]["bytes"]
-        assert b["status"] == "unresolved" and b["open"] == ["G-4"] and "default" not in b and "cases" not in b
-    for op, name in (("LOAD.2D", "dst"), ("LOAD.3D", "dst"), ("STORE.2D", "src")):
-        assert _operand(op, name)["extent"] == {"status": "unresolved", "open": ["G-4"]}
+    b = ins["LOAD.3D"]["dram"]["bytes"]
+    assert b["status"] == "unresolved" and b["open"] == ["G-4"] and "default" not in b and "cases" not in b
+    assert _operand("LOAD.3D", "dst")["extent"] == {"status": "unresolved", "open": ["G-4"]}
+    # E17 (ET17-1): G-4 still governs LOAD.2D / STORE.2D at fact level; the zero-offset case fails closed (XP-6, G-4)
+    for op, name, when in (("LOAD.2D", "dst", _E17_WHEN_LOAD), ("STORE.2D", "src", _E17_WHEN_STORE)):
+        for fact in (ins[op]["dram"]["bytes"], _operand(op, name)["extent"]):
+            assert fact["status"] == "unresolved" and fact["open"] == ["G-4"] and "default" not in fact, op
+            assert fact["cases"] == [{"when": when, "status": "unresolved", "open": ["XP-6", "G-4"]}], op
     for op in ("LOAD.2D", "LOAD.3D"):
         assert _operand(op, "dst")["state"]["valid_region"] == {"status": "unresolved", "open": ["G-4"]}
 
@@ -462,3 +469,44 @@ def test_m1_ts3_and_n_zero_wording_keep_their_conditions():                     
             assert cond in fact["note"] and "This note establishes no form: E11 establishes nothing for MMA.MASKED" \
                 in fact["note"], op
             assert ("T_K = T_N, and " in fact["note"]) == (op == "MMA.T"), op
+
+
+# ---------------------------------------------------------------- E17 (G-4 step 1): zero-offset subset, CP-3 fail closed
+
+
+def test_e17_zero_offset_subset_is_described_and_fails_closed():                 # E17; XP-6
+    oi = SEM["open_items"]
+    assert oi["XP-6"]["kind"] == "unresolved" and oi["XP-6"]["title"].startswith("Not expressible: ")
+    assert oi["XP-6"]["clauses"] == ["§6.7", "§8.6.4", "E17"]
+    assert "Representation limit of schema 0.2.0, not an open question of the specification." in oi["XP-6"]["note"]
+    assert "docs/isa-s1/e17/consumer-applicability.md" in oi["XP-6"]["note"]
+    assert "G-4 stays open for every other form" in oi["G-4"]["note"] and "LOAD.3D" in oi["G-4"]["note"]
+    for op in ("LOAD.2D", "STORE.2D"):
+        r = SEM["instructions"][op]
+        (c,) = [c for c in r["constraints"] if c["id"] == "zero-offset-addressing"]
+        assert c["kind"] == "described" and c["checkable"] is False and c["fault"] is None, op
+        assert c["status"] == "established" and c["basis"] == ["§6.7", "§8.6.4", "E17"], op
+        for frag in ("address(i, j) = base + i·stride[0] + j·e", "region.stride[1] equals the element size e",
+                     "1 ≤ rows_valid ≤ region.shape[0], 1 ≤ cols_valid ≤ region.shape[1]",
+                     "accesses beyond region.shape", "adds no fault", "(XP-6)"):
+            assert frag in c["statement"], (op, frag)
+        assert ("f8.t" in c["statement"]) == (op == "LOAD.2D"), op
+        assert ("wide = 0" in c["statement"]) == (op == "STORE.2D"), op
+        assert "XP-6" in r["open"] and "G-4" in r["open"] and r["completeness"] == "partial", op
+    assert "XP-6" not in json.dumps(SEM["instructions"]["LOAD.3D"])
+    assert not [c for c in SEM["instructions"]["LOAD.3D"]["constraints"] if c["id"] == "zero-offset-addressing"]
+    assert _operand("LOAD.2D", "dst")["state"]["valid_region"] == {"status": "unresolved", "open": ["G-4"]}
+    cited = sorted((op, p) for op, r in SEM["instructions"].items() for p, n in _e17_walk(r)
+                   if isinstance(n, dict) and "XP-6" in n.get("open", []) and p)
+    assert cited == [("LOAD.2D", "/dram/bytes/cases[0]"), ("LOAD.2D", "/operands[0]/extent/cases[0]"),
+                     ("STORE.2D", "/dram/bytes/cases[0]"), ("STORE.2D", "/operands[0]/extent/cases[0]")]
+
+
+def _e17_walk(n, path=""):
+    yield path, n
+    if isinstance(n, dict):
+        for k, v in n.items():
+            yield from _e17_walk(v, f"{path}/{k}")
+    elif isinstance(n, list):
+        for i, v in enumerate(n):
+            yield from _e17_walk(v, f"{path}[{i}]")
