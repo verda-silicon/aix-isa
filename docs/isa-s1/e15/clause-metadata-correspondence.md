@@ -112,3 +112,44 @@ RLE-11 ("the values needed (`clear`, `set`, `replace`, `preserve`) are in the cl
   Nothing is retired.
 - **E14.** The §10.1 to §10.5 text is untouched.
 - **The W-F1 unit** is a separate acceptance unit and is not blocked by this.
+
+---
+
+## 7. Independent check of the blocker (non-author, static; on `a8cef07`)
+
+**Verdict: "Blocker not confirmed" under the corpus's own fail-closed rule.** The limitation is real at the level of
+machine-readable fact values (EBV-8). But schema 0.2.0 has a reviewed route that asserts nothing false. That route is
+CP-3 (`docs/isa-s1/s1c-corrective/README.md` §1), and its applied precedents are XP-1 and XP-2, both titled "Not
+expressible":
+- the fact is `unresolved`, citing an `XP-` item;
+- the clause is carried as established prose (a general rule or a `described` constraint).
+
+| # | Severity | Finding | Disposition |
+|---|---|---|---|
+| EBV-1 | significant | the record missed CP-3, XP-1 and XP-2. Its statement that `unresolved` "would misstate a settled text" contradicts reviewed practice | **accepted**; route SB-0 added (§8) |
+| EBV-2 | significant | `n-zero-zero-work` (established; on `MMA`, `MMA.T`, `MMA.MASKED`) already states that N = 0 leaves the data, valid region and P-ready unchanged | accepted |
+| EBV-3 | significant | **`MMA.MASKED acc` is wrongly classed R.** E11's scope includes `MMA.MASKED`, so A-K1 applies. The partition is 17 R + 16 reads + 3 accumulators, not 18 + 16 + 2 | **corrected** here; §3.1 and §4 are read with this |
+| EBV-4 | significant | **SB-1 is not accurate either.** Rule 3 concerns the tile ("names the tile only as a source"). A source operand can alias a destination of the same instruction (`VCOPY`, `VSEL`, `MMA` `a`/`acc`, `VGATE`, `MMA.MASKED`), and operand identity is not an atom. SB-1 also runs against SC-10 | **accepted**; SB-1 is no longer recommended |
+| EBV-5 | minor | `VCVT src` with `inplace = true` is the in-place operand (rule 1). It needs an `inplace` case, which is open under OQ-2 | accepted |
+| EBV-6 | confirmed | counts: 35 operand facts + 1 case cite TS-1 | — |
+| EBV-7 | confirmed | TS-1 cannot stay as it is after E-S1D9: both sentences of its note would become false. Close it rather than redefine it (so SB-3 is not recommended) | accepted |
+| EBV-8 | confirmed | RLE-11 was wrong for P-ready (`preserve` exists only in `region_rule`) | as §4 |
+| EBV-9, EBV-10 | confirmed | an established fact without a default, and `not-applicable` for reads, are rightly rejected | — |
+| EBV-11 | info | field-atom cases cannot narrow the accumulator facts; they must fail closed whole | accepted |
+| EBV-12 | confirmed | the other R and R-d rows are sound | — |
+
+## 8. Revised options (supersedes §5)
+
+| # | Option | Schema |
+|---|---|---|
+| **SB-0 (recommended)** | **CP-3 route, no schema change.** Close TS-1. Add XP-3 ("Not expressible: P-ready of an ACC tile named only as a source") and XP-4 ("Not expressible: P-ready of `MMA`/`MMA.T`/`MMA.MASKED` `acc`, cleared except under E11 N = 0"). Add established general rules for rule 3 (GR-11), rules 4 to 5 and rule 7 (with ES-2). The **17** destination operands get established `clear` (`applies_when` ACC; the `VFILL` precedent; `VCVT dst` case becomes `clear`). The **16** read operands become `unresolved` XP-3, with a note citing GR-11; `VCVT src` gets an `inplace` case under OQ-2. The **3** accumulators become `unresolved` XP-4, with an established `described` constraint stating rule 2 and A-K1; `n-zero-zero-work` stays byte-identical. The valid-region and §6.6 rows follow §3.2 and §3.3 (R and R-d) | 0.2.0 |
+| SB-1′ | a schema 0.3.0 that adds `unchanged` **and** a tile-identity atom. It needs its own review and a reversal of SC-10 | 0.3.0 |
+| SB-3 | redefine TS-1 (not recommended, EBV-7) | 0.2.0 |
+
+**The owner decision that blocks the lane.** Does "represented accurately" admit CP-3 fail-closed facts with the
+clause carried as established prose (SB-0)? That route leaves 19 operand `P-ready` facts machine-unresolved, citing
+`XP-` items, while the spec establishes them. If yes, the E15 candidate can be prepared under SB-0 with its own
+review and validation. If no, the blocker stands, and only SB-1′ (a schema change outside this authorization)
+removes it.
+
+**Number.** If W-F1 is applied first as E15, E-S1D9 takes the next free number at its own application (E16).
