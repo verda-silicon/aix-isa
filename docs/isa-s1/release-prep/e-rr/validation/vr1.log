@@ -1,0 +1,21 @@
+# VR-1 2026-12-20T07:56:43Z HEAD f05988249198ec8a89c0d09f80c3e7f23361390c
+# pre-status lines: 0
+# old sha256 ee8ca1b91ac28e78e521a4d7d4bf26ae3a6e4cb856268c2c5017181947624721  generated/draft/aix_isa_metadata.json
+exit 0
+# changed:
+ M generated/draft/aix_isa_metadata.json
+# new sha256 c803268101de77500d274a412beb330bae04ab0ef8540aa1bc6baee9c6b2be53  generated/draft/aix_isa_metadata.json
+# diff:
+diff --git a/generated/draft/aix_isa_metadata.json b/generated/draft/aix_isa_metadata.json
+index e502c3c..63f2e31 100644
+--- a/generated/draft/aix_isa_metadata.json
++++ b/generated/draft/aix_isa_metadata.json
+@@ -8222 +8222 @@
+-  "specification_revision": "v0.1.0-E13",
++  "specification_revision": "v0.1.0-E14",
+@@ -8233 +8233 @@
+-   "sha256": "87ae68f9444651b237015298e60dfba0246aef912990dc2f747672138a6c9ae5",
++   "sha256": "8502cdc56299949eddc06b1c0e0752e7c8f74cf67438e12011f4a4b3a6f7baf1",
+@@ -8237 +8237 @@
+- "specification_revision": "v0.1.0-E13"
++ "specification_revision": "v0.1.0-E14"
