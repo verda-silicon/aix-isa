@@ -118,9 +118,11 @@ def test_e9_rows_for_vneg_and_vfill_exist_in_section_5_3(op):
     assert f"| `{op} " in _section("### 5.3")
 
 
-def test_vfill_is_marked_encoded_undocumented_in_both_places():
-    assert "encoded-undocumented" in _section("### 5.3")
-    assert SEM["instructions"]["VFILL"]["completeness"] == "encoded-undocumented"
+def test_vfill_is_specified_by_e12_in_both_places():                            # TC-3 (migration, MG-E12-1, MG-E12-2)
+    s53 = _section("### 5.3")
+    assert "| `VFILL dst, imm, rows_valid, cols_valid` (E12) |" in s53 and "**`VFILL` (erratum E12).**" in s53
+    rec = SEM["instructions"]["VFILL"]
+    assert rec["completeness"] == "partial" and "E12" in rec["basis"]
 
 
 def test_specification_revision_matches_the_specification():                    # SCR-29 (RVF-29, SC-5)

@@ -2,12 +2,13 @@
 import copy
 import json
 import os
+import re
 
 import pytest
 
 from aix_isa import semantics as M
 from aix_isa import source as S
-from aix_isa.encoding import OPCODES
+from aix_isa.encoding import FIELD_SPECS, OPCODES
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 EXPORT_PATH = os.path.join(ROOT, "generated", "draft", "aix_isa_metadata.json")
@@ -30,7 +31,7 @@ def test_envelope_identifies_every_version_and_the_exact_sources():
     assert doc["format"] == "aix-isa-metadata" and doc["schema_status"] == "draft"
     assert doc["schema_version"] == M.SCHEMA_VERSION == M.load_schema()["x-schema-version"]
     assert doc["encoding_version"] == 1 and doc["isa_version"] == "0.1.0"
-    assert doc["specification_revision"] == "v0.1.0-E9"
+    assert doc["specification_revision"] == "v0.1.0-E13"                           # TC-1 (migration, MG-V-1)
     for src in doc["sources"]:
         assert src["sha256"] == S.sha256(S.source_bytes(src["name"]))
 
@@ -143,12 +144,40 @@ def _operand(op, name):
     return next(o for o in SEM["instructions"][op]["operands"] if o["name"] == name)
 
 
-def test_nothing_about_vfill_is_established():
+def test_vfill_facts_are_exactly_those_of_e12():                                # TC-2 (migration, MG-E12-1 to MG-E12-15)
     rec = SEM["instructions"]["VFILL"]
-    assert rec["completeness"] == "encoded-undocumented"
-    assert {n["status"] for n in _statuses(rec)} <= {"unresolved", "not-applicable"}      # the whole record, DRAM included
-    assert all(n["status"] != "established" for n in (rec["operands"][0][k] for k in ("domain", "effect", "extent")))
-    assert rec["dram"] == {"class": "none", "status": "unresolved", "open": ["AT-7"]}
+    assert rec["completeness"] == "partial" and rec["basis"] == ["§5.3", "§12", "E12"]
+    assert rec["faults"] == [] and rec["open"] == ["AT-7"]
+    (dst,) = rec["operands"]
+    assert dst["domain"]["status"] == "established" and dst["domain"]["basis"] == ["E12"]
+    assert dst["domain"]["scratchpads"] == ["ACC", "VEC"] and "cases" not in dst["domain"]   # no INP, WGT or STATE
+    assert dst["requires"] == [{"attribute": "kind-2d", "when": [{"operand": "dst", "in": ["VEC"]}], "fault": None,
+                                "status": "established", "basis": ["E12"]}]
+    assert dst["effect"] == {"status": "established", "basis": ["E12"], "default": "write"}
+    assert dst["slots"] == {"status": "established", "basis": ["E12"], "default": 1}
+    zero = [{"when": [{"field": "rows_valid", "eq": 0}], "status": "unresolved", "open": ["AT-7"]},
+            {"when": [{"field": "cols_valid", "eq": 0}], "status": "unresolved", "open": ["AT-7"]}]
+    assert dst["extent"] == {"status": "established", "basis": ["E12"], "default": "valid-fields", "cases": zero}
+    assert dst["state"]["valid_region"] == {"status": "established", "basis": ["E12", "§2.1"],
+                                            "default": {"rule": "replace", "from": "fields"}, "cases": zero}
+    assert dst["state"]["p_ready"] == {"status": "established", "basis": ["E12"], "default": "clear",
+                                       "applies_when": [{"operand_in": ["ACC"]}]}
+    es = rec["element_semantics"]
+    assert es["status"] == "established" and es["basis"] == ["E12"] and "no rounding" in es["statement"]
+    assert rec["dram"] == {"class": "none", "status": "established", "basis": ["E12"]}
+    cons = {c["id"]: c for c in rec["constraints"]}
+    assert set(cons) == {"rows-le-tm", "cols-le-tn", "cols-le-tv", "outside-domain"}
+    assert all(c["status"] == "established" and c["basis"] == ["E12"] and c["fault"] is None for c in cons.values())
+    assert [(cons[k]["kind"], cons[k]["field"], cons[k]["param"], cons[k].get("when"))
+            for k in ("rows-le-tm", "cols-le-tn", "cols-le-tv")] == [
+        ("le-device", "rows_valid", "T_M", None),
+        ("le-device", "cols_valid", "T_N", [{"operand": "dst", "in": ["ACC"]}]),
+        ("le-device", "cols_valid", "T_V", [{"operand": "dst", "in": ["VEC"]}])]
+    assert cons["outside-domain"]["kind"] == "described" and cons["outside-domain"]["checkable"] is False
+    # every fact that is not established is exactly a zero-extent case, open AT-7
+    assert [n for n in _statuses(rec) if n["status"] != "established"] == zero + zero
+    at7 = SEM["open_items"]["AT-7"]
+    assert at7["clauses"] == ["§5.3", "E12"] and "Until v0.1.0-E12" in at7["note"]      # narrowed in place (MQ-3)
 
 
 def test_contradictions_are_explicit_and_exactly_the_recorded_ones():
@@ -209,13 +238,20 @@ def test_the_export_states_the_consumer_rules():                                
 
 def test_no_extent_is_established_beyond_its_clause():                          # SCR-2, SCR-5, SCR-34
     for op, name in (("VSUB", "src"), ("VMUL", "src"), ("VADD", "src"), ("VMAX", "src"), ("VSCALE_ACC", "acc"),
-                     ("VEXP2", "t"), ("VEXP2.SUM", "t"), ("VRCP", "t"), ("VLOG2", "t"), ("VSIGMOID", "t"), ("VCOPY", "dst")):
+                     ("VEXP2.SUM", "t"), ("VCOPY", "dst")):
         assert _operand(op, name)["extent"] == {"status": "unresolved", "open": ["TS-2"]}, op
+    sfu = {"status": "established", "basis": ["§5.3", "E10"], "default": "operand-valid"}  # TC-4 (migration, MG-E10-7)
+    for op in ("VRCP", "VLOG2", "VSIGMOID"):
+        assert _operand(op, "t")["extent"] == sfu, op
+    assert _operand("VEXP2", "t")["extent"] == dict(sfu, cases=[                       # the fused form fails closed
+        {"when": [{"field": "vec", "present": True}], "status": "unresolved", "open": ["TS-2"]}])
     established = {(op, o["name"]): o["extent"]["default"] for op, r in SEM["instructions"].items() for o in r["operands"]
                    if o["extent"]["status"] == "established"}
     assert established == {("LOAD.IDX", "dst"): "index-rows", ("LOAD.IDX", "idx"): "index-entries",
                            ("STORE.IDX", "idx"): "index-entries", ("VNEG", "src"): "operand-valid",
-                           ("VROWMAX", "src"): "operand-valid"}
+                           ("VROWMAX", "src"): "operand-valid", ("VFILL", "dst"): "valid-fields",
+                           ("VEXP2", "t"): "operand-valid", ("VRCP", "t"): "operand-valid",
+                           ("VLOG2", "t"): "operand-valid", ("VSIGMOID", "t"): "operand-valid"}
 
 
 def test_no_fault_is_attributed_without_a_clause():                             # SCR-3 (RVF-3)
@@ -262,3 +298,54 @@ def test_records_with_unspecified_cases_are_not_complete():                     
     assert ins["SETBASE"]["completeness"] == "contradictory" and ins["SETBASE"]["open"] == ["OQ-1"]
     assert sorted(op for op, r in ins.items() if r["completeness"] == "complete") == [
         "ENDLOOP", "FINISH", "POP", "PUSH", "SETMASK", "SETSCALE"]
+
+
+# ---------------------------------------------------------------- E9-to-E13 metadata migration (plan revision 2, section 4)
+
+_ATOM_KEYS = {"field", "eq", "ne", "present", "operand", "in", "operand_in", "device"}
+
+
+def test_no_predicate_names_a_runtime_quantity():                               # TN-2 (SCP-3, SC-10)
+    for op, rec in SEM["instructions"].items():
+        fields = {f.name for f in FIELD_SPECS.get(op, [])} | {"region.dtype"}
+        for path, n in M._walk(rec, op):
+            if not isinstance(n, dict):
+                continue
+            for atom in n.get("when", []) + n.get("applies_when", []) + n.get("present_when", []):
+                assert set(atom) <= _ATOM_KEYS, path
+                if "field" in atom:
+                    assert atom["field"] in fields and atom["field"] not in ("N", "M", "K"), path
+                if "device" in atom:
+                    assert atom["device"] not in ("N", "M", "K"), path
+    for op in ("MMA", "MMA.T", "MMA.MASKED"):
+        c = next(c for c in SEM["instructions"][op]["constraints"] if c["id"] == "n-zero-zero-work")
+        assert (c["kind"], c["checkable"], c["fault"], c["status"], c["basis"]) == (
+            "described", False, None, "established", ["§5.4", "E11"]), op
+        assert "when" not in c and "Conditional (E11)" in c["statement"], op
+
+
+_NUMERAL_ALLOWED = re.compile(r"§[0-9]+(?:\.[0-9]+)*|\b[A-Za-z][A-Za-z0-9.]*[0-9][A-Za-z0-9.]*\b|\b[A-Z]+-[0-9]+\b|IEEE 754"
+                              r"|[+−±]0(?![0-9]|\.[0-9])")
+
+
+def test_numerics_and_element_semantics_carry_no_numerical_figure():           # TN-3 (SCP-5, SC-9)
+    seen = 0
+    for op, rec in SEM["instructions"].items():
+        for key, member in (("numerics", "note"), ("element_semantics", "statement")):
+            if key in rec:
+                text = rec[key][member]
+                rest = _NUMERAL_ALLOWED.sub("", text)
+                assert not re.search(r"[0-9⁰¹²³⁴⁵⁶⁷⁸⁹]", rest), (op, key, rest)
+                assert not re.search(r"ulp|toleran|threshold", text, re.I), (op, key)
+                seen += 1
+    assert seen >= 19                                       # every numerics and element_semantics string is checked
+
+
+def test_e11_and_e13_general_rules_are_present():                               # TN-4
+    gr = {g["id"]: g for g in SEM["general_rules"]}
+    assert gr["GR-1"]["basis"] == ["§2.1", "E11"] and "no output columns" in gr["GR-1"]["statement"]
+    for rid in ("GR-9", "GR-10"):
+        assert gr[rid]["status"] == "established" and gr[rid]["basis"] == ["§8.2", "E13"], rid
+    assert "happens-before" in gr["GR-9"]["statement"]
+    assert "distinct from data effects" in gr["GR-10"]["statement"] and "makes no form legal" in gr["GR-10"]["statement"]
+    assert "GR-6" not in gr                                 # no rule identifies effect with the classification (MQ-5)
