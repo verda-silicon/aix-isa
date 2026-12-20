@@ -102,7 +102,8 @@
     "unresolved",
     "contradictory",
     "not-applicable"
-   ]
+   ],
+   "description": "established: stated by the clauses in basis, and the only status a consumer may rely on. unresolved: the specification leaves it open (see the open item); asserts nothing. contradictory: clauses conflict (see the open item); asserts nothing. not-applicable: the attribute does not exist for the operand (for example P-ready of an operand that cannot be in ACC); asserts nothing else."
   },
   "scratchpads": {
    "type": "array",
@@ -227,7 +228,7 @@
      "additionalProperties": false
     }
    ],
-   "description": "A bounded predicate atom. 'field' names an encoded field of the instruction (\u00a712), or 'region.dtype', the dtype code of the instruction's region descriptor (\u00a712 descriptor table); the latter is a descriptor-table value, not an instruction field. A field atom is evaluated on the value the instruction executes with: for a loop-variant field (\u00a75.7, \u00a712 extension words) that is the effective value at dispatch, which a static reader may be unable to determine; such a reader treats every alternative as possible. 'operand ... in' and 'operand_in' test the scratchpad code of a tile reference, which no loop increment changes. 'device' names a device-configuration property that a cited clause defines: 'acc_mode' is the accumulation format of \u00a79 and E5. No atom refers to a valid region or to a quantity derived from one."
+   "description": "A bounded predicate atom. 'field' names an encoded field of the instruction (\u00a712), or 'region.dtype', the dtype code of the instruction's region descriptor (\u00a712 descriptor table); the latter is a descriptor-table value, not an instruction field. A field atom is evaluated on the value the instruction executes with: for a loop-variant field (\u00a75.7, \u00a712 extension words) that is the effective value at dispatch, which a static reader may be unable to determine; such a reader treats every alternative as possible. 'operand ... in' and 'operand_in' test the scratchpad code of a tile reference, which no loop increment changes (\u00a75.7 lists the tile slot, not the scratchpad, as a loop-variant field). 'device' names a device-configuration property that a cited clause defines: 'acc_mode' is the accumulation format of \u00a79 and E5. No atom refers to a valid region or to a quantity derived from one."
   },
   "when": {
    "type": "array",
@@ -769,10 +770,12 @@
       "note": {
        "type": "string"
       }
-     }
+     },
+     "description": "A clause reference with a note; no value, metric or tolerance."
     },
     "element_semantics": {
-     "$ref": "#/$defs/fact"
+     "$ref": "#/$defs/fact",
+     "description": "Only an exact, clause-backed element-selection or copy rule, stated as the clause states it. Never an approximation, an accuracy figure or a numerical profile; those are referenced through numerics."
     }
    }
   },
@@ -981,7 +984,7 @@
    ]
   },
   "extent_value": {
-   "description": "Elements accessed. operand-valid: the operand's valid region; valid-fields: the region given by the instruction's rows_valid / cols_valid fields; source-valid: the valid region of the source operand; rows-at-row0: rows starting at row0 of a taller destination; index-rows: the rows selected by the index operand (\u00a76.1); index-entries: the entries of the index operand that the instruction reads (\u00a76.1).",
+   "description": "Elements accessed. operand-valid: the operand's valid region; valid-fields: the region given by the instruction's rows_valid / cols_valid fields; source-valid: the valid region of the source operand; rows-at-row0: rows starting at row0 of a taller destination; index-rows: rows 0 .. nrows-1 of the destination, columns [0, cols_valid), as \u00a76.1 writes them (a skipped row is zero-filled; rows nrows .. T_M-1 are undefined); index-entries: the entries of the index operand that the instruction reads (\u00a76.1).",
    "enum": [
     "operand-valid",
     "valid-fields",

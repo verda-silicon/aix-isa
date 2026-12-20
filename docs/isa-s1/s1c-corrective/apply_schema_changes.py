@@ -1,7 +1,8 @@
 """S1-c corrective revision: the exact edits to python/aix_isa/data/metadata.schema.json (schema 0.1.0 -> 0.2.0).
 
-A data transformation only; it imports nothing from aix_isa. Serialization keeps the file's format (indent 1,
-ASCII escapes, one trailing newline). Each edit names its correction (SCR-n).
+A data transformation only; it imports nothing from aix_isa. Serialization: indent 1, ASCII escapes, one trailing
+newline. The 0.1.0 file had a literal UTF-8 section sign; the 0.2.0 file escapes it (semantically identical; CRV-15).
+Each edit names its correction (SCR-n).
 """
 import json
 

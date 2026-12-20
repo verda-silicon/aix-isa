@@ -1,0 +1,78 @@
+CRV-2	open_items.OQ-6	new
+CRV-2	LOAD.IDX.idx.state.valid_region	not-applicable -> unresolved OQ-6
+CRV-2	STORE.2D.src.state.valid_region	not-applicable -> unresolved OQ-6
+CRV-2	STORE.IDX.src.state.valid_region	not-applicable -> unresolved OQ-6
+CRV-2	STORE.IDX.idx.state.valid_region	not-applicable -> unresolved OQ-6
+CRV-2	MMA.a.state.valid_region	not-applicable -> unresolved OQ-6
+CRV-2	MMA.b.state.valid_region	not-applicable -> unresolved OQ-6
+CRV-2	MMA.T.a.state.valid_region	not-applicable -> unresolved OQ-6
+CRV-2	MMA.T.b.state.valid_region	not-applicable -> unresolved OQ-6
+CRV-2	MMA.MASKED.a.state.valid_region	not-applicable -> unresolved OQ-6
+CRV-2	MMA.MASKED.b.state.valid_region	not-applicable -> unresolved OQ-6
+CRV-2	MMA.MASKED.mask.state.valid_region	not-applicable -> unresolved OQ-6
+CRV-2	VROWMAX.src.state.valid_region	not-applicable -> unresolved OQ-6
+CRV-2	VROWSUM.src.state.valid_region	not-applicable -> unresolved OQ-6
+CRV-2	VSUB.vec.state.valid_region	not-applicable -> unresolved OQ-6
+CRV-2	VMUL.vec.state.valid_region	not-applicable -> unresolved OQ-6
+CRV-2	VADD.vec.state.valid_region	not-applicable -> unresolved OQ-6
+CRV-2	VMAX.vec.state.valid_region	not-applicable -> unresolved OQ-6
+CRV-2	VSCALE_ACC.vec.state.valid_region	not-applicable -> unresolved OQ-6
+CRV-2	VGATE.vec.state.valid_region	not-applicable -> unresolved OQ-6
+CRV-2	VCVT.src.state.valid_region	not-applicable -> unresolved OQ-6
+CRV-2	VCOPY.src.state.valid_region	not-applicable -> unresolved OQ-6
+CRV-2	VMASK.vec.state.valid_region	not-applicable -> unresolved OQ-6
+CRV-2	VEXP2.vec.state.valid_region	not-applicable -> unresolved OQ-6
+CRV-2	VEXP2.SUM.vec.state.valid_region	not-applicable -> unresolved OQ-6
+CRV-2	VTOPK.src.state.valid_region	not-applicable -> unresolved OQ-6
+CRV-2	VCOUNT.idx.state.valid_region	not-applicable -> unresolved OQ-6
+CRV-2	VSEL.a.state.valid_region	not-applicable -> unresolved OQ-6
+CRV-2	VSEL.b.state.valid_region	not-applicable -> unresolved OQ-6
+CRV-2	VSEL.mask.state.valid_region	not-applicable -> unresolved OQ-6
+CRV-2	SEND.src.state.valid_region	not-applicable -> unresolved OQ-6
+CRV-2	schema $defs.status.description	statuses defined, not-applicable included
+CRV-2	description	consumer rule (1) defines not-applicable
+CRV-3	open_items.TS-2.note	VCVT claim removed
+CRV-4	open_items.TS-1.note	reads covered
+CRV-5	STORE.2D.numerics.note	reworded to what §4 states
+CRV-5	STORE.IDX.numerics.note	reworded to what §4 states
+CRV-5	VRCP.numerics.note	VEXP2 mention removed
+CRV-5	VLOG2.numerics.note	VEXP2 mention removed
+CRV-5	VSIGMOID.numerics.note	VEXP2 mention removed
+CRV-6	schema $defs.extent_value.description	index-rows defined for the destination
+CRV-7	VCVT.dst.extent.cases[0]	established rows-at-row0 -> unresolved XP-2
+CRV-8	LOOP.constraints.step-zero.when	+ r present True
+CRV-8	LOOP.constraints.static-count-zero.when	+ r present False
+CRV-14	PUSH.dram.basis	+ §3
+CRV-14	POP.dram.basis	+ §3
+CRV-14	MMA.dram.basis	+ §3
+CRV-14	MMA.T.dram.basis	+ §3
+CRV-14	MMA.MASKED.dram.basis	+ §3
+CRV-14	VROWMAX.dram.basis	+ §3
+CRV-14	VROWSUM.dram.basis	+ §3
+CRV-14	VSUB.dram.basis	+ §3
+CRV-14	VMUL.dram.basis	+ §3
+CRV-14	VADD.dram.basis	+ §3
+CRV-14	VMAX.dram.basis	+ §3
+CRV-14	VNEG.dram.basis	+ §3
+CRV-14	VSCALE_ACC.dram.basis	+ §3
+CRV-14	VGATE.dram.basis	+ §3
+CRV-14	VCVT.dram.basis	+ §3
+CRV-14	VCOPY.dram.basis	+ §3
+CRV-14	VMASK.dram.basis	+ §3
+CRV-14	VEXP2.dram.basis	+ §3
+CRV-14	VEXP2.SUM.dram.basis	+ §3
+CRV-14	VRCP.dram.basis	+ §3
+CRV-14	VLOG2.dram.basis	+ §3
+CRV-14	VSIGMOID.dram.basis	+ §3
+CRV-14	VTOPK.dram.basis	+ §3
+CRV-14	VCOUNT.dram.basis	+ §3
+CRV-14	VSEL.dram.basis	+ §3
+CRV-14	LOOP.dram.basis	+ §3
+CRV-14	ENDLOOP.dram.basis	+ §3
+CRV-14	FINISH.dram.basis	+ §3
+CRV-14	SETSCALE.dram.basis	+ §3
+CRV-14	SETBASE.dram.basis	+ §3
+CRV-14	SETMASK.dram.basis	+ §3
+CRV-12	schema element_semantics / numerics descriptions; description	MQ-1 limit stated
+CRV-12	open_items.TS-4.note	premise qualified
+CRV-18	schema $defs.atom.description	§5.7 cited

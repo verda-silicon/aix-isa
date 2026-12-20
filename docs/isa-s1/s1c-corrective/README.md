@@ -1,6 +1,10 @@
 # S1-c corrective revision against E9: preregistration, dispositions and validation budget
 
-**Status. Preregistered candidate; not validated; not accepted.**
+**Status. Preregistered candidate, revision 2; not validated; not accepted.**
+- **Revision 1** (`deacba0`) passed the non-author correction review with no blocking finding (gate "yes" on condition
+  CRV-1).
+- **Revision 2** answers that review (§10) before any of the budget is spent. A re-review of the revision 2 delta is
+  required before §7 runs. Where §1 to §9 differ from §10, §10 governs.
 - **Branch.** `isa-s1/s1c-corrective-e9`, based on the E9 S1-c candidate `64b5e7dc` (owner authorization, this round).
 - **Basis.** v0.1.0-E9 only. E10 to E13, E-S1D9, E-RR and the provisional compiler authorizations (PA-1, PA-2,
   PA-3, PA-5, PZ-1) are **not** inputs: no fact cites them, and none is weakened or strengthened because of them.
@@ -14,7 +18,7 @@
 | Review that this answers | `isa-s1/implementation` `6cbcb37`: `docs/isa-s1/s1c-review/review-record.md` (SHA-256 `8fa663f8…6def`), RVF-1 to RVF-35 |
 | Owner decision | not accepted with waivers; SRV-3 and SRV-6 stay failed; E9 reproduction (142 passed, `make check-gen` passed) retained |
 
-**Candidate sources (SHA-256, before VB-1):**
+**Candidate sources, revision 1 (superseded by §10.4):**
 
 | File | SHA-256 |
 |---|---|
@@ -26,8 +30,8 @@
 | unchanged: `isa_encoding.json`, `aix_isa_pkg.sv`, `aix_isa.h` | `1db05dbf…96c3`, `31bbb21b…f7b0`, `d11e6bb7…28fc` |
 | `generated/draft/aix_isa_metadata.json` | still the E9 export `e186642c…190a`. It is stale until VB-1 regenerates it |
 
-**Exact edits.** The data and schema edits are the two scripts in this directory: `apply_corrections.py` and
-`apply_schema_changes.py`. Each edit asserts the value it replaces. `applied-edits.tsv` lists all 187 data edits by
+**Exact edits.** The data and schema edits are three scripts in this directory: `apply_corrections.py` and
+`apply_schema_changes.py` (revision 1), then `apply_corrections_r2.py` (revision 2; log `applied-edits-r2.tsv`). Each edit asserts the value it replaces. `applied-edits.tsv` lists all 187 data edits by
 correction, with their paths. Code and test edits are the commit diff.
 
 ## 1. Principles applied (owner direction)
@@ -81,7 +85,7 @@ Key: **C** corrected in this revision · **R** recorded as a limitation (no arti
 | 25 | edit. | C | **SCR-25.** 31 `dram: none` bases "§1, §5" → §8.6.4, the clause that defines DRAM accesses (for `LOAD.*` / `STORE.*`). Interpretive but specific; the reviewer named it as the closest clause |
 | 26 | minor | C | **SCR-26.** TS-2, TS-3, TS-4 and OD-1 to OD-4 carry the note "Defined by this metadata (S1-c); no E9 record defines it". The TS-2 note no longer says the LOAD.3D attribute is stated |
 | 27 | minor | C | **SCR-27.** M-7 becomes a `contradiction`, as the E9 decision record lists it. VTOPK `src.domain` becomes `contradictory` M-7, and the record `contradictory` |
-| 28 | minor | C | **SCR-28.** Clause references, never values: `numerics` on VEXP2, VRCP, VLOG2, VSIGMOID (§5.3, §9), VEXP2.SUM (+E1), VROWSUM (E1), LOAD.* (§4, §9), STORE.* (§4), VCVT (§5.3, §6.3). **VROWMAX gets `element_semantics`, basis E6: the `+0 > −0` tie rule, an E9 omission** (owner MQ-4). `element_semantics` is limited to exact, clause-backed selection or copy rules (owner MQ-1). No approximation or accuracy figure enters. NPD-1 to NPD-6 stay as references in free text (they are profile decisions; SCP-5) |
+| 28 | minor | C | **SCR-28.** Clause references, never values: `numerics` on VEXP2, VRCP, VLOG2, VSIGMOID (§5.3, §9), VEXP2.SUM (+E1), VROWSUM (E1), LOAD.* (§4, §9), STORE.* (§4), VCVT (§5.3, §6.3). **VROWMAX gets `element_semantics`, basis E6: the `+0 > −0` tie rule. This corrects an omission of the E9-basis S1-c metadata; E6 itself is part of the E9 text** (owner MQ-4; CRV-17). `element_semantics` is limited to exact, clause-backed selection or copy rules (owner MQ-1). No approximation or accuracy figure enters. NPD-1 to NPD-6 stay as references in free text (they are profile decisions; SCP-5) |
 | 29 | minor | C | **SCR-29.** `ISA_VERSION` in `semantics.py` is read from `isa_encoding.json`. A new spec-consistency test binds `specification_revision` to the specification's last "Specification revision" line. The versioning policy is stated in §4: newer-minor reading tolerates unknown members, **not** unknown enum values. The package-level `aix_isa.ISA_VERSION` (`__init__.py`) is left unchanged, because it feeds the generated views |
 | 30 | minor | C | **SCR-30.** `read_export` validates the `encoding` member with `validate_encoding_source`, mapping any exception to `MetadataError` |
 | 31 | edit. | C | **SCR-31.** The `check_version` docstring cites this record §4, which exists |
@@ -220,3 +224,86 @@ Not run: `make test`, `make check-gen`, `pytest`, `python -m aix_isa`, or any im
 - Schema expressiveness extensions (S1-D11).
 - S1-d and S1-e.
 - Merge to main; remote CI.
+
+## 10. Revision 2: answers to the correction review (CRV-1 to CRV-19)
+
+The review record (`review-record-correction.md` in this directory, verbatim) found 0 blocking, 2 significant,
+12 minor and 5 editorial findings, and gated the validation "yes, once CRV-1 is fixed in the record". The data-level
+findings are corrected **before** the budget is spent, so that the validated candidate is the candidate submitted for
+acceptance.
+
+### 10.1 Dispositions
+
+| CRV | Sev. | Disp. | Change |
+|---|---|---|---|
+| 1 | sig. | C (record) | Exact commands pinned in §10.3 |
+| 2 | sig. | C (data) | The 30 `valid_region: not-applicable` facts of read operands become `unresolved` **OQ-6** (new: valid region of an operand an instruction only reads). VCVT `src`, which is also written in place, gets OQ-6 and TS-2. The status `not-applicable` is defined in `$defs.status` and in consumer rule (1): the attribute does not exist for the operand, and nothing else is asserted. It now remains only for P-ready of operands that cannot be in ACC (21 facts) |
+| 3 | minor | C (data) | TS-2 note: the claim about VCVT in place is removed. The note now says only what E9 states (VNEG) and points to XP-1 and G-4 |
+| 4 | minor | C (data) | TS-1 note extended to reads. Its title is kept, because TS-1 is defined by the E9 decision record |
+| 5 | minor | C (data) | STORE notes reworded to what §4 states (the qualifiers and the f4.r16 quantization). The VRCP, VLOG2 and VSIGMOID notes no longer mention VEXP2 |
+| 6 | minor | C (schema text) | `index-rows` is defined for the destination as §6.1 writes it. `dram_bytes_value` keeps "the rows the indices select" |
+| 7 | minor | C (data) | VCVT `dst.extent` `row0 ≠ 0` case becomes `unresolved` **XP-2**. "Taller STATE / ACC tile" is a shape relation the atoms cannot express. The rule stays as the existing `described` constraint |
+| 8 | minor | C (data) | LOOP OQ-3 constraints name the form: `r present true` with `step = 0`; `r present false` with `n = 0` |
+| 9 | minor | R | S1-D7's recorded scope (decoder acceptance of malformed streams) does not cover RVF-12 or RVF-14. **Destination proposed for the owner:** widen S1-D7 to "decoder and encoding-source validation, and negative-corpus assertions", or open a separate S1-b follow-up. Until decided, RVF-12 and RVF-14 are open S1-b items with no owner decision |
+| 10 | minor | R | The RVF-11 limitation is completed: the descriptor layout is also checked on corpus case 0 only (`test_s1b_source.py:86-98`). It is to be carried into the S1-D8 decision record when S1-D8 is taken up. `isa_encoding.json` and its `description` are unchanged, to keep the hash |
+| 11 | minor | R (policy text) | §4 is amended: the `encoding` member is validated strictly against its own source format at every schema version, and the newer-minor tolerance applies to the metadata envelope only. Consistency of the envelope's `isa_version` and `encoding_version` with the embedded encoding member is not checked; to fix before 1.0 |
+| 12 | minor | C (schema text, description) | The MQ-1 limit is stated in `$defs.instruction.element_semantics` and in the export `description`; `numerics` is described as clause-only. `domain`, `slots` and generic case defaults remain the open `value`, recorded as a residual vocabulary gap for S1-D11. The TS-4 note qualifies its premise for "per-row" `vec` operands (fail closed kept) |
+| 13 | minor | R | Observation for the owner, outside the RVF set: §12 gives SETSCALE and SETMASK an `s32 imm`, while E1 and §12 say "Immediates are IEEE binary32", and SETSCALE carries a softmax scale (§5.7). No record states the immediate, so nothing is claimed. Whether this is a further mismatch like OQ-1 is the owner's decision |
+| 14 | minor | C (data) | §3 is added to the 31 `dram: none` bases (§3, §8.6.4). The basis stays interpretive, as disclosed. The note on SEND, RECV and RECV.ANY is unchanged |
+| 15 | edit. | C | The `apply_schema_changes.py` docstring states the escaping correctly |
+| 16 | edit. | C (record) | Full VB-4 values in §10.4 |
+| 17 | edit. | C (record) | "E9 omission" reworded in §2 (RVF-28). The edit logs keep their wording as produced |
+| 18 | edit. | C (schema text) | The atom description cites §5.7 for the static tile reference |
+| 19 | edit. | R | E6 is not added to the `qualifier-*` bases. E6 records v0 core behaviour for formats not yet implemented; it does not attribute BAD_QUALIFIER to an illegal destination or store qualifier |
+
+**Revision 2 count:** 13 corrected (data, schema text or record), 6 recorded.
+
+### 10.2 Updated SC dispositions (amending §5)
+
+| # | Amendment |
+|---|---|
+| SC-1 | `not-applicable` is defined (consumer rule (1) and `$defs.status`). It is used only for P-ready of operands that cannot be in ACC. The read-operand valid regions fail closed (OQ-6) |
+| SC-5 | Policy text amended as CRV-11. The envelope/encoding version consistency check is a known gap before 1.0 |
+| SC-8 | TS-1 states that it covers reads |
+| SC-9 | STORE notes corrected. The MQ-1 limit is stated in the schema and the export |
+
+### 10.3 Exact commands for the budget (CRV-1)
+
+The working directory is the worktree root at the commit under validation. The interpreter is
+`/Users/kevinli/miniconda3/bin/python3` (Python 3.11.4), the same one used for SRV-10. `aix_isa` is not installed
+there, so `PYTHONPATH=python` is required for VB-1; the Makefile sets it for VB-2 and VB-3.
+
+| # | Command |
+|---|---|
+| VB-1 | `PYTHONPATH=python python3 -m aix_isa export-metadata`, then `git status --short` |
+| VB-2 | `make test` |
+| VB-3 | `make check-gen` |
+| VB-4 | `shasum -a 256 python/aix_isa/data/isa_encoding.json generated/aix_isa_pkg.sv generated/aix_isa.h`, and `git diff --stat 64b5e7d -- python/aix_isa/data/isa_encoding.json generated/aix_isa_pkg.sv generated/aix_isa.h` |
+
+### 10.4 Revision 2 candidate and expected results
+
+| File | SHA-256 |
+|---|---|
+| `python/aix_isa/data/isa_semantics.json` | `3339a6aa89d4ad6b8eb93b4bc4ce0a14a15211a14089aa08771ce2aa0d09f276` |
+| `python/aix_isa/data/metadata.schema.json` | `b8b841a5b8f964e2a3741a22e898a03e83139ec2458223046ae5bf9ae1163942` |
+| `python/aix_isa/semantics.py` (unchanged from revision 1) | `2581ac85391916c2d0060ac5de4d792f5bb4b6c07b22f58c243f1e1521af84a3` |
+| `tests/test_s1c_semantics.py` (unchanged) | `99d2500efe50e4729338b96cf84bcd94e33471e0aca851d1dd94c18964c629ae` |
+| `tests/test_s1c_spec_consistency.py` (unchanged) | `5d701aca89baa4117cb7a697a15b6bae51ef3a15d7914a983f7dff782b51a4dd` |
+| **VB-4 expected:** `python/aix_isa/data/isa_encoding.json` | `1db05dbf75b283a7b9b4d0ae13ea4ea85b3b7b9ca32b1aaedf6dff5d84b096c3` |
+| **VB-4 expected:** `generated/aix_isa_pkg.sv` | `31bbb21bc5d92f0f4ee615a430961f3b3fb7a1915820a66bb8b6fa4551f9e7b0` |
+| **VB-4 expected:** `generated/aix_isa.h` | `d11e6bb7d1e6a627d7b9011c195126b64387e48b48b28a67728c843a211328fc` |
+
+**Expected outcomes.**
+- **Tests: still 162 collected, 162 passed.** No test changed in revision 2, and none asserts a fact that revision 2
+  changes. The static count is unchanged.
+- **Status counts** (rule as SC-6): established **285**, unresolved **203**, contradictory **10**, not-applicable
+  **21**.
+- **Completeness:** unchanged (6 / 26 / 7 / 1).
+- **`derived.access_summary`:** identical to the E9 export. No domain or effect changed in revision 2.
+- **VB-1 to VB-4:** as §7, with the commands of §10.3.
+
+**Authoring aids for revision 2** (as §8, none is evidence):
+- `apply_corrections_r2.py`, run once. A first attempt stopped on its own assertion (VCVT `src` also has an in-place
+  write case) before writing anything. The script was corrected to give that operand OQ-6 and TS-2, and was then run.
+- The independent static lint (clean).
+- The static test count (162).
