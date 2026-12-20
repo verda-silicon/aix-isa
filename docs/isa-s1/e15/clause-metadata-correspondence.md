@@ -153,3 +153,9 @@ review and validation. If no, the blocker stands, and only SB-1′ (a schema cha
 removes it.
 
 **Number.** If W-F1 is applied first as E15, E-S1D9 takes the next free number at its own application (E16).
+
+## 9. Later: numbering
+
+W-F1 was applied as **E15** (main `d9b7f86`). If this package is applied, it takes the next free number, **E16**,
+on the E15 base. ES-1 to ES-3 and the correspondence above are unaffected: E15 touched only §9 (an informative
+bullet) and §16.
