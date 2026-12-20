@@ -434,3 +434,31 @@ def test_e16_closes_ts1_and_od3_and_marks_representation_limits():              
         [(op, "per-row-result") for op in ("VROWMAX", "VROWSUM", "VEXP2.SUM")] +
         [(op, "vec-per-row") for op in ("VSUB", "VMUL", "VADD", "VMAX", "VSCALE_ACC", "VEXP2")] +
         [(op, "acc-p-ready") for op in ("MMA", "MMA.T", "MMA.MASKED")])
+
+
+# ---------------------------------------------------------------- M1 (metadata-only, after E16): scope wording
+
+
+def test_m1_ts3_and_n_zero_wording_keep_their_conditions():                     # M1-1 to M1-3; not an erratum
+    oi = SEM["open_items"]
+    assert oi["TS-3"]["kind"] == "unresolved" and oi["TS-3"]["clauses"] == ["§5.4", "§6.2"]
+    assert "MMA.T with full operands only when T_K = T_N (§5.4)" in oi["TS-3"]["note"]
+    assert "Nothing is narrowed for MMA.T with T_K ≠ T_N, for MMA.MASKED" in oi["TS-3"]["note"]
+    text = json.dumps(SEM, ensure_ascii=False)
+    assert "(n-zero-zero-work applies)" not in text and "When N = 0 (constraint n-zero-zero-work)" not in text
+    cond = "the same instruction with N ≥ 1 is legal and its semantics are established"
+    for op, basis in (("MMA", ["§2.1", "E16"]), ("MMA.T", ["§2.1", "§5.4", "E16"])):
+        (c,) = [c for c in SEM["instructions"][op]["constraints"] if c["id"] == "full-tile-closure"]
+        assert c["status"] == "established" and c["basis"] == basis and c["kind"] == "described", op
+        assert "so this constraint does not apply to it" in c["statement"] and "E11 item 1: " in c["statement"], op
+        assert cond in c["statement"] and "this constraint establishes no form for it" in c["statement"], op
+        assert ("T_K = T_N, and " + cond in c["statement"]) == (op == "MMA.T"), op
+    assert not [c for c in SEM["instructions"]["MMA.MASKED"]["constraints"] if c["id"] == "full-tile-closure"]
+    for op in ("MMA", "MMA.T", "MMA.MASKED"):
+        acc = _operand(op, "acc")
+        for fact in (acc["extent"], acc["state"]["valid_region"]):
+            assert fact["status"] == "unresolved" and fact["open"] == ["TS-3"], op
+            assert fact["note"].startswith("Where constraint n-zero-zero-work applies (E11 item 1: N = 0, "), op
+            assert cond in fact["note"] and "This note establishes no form: E11 establishes nothing for MMA.MASKED" \
+                in fact["note"], op
+            assert ("T_K = T_N, and " in fact["note"]) == (op == "MMA.T"), op
