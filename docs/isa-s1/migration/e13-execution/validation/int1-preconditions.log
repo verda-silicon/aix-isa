@@ -1,0 +1,47 @@
+# INT-1 preconditions 2026-12-20T05:23:20Z
+origin corrective: aaa21e95c8119733f217e9ca1db709bcc0a041a3
+origin implementation: f4380312e1ef239811ab75cd953cceef40985470
+main: 6783f6a0d09ab365fc7d2baecf6a231d2621e703 origin/main: 6783f6a0d09ab365fc7d2baecf6a231d2621e703
+ancestor of HEAD: 64b5e7d 64b5e7dc3d90422b34edbf47ed4cb977540f7be4
+ancestor of HEAD: 6371210 6371210b1e7503b979f31ab9d851fec79a9ebd37
+ancestor of HEAD: fd9dd86 fd9dd8619d53eddec8ec55d3796842d59b882a57
+ancestor of HEAD: ec0aca6 ec0aca6e3eaf37be229c4ae673de7dfbd68bc12b
+ancestor of HEAD: d82792a d82792ac6426746bc353166592a1f4403fef54ab
+ancestor of HEAD: f438031 f4380312e1ef239811ab75cd953cceef40985470
+ancestor of aaa21e9: 64b5e7d
+ancestor of aaa21e9: b549a50
+ancestor of aaa21e9: 3db37f9
+merge-base HEAD aaa21e9: 64b5e7dc3d90422b34edbf47ed4cb977540f7be4
+--- files changed on implementation since 64b5e7d (outside docs/):
+spec/aix-isa-v0.1.md
+--- files changed on corrective since 64b5e7d:
+docs/isa-s1/s1c-corrective/README.md
+docs/isa-s1/s1c-corrective/applied-edits-r2.tsv
+docs/isa-s1/s1c-corrective/applied-edits.tsv
+docs/isa-s1/s1c-corrective/apply_corrections.py
+docs/isa-s1/s1c-corrective/apply_corrections_r2.py
+docs/isa-s1/s1c-corrective/apply_schema_changes.py
+docs/isa-s1/s1c-corrective/review-record-correction-r2.md
+docs/isa-s1/s1c-corrective/review-record-correction.md
+docs/isa-s1/s1c-corrective/validation/README.md
+docs/isa-s1/s1c-corrective/validation/vb1-export-metadata.log
+docs/isa-s1/s1c-corrective/validation/vb2-make-test.log
+docs/isa-s1/s1c-corrective/validation/vb3-make-check-gen.log
+docs/isa-s1/s1c-corrective/validation/vb4-hashes.log
+generated/draft/aix_isa_metadata.json
+python/aix_isa/data/isa_semantics.json
+python/aix_isa/data/metadata.schema.json
+python/aix_isa/semantics.py
+tests/test_s1c_semantics.py
+tests/test_s1c_spec_consistency.py
+--- overlap:
+--- accepted artifact hashes at aaa21e9:
+3339a6aa89d4ad6b8eb93b4bc4ce0a14a15211a14089aa08771ce2aa0d09f276  python/aix_isa/data/isa_semantics.json
+b8b841a5b8f964e2a3741a22e898a03e83139ec2458223046ae5bf9ae1163942  python/aix_isa/data/metadata.schema.json
+0baece5537bb19b0935244bc62af5f34f95b4ba8477556c0b59ff211e5f9f650  generated/draft/aix_isa_metadata.json
+1db05dbf75b283a7b9b4d0ae13ea4ea85b3b7b9ca32b1aaedf6dff5d84b096c3  python/aix_isa/data/isa_encoding.json
+31bbb21bc5d92f0f4ee615a430961f3b3fb7a1915820a66bb8b6fa4551f9e7b0  generated/aix_isa_pkg.sv
+d11e6bb7d1e6a627d7b9011c195126b64387e48b48b28a67728c843a211328fc  generated/aix_isa.h
+--- spec revision lines at HEAD:
+6
+Specification revision: **v0.1.0-E13** (2026-12-19): erratum
