@@ -1,6 +1,7 @@
 # Ruling: what E5's "48-bit fixed-point window" constrains (ISA owner interpretation; no erratum)
 
 **Status.** This is an interpretation ruling of the ISA owner on the applied text at main `d9b7f86` (v0.1.0-E15).
+- **Accepted by the project owner (2026-12-20):** "the 48-bit width applies to each per-level accumulator and … the combined value may require 57 bits. Do not apply the 48-bit limit to the combined value. This is a specification interpretation, not RTL numerical qualification." FW-N1 (negative truncation), FW-N2 (sign of a zero result) and FW-N3 (the block that defines the exponent window) stay separate and open where the text does not establish them. Sent to the Architecture owner (A-row of `../owner-handoffs.md`) and the RTL owner (R-10).
 - It changes no specification text, no `fixed48` behaviour and no metadata.
 - It introduces no numerical erratum. None was authorized.
 - **No Architecture decision is required:** the controlling text determines the answer.
