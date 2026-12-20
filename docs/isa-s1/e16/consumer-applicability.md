@@ -15,7 +15,7 @@ is the specification, §6.3 *P-ready transitions* (erratum E16).
 | Reads (rule 3): **XP-3** | 16 operand facts: `STORE.2D src`, `STORE.IDX src`, `MMA a`, `MMA.T a`, `MMA.MASKED a`, `MMA.MASKED mask`, `VROWMAX src`, `VROWSUM src`, `VGATE vec`, `VCOPY src`, `VTOPK src`, `VSEL a`, `VSEL b`, `VSEL mask`, `SEND src`, `VCVT src` (its `inplace` case cites OQ-2 and XP-3) | `unresolved`, no value | **no** |
 | Accumulators (rule 2 with A-K1): **XP-4** | 3 operand facts: `MMA acc`, `MMA.T acc`, `MMA.MASKED acc` | `unresolved`, no value | **no** |
 
-The 16 + 3 = **19** facts, and the `VCVT dst` case `inplace = true` (XP-5), are limits of schema 0.2.0. They are not an open question of the specification.
+The 16 + 3 = **19** facts, and the `VCVT dst` case `inplace = true` (XP-5), are limits of schema 0.2.0. They are not an open question of the specification, except that the XP-5 case also covers the `dst ≠ src` form, which is open (OQ-2); for `dst = src` it is a representation limit only.
 - Schema 0.2.0 has no `p_ready` value for "unchanged".
 - It has no atom that states whether a source is the same tile as a destination of the same instruction.
 - It has no atom for N, which is runtime-derived (SC-10).
@@ -31,10 +31,11 @@ The 16 + 3 = **19** facts, and the `VCVT dst` case `inplace = true` (XP-5), are 
   - general rules GR-11 (rule 3, with the aliasing case), GR-12 (rules 4 and 5, with ES-1) and GR-13 (rule 7, with
     ES-2, and the reliance paragraph);
   - the described constraint `acc-p-ready` on `MMA`, `MMA.T` and `MMA.MASKED`, alongside E11's unchanged
-    `n-zero-zero-work`.
+    `n-zero-zero-work`;
+  - the described constraint `inplace-p-ready` on `VCVT` (rule 1, `dst = src` only), with GR-4 narrowed to that form.
 
 **Schema limit on the marking.** The schema's `open_item.kind` enumeration has no value for a representation limit.
-XP-3 and XP-4 therefore have `kind: "unresolved"`, as XP-1 and XP-2 do. A consumer that reads only `kind` or `status`
+XP-3, XP-4 and XP-5 therefore have `kind: "unresolved"`, as XP-1 and XP-2 do. A consumer that reads only `kind` or `status`
 will treat them as unresolved. That is the fail-closed outcome. It is never a wrong positive value.
 
 ## 3. Analyses that cannot rely on the 19 fields
@@ -53,7 +54,7 @@ An analysis below must not take its conclusion from these fields. If it needs th
 | CA-3 | **Any transformation justified by `P-ready` state**: removing, keeping, merging or reordering an in-place `VCVT`, or reusing a converted tile as an A operand across intervening instructions | XP-3, XP-4 | the data grant no permission (consumer rule (2), and each note) |
 | CA-4 | **Accumulator state after `MMA`, `MMA.T` and `MMA.MASKED`**: whether `acc` is cleared (N ≥ 1) or unchanged (N = 0, E11) | the 3 XP-4 facts | N is runtime-derived; for `MMA.MASKED` the exception applies only where E11 applies |
 | CA-5 | **Alias-sensitive reasoning**: an instruction that names one tile both as a source and as a destination (for example `VCOPY dst = src`, `VSEL dst = a`, `MMA a = acc`, `VGATE` with `vec = acc`). GR-11: the tile is not named only as a source, so rule 1 or rule 2 governs it. This makes no such form legal | XP-3 together with the destination facts | tile identity |
-| CA-6 | **`VCVT` with `inplace = true`**: concluding that `t` is `P-ready` after an in-place conversion | `VCVT dst` case `inplace = true` (XP-5) and `VCVT src` case (OQ-2, XP-3) | **Fail closed.** A consumer may conclude `P-ready = set` only where it has itself established, by verified reasoning, that the instruction is a legal ACC in-place conversion with `dst` and `src` the **same** tile (then `inplace-p-ready`, rule 1, applies). Where identity is unknown, or the tiles differ, it must conclude nothing: the `dst ≠ src` form is open (OQ-2), no legality is stated for it, and if it were legal rule 2 would clear rather than set. The `inplace` field alone is never sufficient |
+| CA-6 | **`VCVT` with `inplace = true`**: concluding that `t` is `P-ready` after an in-place conversion | `VCVT dst` case `inplace = true` (XP-5) and `VCVT src` case (OQ-2, XP-3) | **Fail closed.** A consumer may conclude `P-ready = set` only where it has itself established, by verified reasoning, that the instruction is a legal ACC in-place conversion with `dst` and `src` the **same** tile (then `inplace-p-ready`, rule 1, applies). Where identity is unknown, or the tiles differ, it must conclude nothing: the `dst ≠ src` form is open (OQ-2), and nothing is stated or concluded for it. The `inplace` field alone is never sufficient, and neither is GR-4 read without its `dst = src` condition |
 | CA-7 | **Generated tests or conformance oracles** that assert "`P-ready` unchanged" for a read, or an `MMA` `acc` attribute, from the export | XP-3, XP-4 | as CA-1 and CA-4 |
 
 **May be relied on:**

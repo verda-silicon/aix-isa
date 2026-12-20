@@ -236,12 +236,12 @@
   },
   "XP-5": {
    "kind": "unresolved",
-   "title": "Not expressible: the P-ready effect of VCVT with the in-place qualifier (set only when dst = src)",
+   "title": "Not expressible: the P-ready effect of VCVT with the in-place qualifier (rule 1 names dst = src only; the dst ≠ src form is OQ-2)",
    "clauses": [
     "§6.3",
     "E16"
    ],
-   "note": "§6.3 rule 1 (E16) sets P-ready only for VCVT t, t, bf16.inplace, at its completion; it is recorded as the described constraint inplace-p-ready. No atom states whether dst = src (SC-10), and the form with the in-place qualifier and dst ≠ src is open (OQ-2; no legality is stated for it), so the case inplace = true of VCVT dst fails closed. Representation limit of schema 0.2.0, not an open question of the specification for dst = src. A fact that cites this item fails closed: it asserts nothing (not set, clear, unchanged or not-applicable) and is no permission to keep, drop or reorder any instruction. Consumer applicability: docs/isa-s1/e16/consumer-applicability.md."
+   "note": "§6.3 rule 1 (E16) sets P-ready only for VCVT t, t, bf16.inplace, at its completion; it is recorded as the described constraint inplace-p-ready. No atom states whether dst = src (SC-10), and the form with the in-place qualifier and dst ≠ src is open (OQ-2; no legality is stated for it), so the case inplace = true of VCVT dst fails closed. Representation limit of schema 0.2.0, not an open question of the specification. That holds for dst = src; the form with the in-place qualifier and dst ≠ src is the separate open question OQ-2, which the case also cites, and nothing is stated or concluded for it here. A fact that cites this item fails closed: it asserts nothing (not set, clear, unchanged or not-applicable) and is no permission to keep, drop or reorder any instruction. Consumer applicability: docs/isa-s1/e16/consumer-applicability.md."
   }
  },
  "general_rules": [
@@ -273,7 +273,7 @@
   },
   {
    "id": "GR-4",
-   "statement": "VCVT in place writes the BF16 rounding into the low 16 bits of the same ACC storage, marks the tile P-ready and destroys its FP32 values; the tile remains an FP32 tile for every other consumer.",
+   "statement": "VCVT t, t, bf16.inplace (dst = src, the form §6.3 names) writes the BF16 rounding into the low 16 bits of the same ACC storage, marks the tile P-ready and destroys its FP32 values; the tile remains an FP32 tile for every other consumer. Nothing is stated for the in-place qualifier with dst ≠ src (OQ-2). Per operand, the effect is the described constraint inplace-p-ready of VCVT; the operand case fails closed (XP-5).",
    "status": "established",
    "basis": [
     "§6.3"

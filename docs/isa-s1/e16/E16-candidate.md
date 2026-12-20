@@ -1,6 +1,6 @@
 # E16 candidate (E-S1D9, the S1-D9 tile-state package): record and preregistration
 
-**Status: candidate revision 2 (§7), awaiting its non-author delta review.** Revision 1 stopped at EV-2 (`validation/README.md`; that failure and its full log are kept, and revision 1's EV-3 and EV-4 stay non-counting). Not integrated. No grant retired yet.
+**Status: candidate revision 2b (§8), awaiting its non-author delta review.** Revision 1 stopped at EV-2 (`validation/README.md`; that failure and its full log are kept, and revision 1's EV-3 and EV-4 stay non-counting). Revision 2 (§7) failed its delta review before any execution (ERV16-R2-1). Not integrated. No grant retired yet.
 - **Acceptance unit.** E-S1D9, separate from E15 (W-F1, applied at main `d9b7f86`).
 - **Branch.** `isa-s1/e16-candidate`, from main `d9b7f86` (v0.1.0-E15).
 - **Number.** **E16**, the next free number.
@@ -91,7 +91,7 @@ implementing correspondence §8:
 
 | # | Change |
 |---|---|
-| M-1 | **17 destination facts** → `established`, `clear`, basis §6.3, E16, `applies_when` ACC (the `VFILL` precedent, E12). These are 16 operand facts (§1 of `consumer-applicability.md`) and the `VCVT dst` case `dst ∈ ACC`. The `VCVT dst` case `inplace = true` → `set` is unchanged |
+| M-1 | **17 destination facts** → `established`, `clear`, basis §6.3, E16, `applies_when` ACC (the `VFILL` precedent, E12). These are 16 operand facts (§1 of `consumer-applicability.md`) and the `VCVT dst` case `dst ∈ ACC`. The `VCVT dst` case `inplace = true` → `set` is unchanged *(The `inplace = true` case: superseded by §7.3, R2-2.)* |
 | M-2 | **16 read facts** → `unresolved`, open XP-3, no value, with the representation-limit note. `VCVT src` gains the case `inplace = true` → `unresolved` [OQ-2, XP-3] (EBV-5) |
 | M-3 | **3 accumulator facts** (`MMA`, `MMA.T`, `MMA.MASKED` `acc`) → `unresolved`, open XP-4, no value, with the note. A new described constraint `acc-p-ready` on each (basis §5.4, §6.3, E11, E16). `n-zero-zero-work` is **byte-identical** |
 | M-4 | `full-tile-closure` (described) on `VSUB`, `VMUL`, `VADD`, `VMAX`, `VEXP2`, `VEXP2.SUM`, `VRCP`, `VLOG2`, `VSIGMOID`, `VSCALE_ACC` (`wide = 0`), `MMA` (`row0 = 0`, `wide = 0`) and `MMA.T` (T_K = T_N). Also `inplace-full-tile-closure` on `VCVT` and `copy-valid-region` on `VCOPY`. The `valid_region` facts stay `unresolved` TS-2 / TS-3: no atom refers to a valid region |
@@ -115,7 +115,7 @@ implementing correspondence §8:
   `test_no_extent_is_established_beyond_its_clause` asserts.
 
 **Pre-existing, not changed:**
-- The `VCVT dst` case `inplace = true` → `set` holds for any `inplace = true`, including the OQ-2 form `dst ≠ src`. It
+- *(Superseded by §7.3, R2-2: the case is now CP-3.)* The `VCVT dst` case `inplace = true` → `set` holds for any `inplace = true`, including the OQ-2 form `dst ≠ src`. It
   predates E16 (S1-c).
 
 ### 3.3 Tests (static count 167 + 3 = **170**)
@@ -248,7 +248,7 @@ ERV16-8 is closed. The spec text is unchanged from revision 1.
 
 ### 7.2 R2-1: the EV-2 test correction (owner-approved), checked before execution
 
-The selection `if "E16" in c["basis"]` becomes `if "E16" in c.get("basis", [])`. Two new assertions are added
+The selection `if "E16" in c["basis"]` becomes `if "E16" in c.get("basis", [])` (the owner-approved line). Two new assertions, **beyond the approved line and accepted by the delta review (ERV16-R2-6) as strengthening only**, are added
 before it:
 - the constraints without a basis are **exactly** `LOOP` `static-count-zero` (unresolved), `LOOP` `step-zero`
   (unresolved), `SETBASE` `immediate-width` (contradictory) and `VCVT` `inplace-same-tile` (unresolved);
@@ -344,3 +344,60 @@ before it:
 - The delta review found no unexpected semantic change.
 - Main is still `d9b7f86`.
 - Then a `--no-ff` merge with `[skip ci]`, and the compiler and RTL handoffs at once.
+
+## 8. Revision 2b: answers the revision-2 delta review before any execution
+
+### 8.1 Revision-2 delta review (non-author, static; on `fd177fd`): gate no
+
+The reviewer confirmed:
+- R2-1 meets all four owner conditions.
+- The data move of R2-2 to CP-3 is faithful and minimal: no `default: "set"` remains.
+- `apply_e16_r2.py` reproduces both files byte for byte.
+- The EV-1R hash `2ee756c7…` was recomputed independently.
+- The `ev4r.sh` pins and count are correct.
+- The PA-1 recheck and PA1-I are met, with no residual gap.
+- No other change was made, and revision 1's ledger and logs are preserved.
+
+| ID | Severity | Finding | Revision 2b |
+|---|---|---|---|
+| ERV16-R2-1 | **blocking** | XP-5's note lacked the exact sentence "Representation limit of schema 0.2.0, not an open question of the specification." that the widened XP loop of the E16 test checks. **EV-2R would have failed again** | **fixed in the data:** the sentence is kept exactly, and the `dst = src` qualifier follows as a separate sentence. The test is unchanged on that point |
+| ERV16-R2-2 | significant | GR-4 (established) still read "VCVT in place … marks the tile P-ready", without `dst = src` | **narrowed** to the clause §6.3 names: "VCVT t, t, bf16.inplace (dst = src, the form §6.3 names) … Nothing is stated for the in-place qualifier with dst ≠ src (OQ-2) …" The basis stays §6.3 |
+| ERV16-R2-3 | significant | CA-6 stated a hypothetical effect ("rule 2 would clear") for the unsupported OQ-2 form | **removed**; CA-6 now says nothing is stated or concluded for that form |
+| ERV16-R2-4 | minor | XP-5's title implied a result for `dst ≠ src` | **reworded**: "(rule 1 names dst = src only; the dst ≠ src form is OQ-2)" |
+| ERV16-R2-5 | minor | `consumer-applicability.md` omissions | **fixed**: `inplace-p-ready` and GR-4 in §2; XP-5 in the schema-limit paragraph; §1 qualified for OQ-2 |
+| ERV16-R2-6 | minor | the two extra assertions were labelled owner-approved; `c["basis"]` could raise | **relabelled** (§7.2); the test now uses `c.get("basis")` (same strength) |
+| ERV16-R2-7 | minor | §3 had no forward pointer to R2-2 | **added** |
+
+### 8.2 Exact change (`apply_e16_r2b.py`, run once on the `fd177fd` outputs)
+
+| File | Revision 2b |
+|---|---|
+| `spec/aix-isa-v0.1.md` | **unchanged** (`8511158d…`, asserted) |
+| `isa_semantics.json` | blob `34324811554ba977326f122b44f7af3f4f08685c`, SHA-256 `4b1e1ebd074a742f73c3ccefe6bf90364f8382bd17d916034a903264d6d9948e`. Changes: XP-5 note and title; GR-4 statement |
+| `tests/test_s1c_semantics.py` | blob `869986aec2e372fa1d90dfdbfb7e699159852c57`, SHA-256 `3700fd2d…3112`. Change: one line, `c["basis"]` → `c.get("basis")` |
+| `tests/test_s1c_spec_consistency.py` | **unchanged** (`d4f54e56…`, asserted) |
+| `ev4r.sh` | the semantics and test pins updated to the 2b blobs |
+
+**New static step (R2b-5).**
+- **What it checks.** Before writing anything, the script evaluates a data-only replica of every assertion of the two
+  E16 semantics tests and of the changed S1-c assertion, against the produced JSON and the predicted export. This
+  closes the defect class of ERV16-R2-1, string literals checked against the data. It also checks that no
+  `"default": "set"` remains, that no XP node holds a value, and that every established node has a basis.
+- **Runs.** It was dry-run once on a scratch copy outside the repository, then run once in the worktree.
+- **Nothing else ran.** No test, export or `make` target.
+- **What it is not.** It is an author check, not evidence.
+
+**Static test count:** still **170**.
+
+### 8.3 Preregistration (replaces §7.5's expected values; rules unchanged)
+
+The chain, the execution rule and the stop rule of §7.5 apply unchanged:
+- separate invocations, with explicit exit handling;
+- no dependent check is launched after a failure.
+
+| # | Expected |
+|---|---|
+| EV-1R | exit 0. Only the draft export changes, from `ee319432…db21` to **`d4cb82d4d4b131f448924b7a2368e7fb1b60bd031b4152033a13ff1b70228b8f`** |
+| EV-2R | exit 0; last line `^170 passed in [0-9.]+s$` |
+| EV-3R | `make check-gen` exit 0 |
+| EV-4R | `bash docs/isa-s1/e16/ev4r.sh <C2, literal>`: 48 PASS, `EV-4R: PASS`, exit 0 (pins: semantics `34324811`, test `869986ae`) |

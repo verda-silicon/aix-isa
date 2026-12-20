@@ -44,15 +44,15 @@ one() {
     [ $rc -eq 0 ] && [ "$rs" -gt 0 ] && cmp -s "$p" "$out"; check "bytes-equal:$ref:$p" $? "git-show-exit=$rc ref-bytes=$rs worktree-bytes=$sz"
   done
 }
-# The reviewed E16 inputs are the bytes at the candidate and at HEAD (literal blobs printed by apply_e16.py and apply_e16_r2.py)
+# The reviewed E16 inputs are the bytes at the candidate and at HEAD (literal blobs printed by apply_e16.py and apply_e16_r2b.py)
 pin() {  # pin <path> <blob>
   for ref in "$CAND" HEAD; do
     b=$(git rev-parse --verify -q "$ref:$1"); [ -n "$b" ] && [ "$b" = "$2" ]; check "pinned-input:$ref:$1" $? "observed=${b:-ABSENT} expected=$2"
   done
 }
 pin spec/aix-isa-v0.1.md 8511158d3c6287a45750115bd073a7ae82b695f3
-pin python/aix_isa/data/isa_semantics.json c17cb213daa8604c6ea65efbfdc7e931e094af19
-pin tests/test_s1c_semantics.py dacc2112e862473a8117a4b33bdca078e57e4ebe
+pin python/aix_isa/data/isa_semantics.json 34324811554ba977326f122b44f7af3f4f08685c
+pin tests/test_s1c_semantics.py 869986aec2e372fa1d90dfdbfb7e699159852c57
 pin tests/test_s1c_spec_consistency.py d4f54e56bcb8c87f7283245f770d63464011f20f
 
 one python/aix_isa/data/isa_encoding.json aab12627119ce745aa66f7ab26a3ad73fcae8af9 1db05dbf75b283a7b9b4d0ae13ea4ea85b3b7b9ca32b1aaedf6dff5d84b096c3 d9b7f8666932d7f0e30aefdd03441d412280244c aaa21e95c8119733f217e9ca1db709bcc0a041a3

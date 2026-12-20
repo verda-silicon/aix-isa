@@ -421,7 +421,7 @@ def test_e16_closes_ts1_and_od3_and_marks_representation_limits():              
     assert sorted((op, c["id"], c["status"]) for op, c in every_con if "basis" not in c) == [
         ("LOOP", "static-count-zero", "unresolved"), ("LOOP", "step-zero", "unresolved"),
         ("SETBASE", "immediate-width", "contradictory"), ("VCVT", "inplace-same-tile", "unresolved")]   # R2-1
-    assert all(c["basis"] for op, c in every_con if c["status"] == "established")
+    assert all(c.get("basis") for op, c in every_con if c["status"] == "established")
     cons = {(op, c["id"]): c for op, c in every_con if "E16" in c.get("basis", [])}
     assert all(c["kind"] == "described" and c["checkable"] is False and c["fault"] is None and c["status"] == "established"
                for c in cons.values())
