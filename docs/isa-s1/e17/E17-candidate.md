@@ -1,6 +1,6 @@
 # E17 candidate: zero-offset `LOAD.2D` / `STORE.2D` addressing (G-4 step 1)
 
-**Status:** candidate **revision 2**, before its delta review. The revision 1 review (`441b425`) returned gate no (§8); nothing had been executed. **Not integrated, and not to be integrated before owner acceptance.**
+**Status:** reviewed candidate `C`, revision 2. The revision 1 review (`441b425`) returned gate no; the revision 2 delta review (`88738ef`) returned gate yes (§8). **Not integrated, and not to be integrated before owner acceptance.**
 Base: main `38c25e54dd966a5b16fd3072c020a301db2d2483` (v0.1.0-E16 with M1). Branch `isa-s1/e17-candidate`.
 
 **Authority:** owner direction G4-O1, the D-4 and D-5 dispositions, and items 4 to 6 of the same message. The decision
@@ -95,7 +95,7 @@ The emitter checked against that domain is `aix-compiler` `295131f`, a descendan
 
 | Instance | Tile (shape) | q, e | Region `base`; shape; stride | rows × cols | `row0`, `col0`, `wide` | Each §6.7 item 1 condition | Covered |
 |---|---|---|---|---|---|---|---|
-| Q: `LOAD.2D` | INP slot 0 ([64, 128]) | `bf16`, 2 (INP allowed) | 0; [64, 128]; [256, 2] | 64 × 128 | 0, 0, — | zero ✓, dense and allowed ✓, s1 = 2 ✓, 64 ≤ 64 and 128 ≤ 128 ✓, within tile ✓ | **yes** |
+| Q: `LOAD.2D` | INP slot 0 ([64, 128]) | `bf16`, 2 (INP allowed) | 0; [64, 128]; [256, 2] | 64 × 128 | 0, 0, — | zero ✓, listed pair (`bf16` → INP) ✓, s1 = 2 ✓, 64 ≤ 64 and 128 ≤ 128 ✓, within tile ✓ | **yes** |
 | K_j: `LOAD.2D`, j < n | WGT slots 0/1 ([128, 128]) | `bf16`, 2 (WGT allowed) | 16384 + 32768·j; [128, 128]; [256, 2] | 128 × 128 | 0, 0, — | all ✓ | **yes** |
 | V_j: `LOAD.2D`, j < n | WGT slots 2/3 ([128, 128]) | `bf16`, 2 | vB + 32768·j, with vB = alignUp(16384 + 128·n·256, 4096); [128, 128]; [256, 2] | 128 × 128 | 0, 0, — | all ✓ | **yes** |
 | O: `STORE.2D` | ACC slot 1 ([64, 128]) | `f32` from ACC (FP32), 4 | oB (4096-aligned); [64, 128]; [512, 4] | 64 × 128 | 0, 0, 0 | all ✓; rows do not overlap: 512 ≥ 128·4 | **yes** |
@@ -160,6 +160,21 @@ Verified without finding in revision 1, and unchanged in kind by revision 2:
 - the PZ-1 numbers;
 - the compatibility formulas.
 
-### 8.2 Revision 2: delta review
+### 8.2 Revision 2 (`88738ef`): non-author delta review, gate yes
 
-(to be recorded)
+The same non-author reviewer resumed with its revision 1 context. It ran nothing budgeted.
+
+| # | Finding | Severity | Disposition |
+|---|---|---|---|
+| (a) | ER17-1 closed. Every listed pair is conversion-free or `f8.t`. Item 2, the constraint statements, item 4, CA17 and §16 are consistent | — | — |
+| (b) | ER17-2 to ER17-11 handled as §8.1 claims | — | — |
+| (c) | The new texts are sound: `f32` → VEC/STATE is conversion-free; `f32` from a `P-ready` ACC is unconverted with values as §6.3 leaves them; an unknown VEC element type falls under CA17-1 | — | — |
+| (d) | The `ev4e17.sh` pins match `88738ef`; 47 + 1 checks | — | — |
+| (e) | Export prediction recomputed independently: `eff41f48…0b50` | — | — |
+| (f) | 173 expected (`def test_` 30 / 13). The changed and new test bodies, exec'd on the revision 2 data, pass | — | — |
+| (g) | PZ-1 table correct; domain from the grant; `295131f` descends from `a127fbd5` | — | — |
+| D-1 | The §16 E17 row says "`f32` from FP32 elements" without naming ACC/VEC as §6.7 item 1 does | minor | **not fixed**: the row is informative and §6.7 governs. Fixing it would change the reviewed spec bytes, the pins and the prediction. Recorded as a known minor for application |
+| D-2 | The PZ-1 table's Q row said "dense and allowed" | minor | **fixed** (this record only; nothing regenerated) |
+| D-3 | `apply_e17.py`'s docstring lists only part of revision 2; the rest is in the records | none | — |
+
+**Gate: yes.** This commit is `C`, the reviewed candidate for EV-1E17 to EV-4E17.
