@@ -83,6 +83,21 @@ clone: a positive case and six failure cases.
 - **Gate: no** for the validation authorization request until ERV-R2-1 is fixed. A delta review of `vr4.sh` and of
   record §6 is enough for that.
 
-## Revision 2a delta review (`vr4.sh`, record §2.2, §4, §6, §7)
+## Revision 2a delta review (`a568909..96345d0`)
 
-(Recorded below after the reviewer's re-check.)
+The same reviewer, same limits, read-only; `vr4.sh` was run only on a scratch clone.
+
+- **Spec unchanged:** blob `2c75ee48…`. The delta touches only `E-RR-candidate.md`, `e-rr/review-record.md` and
+  `e-rr/vr4.sh`.
+- **ERV-R2-1 closed.** The four pinned blobs match `a568909`: spec `2c75ee48…`, `isa_semantics.json` `b5cf1136…`,
+  `test_s1c_semantics.py` `ed098d40…`, `test_s1c_spec_consistency.py` `cdb539f1…`.
+  - A spec changed at HEAD, a test changed at `C`, and `isa_semantics.json` changed at `C` each fail, with exit 1.
+- **ERV-R2-2 fixed:** the commit is written literally.
+- **ERV-R2-3 fixed:** with a failing `mktemp`, the script prints `FAIL tmpdir` and `VR-4: FAIL` and exits 1 before
+  any check runs.
+- **Count:** 3 + 4×2 + 5×3 + 2×2×3 = 38 checks, plus the count check, for 39 PASS lines; enforced.
+  - The positive case gives 39 PASS lines and exit 0.
+  - Each failure case gives 37 PASS lines and exit 1.
+- **ERV-R2-4** is left for the architecture's H-4 response; accepted.
+
+**Gate: yes** for submitting the bounded validation request VR-1 to VR-4.

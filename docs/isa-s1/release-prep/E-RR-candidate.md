@@ -1,6 +1,11 @@
 # E-RR candidate (erratum E14), revision 2: application diff, tests, view-correspondence plan, validation request
 
 **Status. Candidate only: not validated, not accepted, not applied, not merged.**
+- **Review gates passed.**
+  - The independent non-author review of revision 1 gave "Gate: no".
+  - Revision 2 then passed its delta review, with "Gate: yes" for the H-4 submission.
+  - Revision 2a passed its delta review, with "Gate: yes" for the bounded validation request.
+  - See `e-rr/review-record.md`.
 - **Branch.** `isa-s1/e-rr-candidate`, from main `01f24a3` (v0.1.0-E13), the exact applied revision.
 - **Revisions.** Revision 1 (`9c1462f`) was reviewed by an independent non-author reviewer (`e-rr/review-record.md`):
   "Gate: no", blocking ERV-1. Revision 2 answers ERV-1 to ERV-9 (§7) and needs a delta review.
