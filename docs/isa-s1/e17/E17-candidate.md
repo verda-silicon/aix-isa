@@ -1,6 +1,6 @@
 # E17 candidate: zero-offset `LOAD.2D` / `STORE.2D` addressing (G-4 step 1)
 
-**Status:** reviewed candidate `C`, revision 2. The revision 1 review (`441b425`) returned gate no; the revision 2 delta review (`88738ef`) returned gate yes (§8). **Not integrated, and not to be integrated before owner acceptance.**
+**Status:** reviewed candidate `C` (`bafc726`), revision 2. **EV-1E17 to EV-4E17 all met** (`validation/README.md`; one sequencing deviation disclosed there). **Submitted for owner acceptance; not integrated.** The revision 1 review (`441b425`) returned gate no; the revision 2 delta review (`88738ef`) returned gate yes (§8). **Not integrated, and not to be integrated before owner acceptance.**
 Base: main `38c25e54dd966a5b16fd3072c020a301db2d2483` (v0.1.0-E16 with M1). Branch `isa-s1/e17-candidate`.
 
 **Authority:** owner direction G4-O1, the D-4 and D-5 dispositions, and items 4 to 6 of the same message. The decision

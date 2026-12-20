@@ -1,0 +1,6 @@
+# EV-3E17 2026-12-20T16:49:32Z HEAD 487d383df089a5ad16e1955316c2f9e8e96d47b1
+python3 -c "import aix_isa.generate as g, sys; \
+	  sv = open('generated/aix_isa_pkg.sv').read() == g.sv_package(); \
+	  c = open('generated/aix_isa.h').read() == g.c_header(); \
+	  sys.exit(0 if sv and c else 'generated/ is stale: run make gen')"
+exit 0
