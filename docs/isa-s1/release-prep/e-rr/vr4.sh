@@ -13,7 +13,8 @@ check() {  # check <name> <condition-exit-status> <observed>
   n=$((n+1))
   if [ "$2" -eq 0 ]; then echo "PASS $1 :: $3"; else echo "FAIL $1 :: $3"; fails=$((fails+1)); fi
 }
-TMP=$(mktemp -d /private/tmp/claude-501/s/849513448308/scratchpad/vb4r.XXXXXX)
+TMP=$(mktemp -d)
+[ -n "$TMP" ] && [ -d "$TMP" ] || { echo "FAIL tmpdir :: mktemp failed"; echo "VR-4: FAIL"; exit 1; }   # ERV-R2-3
 echo "# VR-4  date $(date -u +%FT%TZ)  HEAD $(git rev-parse HEAD)  candidate $CAND"
 echo "# bash $BASH_VERSION; $(command -v shasum) ; $(git --version)"
 
@@ -41,12 +42,23 @@ one() {
     [ $rc -eq 0 ] && [ "$rs" -gt 0 ] && cmp -s "$p" "$out"; check "bytes-equal:$ref:$p" $? "git-show-exit=$rc ref-bytes=$rs worktree-bytes=$sz"
   done
 }
+# ERV-R2-1: the reviewed, H-4-pinned inputs are the bytes at the candidate and at HEAD (literal blobs from a568909)
+pin() {  # pin <path> <blob>
+  for ref in "$CAND" HEAD; do
+    b=$(git rev-parse --verify -q "$ref:$1"); [ -n "$b" ] && [ "$b" = "$2" ]; check "pinned-input:$ref:$1" $? "observed=${b:-ABSENT} expected=$2"
+  done
+}
+pin spec/aix-isa-v0.1.md 2c75ee48147a74d786b249784602c99c539e3f20
+pin python/aix_isa/data/isa_semantics.json b5cf11362c0115301cb334978224ae710aba3d40
+pin tests/test_s1c_semantics.py ed098d40d7896e6e6c26c1bef96e75f5a65d2aff
+pin tests/test_s1c_spec_consistency.py cdb539f18bffb122ebbffdc6fe6ac8a930a09c25
+
 one python/aix_isa/data/isa_encoding.json aab12627119ce745aa66f7ab26a3ad73fcae8af9 1db05dbf75b283a7b9b4d0ae13ea4ea85b3b7b9ca32b1aaedf6dff5d84b096c3 01f24a3182ca15b6817c132b728851bd13aec800 aaa21e95c8119733f217e9ca1db709bcc0a041a3
 one generated/aix_isa_pkg.sv 1866249896cbef749972566eda28a3cfd52819da 31bbb21bc5d92f0f4ee615a430961f3b3fb7a1915820a66bb8b6fa4551f9e7b0 01f24a3182ca15b6817c132b728851bd13aec800 aaa21e95c8119733f217e9ca1db709bcc0a041a3
 one generated/aix_isa.h a72301c180eef9b37f5577a112f03c8012d11637 d11e6bb7d1e6a627d7b9011c195126b64387e48b48b28a67728c843a211328fc 01f24a3182ca15b6817c132b728851bd13aec800 aaa21e95c8119733f217e9ca1db709bcc0a041a3
 
-# 3 preliminary + 5 per file x 3 + 2 per reference x 2 references x 3 files = 30
-[ "$n" -eq 30 ]; check "checks-executed" $? "executed=$((n)) expected=30 before this check"
+# 3 preliminary + 4 pinned inputs x 2 commits + 5 per file x 3 + 2 per reference x 2 references x 3 files = 38
+[ "$n" -eq 38 ]; check "checks-executed" $? "executed=$((n)) expected=38 before this check"
 echo "# checks: $n ; failed: $fails"
 [ "$fails" -eq 0 ] && echo "VR-4: PASS" || echo "VR-4: FAIL"
 [ "$fails" -eq 0 ]

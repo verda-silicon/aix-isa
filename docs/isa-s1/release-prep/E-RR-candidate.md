@@ -79,7 +79,7 @@ Items 1 and 3 of 10.2 and the body of 10.1 are the basis text unchanged.
 
 | Pin | Value |
 |---|---|
-| Commit | the revision-2 commit of `isa-s1/e-rr-candidate` that adds this record (stated in the submission) |
+| Commit | `a56890968d68a6ba2c60c08aa18be5cb8c66935c` (revision 2). The pin is the spec blob and the span hash below, which later docs-only commits do not change (ERV-R2-2) |
 | Spec blob at that commit | `2c75ee48147a74d786b249784602c99c539e3f20` (SHA-256 `d58be5a0efc6a02a586fe68164ea6aa3c9458ac3be3e93586f792918e6784202`) |
 | §10.1 to §10.5 bytes | from `### 10.1 Scope (erratum E14)` up to, not including, the `\n---` that ends §10: 4411 bytes, SHA-256 `74e3800310eb1c05645d7f845f380bcb0b04805d632c7a93dc70f4c18909c520` |
 
@@ -117,9 +117,10 @@ derived from the reviewed VB-4-R script and uses literal paths.
 | Preliminary: the reviewed candidate exists; HEAD differs from it in exactly `generated/draft/aix_isa_metadata.json`; the worktree is clean | 3 |
 | Per file (`isa_encoding.json`, `aix_isa_pkg.sv`, `aix_isa.h`): exists, non-empty, SHA-256 (64 hex digits, equal to `1db05dbf…96c3`, `31bbb21b…f7b0` or `d11e6bb7…28fc`), working-file blob, candidate blob | 5 × 3 |
 | Per reference (`01f24a3`, `aaa21e95`): reference blob, then `git show` exit 0 with non-empty bytes and a `cmp` match | 2 × 2 × 3 |
+| Pinned inputs (ERV-R2-1): at `C` and at HEAD, the blobs of the spec `2c75ee48…`, `isa_semantics.json` `b5cf1136…`, `test_s1c_semantics.py` `ed098d40…`, `test_s1c_spec_consistency.py` `cdb539f1…` (literal, from `a568909`) | 4 × 2 |
 | Count check | 1 |
 
-Pass means exactly 31 PASS lines and `VR-4: PASS`. `make check-gen` (VR-3) separately confirms that the views equal
+Pass means exactly 39 PASS lines and `VR-4: PASS`. A failed `mktemp` fails the run at once (ERV-R2-3). `make check-gen` (VR-3) separately confirms that the views equal
 the generator's output.
 
 ## 5. Other consequences
@@ -143,7 +144,7 @@ the generator's output.
 | VR-1 | `PYTHONPATH=python python3 -m aix_isa export-metadata` | exit 0; only `generated/draft/aix_isa_metadata.json` changes (old SHA-256 `ee8ca1b9…4721`). Its delta is exactly: envelope `specification_revision` and `semantics.specification_revision` v0.1.0-E13 → v0.1.0-E14; `sources[isa_semantics.json].sha256` `87ae68f9…a9ae5` → `8502cdc5…7baf1`. The new export hash is recorded, not predicted | any other change |
 | VR-2 | `make test` | exit 0; last line `^166 passed in [0-9.]+s$`; no failed, error, skipped, xfailed, xpassed, warning or deselected count | anything else |
 | VR-3 | `make check-gen` | exit 0 | non-zero |
-| VR-4 | `bash docs/isa-s1/release-prep/e-rr/vr4.sh <C, literal>` with the output and the exit status appended to the log | 31 PASS lines, `VR-4: PASS`, exit 0 | any FAIL |
+| VR-4 | `bash docs/isa-s1/release-prep/e-rr/vr4.sh <C, literal>` with the output and the exit status appended to the log | 39 PASS lines, `VR-4: PASS`, exit 0 | any FAIL |
 
 **Stop rule.**
 - Each step runs once.
@@ -164,3 +165,12 @@ the generator's output.
 | ERV-7 | minor | **corrected:** renumbering is stated (§1) |
 | ERV-8 | minor | **corrected:** the item 1, "Nothing but reset" and 10.5 assertions are added; the extra newline is removed |
 | ERV-9 | editorial | **corrected:** the §2 table separates the synchronization events |
+
+Revision 2 delta review (gate "yes" for the H-4 submission; "no" for the validation request until ERV-R2-1):
+
+| # | Severity | Disposition |
+|---|---|---|
+| ERV-R2-1 | significant | **corrected:** `vr4.sh` checks the four reviewed inputs at `C` and at HEAD (8 checks; 39 PASS lines in all) |
+| ERV-R2-2 | minor | **corrected:** the commit is written literally (§2.2) |
+| ERV-R2-3 | minor | **corrected:** `mktemp -d` with no path, checked |
+| ERV-R2-4 | editorial | **not changed:** "fetched or dispatched (§8.6.1)" cites §8.6.1 for dispatch only. The text is inside H-4's set and pinned, so changing it now would re-open the pin. It is left for the architecture's H-4 response |

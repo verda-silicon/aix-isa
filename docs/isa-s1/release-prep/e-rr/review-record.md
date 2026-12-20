@@ -52,4 +52,37 @@ The report is recorded as returned, reformatted for this file.
 
 ## Revision 2 delta review
 
+Delta `9c1462f..a568909`, by the same reviewer with the same limits, read-only. `vr4.sh` was run only on a scratch
+clone: a positive case and six failure cases.
+
+- **(1)** ERV-1 to ERV-9 are resolved as the record's §7 claims.
+- **(2) G-1b is met, with no new hole.**
+  - Reset and status reads are host-interface operations, not instructions. Item 1 keeps the status readable, and
+    item 2 keeps "not a read of the status word".
+  - `PUSH` and `POP` have no issue event, so 10.4 does not reach them. A token published before the fault stays held
+    and is emptied by reset (10.3 (b)).
+  - Draining of work instructions is allowed and does not end the stop.
+  - No RTL signal is made normative.
+- **(3)** W-1 to W-8 are complete. Spec blob `2c75ee48…` (SHA-256 `d58be5a0…4202`). The §10 span is 4411 bytes,
+  SHA-256 `74e38003…c520`.
+- **(4)** `vr4.sh`: paths, blobs and the 30 + 1 count are correct; it passes in the positive case and fails in each
+  failure case.
+- **(5)** The VR-1 delta is exactly three lines: the envelope revision, `sources[1].sha256` and
+  `semantics.specification_revision`. The replica predicts the new export SHA-256 as `c8032681…be53`, as a
+  cross-check only. 166 holds.
+- **(6)** The replay reproduces all four files.
+
+| # | Severity | Finding |
+|---|---|---|
+| ERV-R2-1 | significant | VR-1 to VR-4 do not check that the spec, semantics and test bytes at `C` and `C+1` are the reviewed, H-4-pinned ones |
+| ERV-R2-2 | minor | the §2.2 commit is not written literally |
+| ERV-R2-3 | minor | `mktemp` uses a hard-coded path and is not checked |
+| ERV-R2-4 | editorial | "fetched or dispatched (§8.6.1)": §8.6.1 defines dispatch only (inside H-4's set; optional) |
+
+- **Gate: yes** for submission to the architecture under H-4, on spec blob `2c75ee48…` and §10 span `74e38003…`.
+- **Gate: no** for the validation authorization request until ERV-R2-1 is fixed. A delta review of `vr4.sh` and of
+  record §6 is enough for that.
+
+## Revision 2a delta review (`vr4.sh`, record §2.2, §4, §6, §7)
+
 (Recorded below after the reviewer's re-check.)
