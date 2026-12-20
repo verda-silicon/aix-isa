@@ -6,6 +6,14 @@ Specification revision: **v0.1.0-E8** (2026-12-18): erratum E8 applied (§8.6, w
 
 Specification revision: **v0.1.0-E9** (2026-12-18): erratum E9 (access-table reconciliation) applied on top of v0.1.0-E8. Revision v0.1.0-E8 is the specification at commit `6931515` and keeps its meaning. E9 changes no instruction, opcode, field, token edge or binary encoding; encoding version and `ISA_VERSION` are unchanged. This is the current revision.
 
+Specification revision: **v0.1.0-E10** (2026-12-19): erratum E10 (SFU accuracy measurement, `VEXP2` cutoff, special values, maximum) applied on top of v0.1.0-E9 (§5.3, §9; new §9.1). Revision v0.1.0-E9 is the specification at commit `6783f6a` and keeps its meaning. E10 changes no instruction, opcode, field, token edge or binary encoding; encoding version and `ISA_VERSION` are unchanged.
+
+Specification revision: **v0.1.0-E11** (2026-12-19): erratum E11 (`MMA` with no output columns, raised as K-3) applied on top of v0.1.0-E10 (§5.4; exceptions to §2.1 and to the §5.4 `row0` union for this form only). Revision v0.1.0-E10 is the specification at commit `6371210` and keeps its meaning. E11 changes no instruction, opcode, field, token edge, fault code or binary encoding.
+
+Specification revision: **v0.1.0-E12** (2026-12-19): erratum E12 (bounded `VFILL` semantics) applied on top of v0.1.0-E11 (§5.3). Revision v0.1.0-E11 is the specification at commit `fd9dd86` and keeps its meaning. E12 changes no opcode, field, token edge, fault code or binary encoding.
+
+Specification revision: **v0.1.0-E13** (2026-12-19): erratum E13 (ordering of conflicting cross-queue tile writes; tile access classification for ordering) applied on top of v0.1.0-E12 (§8.2, §8.4). Revision v0.1.0-E12 is the specification at commit `ec0aca6` and keeps its meaning. E13 changes no instruction, opcode, field, token edge, fault code or binary encoding.
+
 Provenance: AIX ISA v0.1.0 is the TCTA ISA v0.1.5 (Gate 1 frozen 2026-10-29) with errata E1–E7 applied, carried into the verda-silicon repositories under the AIX name. The TCTA version history (v0.1.1 `LOOP r, step`, the `VGATE` ACC operand and the `i32` store qualifier; v0.1.2 per-level loop increments, LOAD↔STORE edges, f32 gathers into ACC, the free-sync issue rule; v0.1.3 the ACC→WGT/INP move, `VCOPY`, the multiplicative mask mode, ACC-resident masks, row-offset writes into STATE/ACC; v0.1.4 the §11 descriptor after the cycle model; v0.1.5 config C as 4 cores × one 64×64 array, the arbiter policy, SFU lanes, the gather window) is summarised in §15; the phase reports it cites live in the TCTA repository. The normative encoding is `python/aix_isa/encoding.py` in aix-isa; the functional simulator is aix-sim; the v1 core is aix-rtl.
 Owner: aix-isa. Consumers: aix-sim (functional simulator, cycle model), aix-compiler (tensorize + token insertion), aix-rtl, aix-runtime.
 
@@ -61,7 +69,7 @@ A tile is a 2-D array of elements, `[rows, cols]`, stored in one scratchpad at o
 tref := (scratchpad, index)
 ```
 
-Tile shapes are per scratchpad (§2.2). Partial tiles are expressed by `rows_valid`/`cols_valid` fields on the instruction, not by a different tile shape. Elements outside the valid region are undefined after the instruction.
+Tile shapes are per scratchpad (§2.2). Partial tiles are expressed by `rows_valid`/`cols_valid` fields on the instruction, not by a different tile shape. Elements outside the valid region are undefined after the instruction (except for an `MMA` with no output columns, §5.4, erratum E11).
 
 ### 2.2 Scratchpads
 
@@ -159,9 +167,9 @@ Index tiles are ordinary VEC tiles of type `i32` written by `VTOPK` (or loaded b
 
 | Instruction | Operands | Semantics |
 |---|---|---|
-| `VROWMAX dst, src` | dst ∈ VEC, src ∈ ACC | Per-row max over valid cols. |
+| `VROWMAX dst, src` | dst ∈ VEC, src ∈ ACC | Per-row max over valid cols. For non-NaN elements the result is the largest element, with −∞ below and +∞ above every finite value. Ties between +0 and −0 give +0 (E6); a row of −0 only gives −0. If any element is a NaN, the result is a NaN (E10; §9 *NaN results*). |
 | `VROWSUM dst, src` | dst ∈ VEC, src ∈ ACC | Per-row sum. |
-| `VSUB src, vec` / `VMUL src, vec` / `VADD src, vec` / `VMAX src, vec` | src ∈ ACC/VEC in place; vec ∈ VEC per-row or immediate | Row-broadcast elementwise; `VMAX` is the online-softmax `m_new = max(m_old, m_tile)`. |
+| `VSUB src, vec` / `VMUL src, vec` / `VADD src, vec` / `VMAX src, vec` | src ∈ ACC/VEC in place; vec ∈ VEC per-row or immediate | Row-broadcast elementwise; `VMAX` is the online-softmax `m_new = max(m_old, m_tile)`. `VMAX` (E10): for each element, max(src, vec[r]) (or max(src, imm)); for non-NaN operands the larger operand, ordered as for `VROWMAX`; +0 and −0 give +0, two −0 give −0; if either operand is a NaN, the result is a NaN (§9 *NaN results*). |
 | `VSCALE_ACC acc, vec` | acc ∈ ACC (may be `wide`), vec ∈ VEC | `acc[r, :] *= vec[r]` in place (online-softmax O rescale). |
 | `VGATE acc, src, op` | src ∈ VEC (2-D tile) or ACC; op ∈ {mul, add, decay} | Elementwise `acc = acc ∘ src`. With `src ∈ ACC` this is the ACC×ACC multiply the SwiGLU gate needs; with a VEC tile it is KDA per-channel gating. |
 | `VCVT dst, src, q, row0` | dst ∈ INP/WGT (BF16), ACC/STATE (FP32 move, or BF16 with `q`); src ∈ ACC | **The device-computed-operand path**: converts an ACC tile to BF16 into INP (A operand) or WGT (B operand), so a product of two on-chip results needs no DRAM round trip. With `dst = src` and `q = bf16.inplace`, writes BF16 P into the ACC tile's storage for `MMA` A-from-ACC (§6.3). `row0` places a `T_M`-row result at a row offset of a taller STATE/ACC tile (a `[128,128]` state is written as two halves). |
@@ -171,8 +179,23 @@ Index tiles are ordinary VEC tiles of type `i32` written by `VTOPK` (or loaded b
 | `VCOUNT r, idx, bound` | r ∈ R; idx ∈ VEC | Count entries of `idx` in `[0, bound)`; writes a front-end register for `LOOP`. |
 | `VSEL dst, a, b, mask` | VEC/ACC | Select. |
 | `VNEG src` (E9) | src ∈ ACC/VEC in place | `src = −src` for every element of the valid region: IEEE 754 *negate*, which inverts the sign bit and leaves every other bit unchanged (NaN and ±0 included; exact, no rounding). The valid region is unchanged. Its effect on the `P-ready` attribute of an ACC tile is that of any VEC write into ACC, which v0.1 does not yet specify (open item TS-1). |
-| `VFILL dst, imm, rows_valid, cols_valid` (E9) | **not specified** | Encoded (§12, opcode 27). Its operand domain, written extent and tile-state effects are not specified; it is *encoded-undocumented* (E9). An encodable `VFILL` is not thereby a conformant executable instruction. |
-| `VEXP2 t` / `VRCP t` / `VLOG2 t` / `VSIGMOID t` | t ∈ ACC/VEC in place | SFU ops; accuracy ≤ 2 ulp BF16 after convert. `VEXP2` optionally fuses `VSUB` (`VEXP2 t, vec` computes `exp2(t − vec[r])`) and `VROWSUM` (`VEXP2.SUM t, vec, dst`). |
+| `VFILL dst, imm, rows_valid, cols_valid` (E12) | dst ∈ ACC (one slot) or VEC (2-D tile); 1 ≤ `rows_valid`, `cols_valid` ≤ the tile shape | Writes the binary32 bit pattern of `imm`, unchanged, into rows `[0, rows_valid)` × columns `[0, cols_valid)` of `dst`; sets the valid region to that extent; clears `P-ready` of an ACC `dst`. Domain, illegal forms and handling below. |
+| `VEXP2 t` / `VRCP t` / `VLOG2 t` / `VSIGMOID t` | t ∈ ACC/VEC in place | SFU ops, applied to each element of the valid region of `t`; accuracy, the `VEXP2` cutoff and special values as §9 and §9.1 (E10). `VEXP2` optionally fuses `VSUB` (`VEXP2 t, vec` computes `exp2(t − vec[r])`) and `VROWSUM` (`VEXP2.SUM t, vec, dst`). The rounding of the fused subtraction and the values the fused row sum adds are not specified beyond this sentence (E10 defers them). |
+
+**`VFILL` (erratum E12).**
+
+- **Domain.** `dst` is one ACC slot, or a 2-D VEC tile. 1 ≤ `rows_valid` ≤ the number of rows of `dst`'s tile shape, and 1 ≤ `cols_valid` ≤ its number of columns (§2.2). `imm` is any 32-bit pattern, read as an IEEE binary32 value (E1).
+- **Semantics.** Within the domain:
+  - the instruction writes the 32-bit pattern of `imm`, unchanged, into every element of rows `[0, rows_valid)` and columns `[0, cols_valid)` of `dst`. No conversion and no rounding take place; the sign of zero and every NaN payload are kept bit for bit;
+  - the written elements are FP32 elements;
+  - after completion, the valid region of `dst` is `(rows_valid, cols_valid)`, and elements outside it are undefined (§2.1);
+  - a `VFILL` into an ACC tile clears that tile's `P-ready` attribute at its completion;
+  - it accesses no DRAM byte. It writes `dst` for §8.2 and §8.4, and its token obligations are those of any VEC write (E4);
+  - it writes one slot. `VFILL` has no `wide` and no `row0` operand (§12); a wide tile needs one `VFILL` per slot.
+- **Forms exercised by the reference kernels** (informative; all in the domain): a 2-D VEC tile with `rows_valid = 64`, `cols_valid = 1`, `imm = 0xF149F2CA` (the binary32 value −1.0000000150474662 × 10³⁰); the same with `imm = 0x00000000` (+0); one ACC slot with `rows_valid = 64`, `cols_valid = 128` and `imm = 0x00000000`.
+- **Illegal forms.** A `VFILL` whose `dst` is in INP, WGT or STATE, or whose `rows_valid` or `cols_valid` exceeds the tile shape, is illegal.
+- **Outside the domain.** A `VFILL` into a VEC row tile, one whose result is meant as INT32 elements, or one with `rows_valid = 0` or `cols_valid = 0` is not specified in v0.1. It is neither legal nor illegal.
+- **Handling.** Neither an illegal nor an out-of-domain `VFILL` is a conformant instruction. Its execution is not specified: v0.1 states nothing about its effects, about the state of any tile or DRAM afterwards, about whether later instructions execute, or about the status word. No fault code is assigned to it, and hardware is not required to detect it. A verifier, or the reference simulator in conformance-checking mode, may report it as a diagnostic, which is not a fault code of §10 and not in the status word (as `UNORDERED_DRAM_ACCESS`, §8.4).
 
 ### 5.4 MMA queue
 
@@ -184,6 +207,30 @@ Index tiles are ordinary VEC tiles of type `i32` written by `VTOPK` (or loaded b
 | `MMA acc, a, b, accumulate, row0` (addendum) | acc ∈ STATE or ACC with `row0 ∈ {0, T_M, …}` | Writes a `T_M`-row product into rows `[row0, row0+T_M)` of a taller destination; the tile's valid rows grow to cover the union. |
 
 Accumulation is FP32. Inputs are BF16 (A from ACC is read as the BF16 payload written by `VCVT ... inplace`).
+
+**`MMA` with no output columns (erratum E11).**
+
+1. **Scope and N.** This paragraph applies to an `MMA`, `MMA.T` or `MMA.MASKED` instruction, with `accumulate = 0` or `accumulate = 1`, whose valid region of `b` gives N = 0, **only where the same instruction with N ≥ 1 is legal and its semantics are established by the other provisions of this specification.**
+   - N is the number of columns of the valid region of `b`. For `MMA.T`, N is the number of rows of the valid region of `b`, which is read transposed.
+   - For `MMA.T` it applies only when T_K = T_N. For `MMA.T` with T_K ≠ T_N it states nothing.
+   - It does not establish the legality, addressing or result semantics of any form that the other provisions leave unresolved. In particular it establishes nothing for `MMA.MASKED`, for a `row0` other than 0, for `wide = 1`, for an `a` with no valid rows (M = 0), or for partial-tile operands, beyond the case N = 0 of a form that is otherwise established.
+2. **Legality.** An instruction in scope with N = 0 is legal when it meets every requirement that applies to the same instruction with N ≥ 1. These include: the operand domains (§5.4, §6.3); K ≥ 1, and K ≤ 128 under `fixed48` (E6); agreement of K between `a` and `b` (§6.2, §8.4); `P-ready` of an A operand in ACC (§6.3); and the token obligations and tile checks, which apply by operand reference (§8.2, §8.4, E4).
+   - **Access classification.** For §8.2 and §8.4 the instruction accesses its operands as the same instruction with N ≥ 1 does: it reads `a`, `b` and any `mask`; it writes `acc` when `accumulate = 0`, and reads and writes `acc` when `accumulate = 1`. This classification states ordering obligations only. It requires no access to any element and no change of any tile attribute, and item 4 is not affected by it.
+3. **Zero work.** It computes no element of a product and writes no element of `acc`. No element of `a`, `b`, `mask` or `acc` needs to be read.
+4. **Accumulator state.** The data, the valid region and, for `acc` in ACC, the `P-ready` attribute of `acc` are unchanged.
+   - Every element keeps its value.
+   - Elements that were valid remain valid, and elements that were invalid remain invalid. No new valid element is produced.
+   - A `P-ready` `acc` remains `P-ready`, and an `acc` that is not `P-ready` remains not `P-ready`. Being written for §8.2 and §8.4 (item 2) does not clear `P-ready`.
+   - Where `wide = 1` is otherwise established, this holds for each of its four slots.
+
+   For this instruction, the last sentence of §2.1 ("Elements outside the valid region are undefined after the instruction") does not apply. Where the `row0` form is otherwise established, its valid-row union ("the tile's valid rows grow to cover the union") does not apply to this instruction.
+5. **Completion and ordering.** It is a work instruction for §8.6. Issue, completion (§8.6.1), the producer-prefix rule and same-queue effects (§8.6.2), and happens-before (§8.6.3) apply to it unchanged.
+   - Its completion requires no element effect and no attribute effect.
+   - After its completion, nothing attributable to it may change architectural state; affect the result of any instruction; or affect any access, by any instruction, to a tile whose reuse §8.2 and §8.6 permit after it.
+   - In particular, a later `MMA` computes its result from its own operands.
+   - Activity internal to an implementation that has none of these effects is not prohibited by this paragraph.
+
+Not decided by E11: M = 0, K = 0 (still `BAD_SHAPE`, E6), and zero extents of other instructions; whether `MMA.MASKED`, `row0 ≠ 0`, `wide = 1` or a given partial-tile form is established; TS-3 for N ≥ 1; `MMA.T` with T_K ≠ T_N; N for a `wide` product; the `P-ready` transitions of any other instruction; a universal rule that operand reads end at completion.
 
 ### 5.5 COMM queue
 
@@ -310,6 +357,17 @@ Tokens are counted, not named. The compiler guarantees that the k-th `POP` on an
 
 4. **Ordered before a conflicting DRAM access** (erratum E8). For every pair of conflicting DRAM accesses in different queues, the access intended to be first must happen-before the other (§8.6.4).
 
+5. **Ordered before a conflicting tile write** (erratum E13). Two accesses to the same tile by different queues *conflict* when at least one of them writes the tile. Obligations 1 and 2 order a write against reads. In addition, for every two writes of the same tile by different queues, the write intended to be first must happen-before the other (§8.6.3), whether or not any later instruction reads the tile. Writes of one tile by one queue are ordered by program order (§8.6.2) and need no token.
+
+   A stream with an unordered cross-queue write-write conflict on a tile is not conformant. After such a conflict, the tile's element values, its valid region and its `P-ready` attribute are unspecified. A later write that both conflicting writes happen-before specifies only what that write itself specifies: the elements it writes and the attributes its own semantics set. Every element it does not write stays unspecified, and an attribute it does not set stays unspecified. The conflict is a programming error, not a hardware fault, and hardware is not required to detect it (§8.4).
+
+**Tile accesses for ordering** (erratum E13). For obligations 1, 2 and 5 and for §8.4, an instruction **writes** a tile when §5 gives it that tile as a destination operand (a `dst`, an `acc`, or an in-place operand), and **reads** a tile when §5 gives it as a source operand, by reference (E4). In particular:
+- a `LOAD.*` whose execution sets the valid region of its `dst`, including to an empty region, writes `dst`, even if it writes no element and accesses no DRAM byte;
+- an `MMA` with no output columns writes `acc`, and reads it when accumulating (§5.4, E11);
+- an in-place operand is read and written.
+
+This classification states ordering obligations only. It is distinct from an instruction's data effect (the elements it writes) and from its metadata effect (the valid region and `P-ready` it sets), which §5 and §6 state. It does not make any instruction form legal and requires no physical access. In particular it does not decide whether a `LOAD.*` with an empty extent, or any other zero-extent form, is legal; it applies to such an instruction wherever another clause makes it legal and its execution updates tile metadata.
+
 Tile validity (§6.2), the legal access domains (§1, §2.2, §5, erratum E7), FIFO capacity (§8.1), per-edge FIFO order (obligation 3) and deadlock freedom (§8.3) are unchanged by the cumulative reading.
 
 ### 8.3 Termination and deadlock
@@ -339,6 +397,8 @@ Erratum E8 adds:
 - `UNORDERED_DRAM_ACCESS` is a simulator and verifier diagnostic identifier. It is not a fault code of §10, does not appear in the status word, and hardware is not required to detect the condition.
 - A kernel with an unordered DRAM conflict is not conformant, whether or not a particular simulator version detects it.
 - The tile checks above are sufficient, not necessary: they test for a `POP` on the direct edge from the other queue. A tile access ordered only through a chain of edges satisfies §8.2 and may still be rejected by them.
+
+Erratum E13 adds: in conformance-checking mode, a checking simulator or a static verifier may report an unordered cross-queue write-write conflict on a tile (§8.2 obligation 5). Such a report is a diagnostic. It is not a fault code of §10, it does not appear in the status word, and hardware is not required to detect the condition. A kernel with such a conflict is not conformant whether or not a particular checker detects it. Writes for these checks are classified by reference, as §8.2 states.
 
 ### 8.6 Completion, token effect and memory ordering (erratum E8)
 
@@ -412,9 +472,34 @@ When a fault stops the queues (§10), a `STORE.*` that had completed is not roll
 ## 9. Numerics
 
 - MMA: BF16 × BF16 products exact in FP32; accumulation order within a tile is implementation-defined but must be deterministic for a given configuration. Cross-tile accumulation order is program order. The accumulation *format* is implementation-defined too (erratum E5): IEEE binary32 sequential sums (`acc_mode="f32"`), or a fixed-point window per output element (`acc_mode="fixed48"`, the v1 array) whose result rounds once to binary32; both must meet the conformance tolerance below, and the simulator exposes both.
-- SFU: `VEXP2`, `VRCP`, `VLOG2`, `VSIGMOID` within 2 ulp of the BF16 rounding of the IEEE double result over the BF16 input domain; `VEXP2` must return exactly 0 for inputs ≤ −127 and must not produce NaN for `−inf`.
+- **SFU (erratum E10).** This bullet applies to `VEXP2`, `VRCP`, `VLOG2` and `VSIGMOID`.
+  - *SFU input.* The SFU input of an element is the binary32 value the function is applied to: the element of `t`. In the fused forms of `VEXP2` (§5.3) it is the difference `t − vec[r]` as the implementation forms it; v0.1 does not specify the rounding of that difference.
+  - *BF16 input domain.* An SFU input is in the BF16 input domain when it is a finite binary32 value whose 16 low-order bits are zero: a finite BF16 value, ±0 and subnormals included.
+  - *Reference value.* For an SFU input x in the BF16 input domain, ref(x) is the exact real value f(x) of the function, rounded to BF16 to nearest, ties to even, with the exponent range of binary32. ref(x) is infinite when that rounding overflows, that is, when |f(x)| ≥ 2¹²⁸ − 2¹¹⁹. This rounding defines the reference only.
+  - *Unit.* For a finite BF16 value r: ulp(r) = 2^(e−7) when 2^e ≤ |r| < 2^(e+1) with e ≥ −126; ulp(r) = 2⁻¹³³ when |r| < 2⁻¹²⁶, zero included.
+  - *Guarantee.* Let x be in the BF16 input domain and outside the `VEXP2` cutoff domain, with ref(x) finite. Then the binary32 result y satisfies |bf16(y) − ref(x)| ≤ 2·ulp(ref(x)), where bf16(y) is y rounded to BF16 to nearest, ties to even, for this measurement only. A NaN or infinite bf16(y) does not satisfy the bound. The sign of a zero result is not constrained by the bound.
+  - *Rounding of instructions.* The roundings in *Reference value* and *Guarantee* define a measurement. They state nothing about how any instruction rounds: not the SFU result itself, not `VCVT`, not VEC arithmetic, not dequantization.
+  - *`VEXP2` cutoff.* For every SFU input x ≤ −127, `VEXP2` returns exactly +0. This includes −∞, and inputs outside the BF16 input domain. The guarantee does not apply in the cutoff domain. Consequently `VEXP2` never returns a NaN for −∞. The cutoff belongs to `VEXP2` only: `VRCP`, `VLOG2` and `VSIGMOID` have no cutoff.
+  - *Special values.* The special values of `VEXP2` and `VRCP` are those of §9.1.
+  - *NaN results.* Where this specification says that a result is a NaN, its sign, its payload and whether it is quiet or signalling are not specified, unless another clause states them.
+  - *Not covered.* v0.1 states no accuracy and no result for: an SFU input outside the BF16 input domain, except the cutoff and the rows of §9.1 that name such inputs; an input for which ref(x) is infinite or f(x) is undefined, except as §9.1 states; `VLOG2` and `VSIGMOID` beyond the guarantee. A numerical realization profile may state more; such a statement is not an ISA guarantee. The rounding of VEC arithmetic and of `VCVT`, and the association of the additions of `VROWSUM` and `VEXP2.SUM` beyond E1, are not ISA guarantees either.
 - Dequant: exact BF16 rounding (RNE) of `x × scale` computed in FP32.
 - Conformance tolerance for whole kernels against the PyTorch reference: max abs error ≤ 2⁻⁷ × row max, as in the plan.
+
+### 9.1 Special values of `VEXP2` and `VRCP` (erratum E10)
+
+| Function | SFU input | Result |
+|---|---|---|
+| `VEXP2` | NaN | a NaN |
+| `VEXP2` | +∞ | +∞ |
+| `VEXP2` | x in the BF16 input domain with x ≥ 128 | +∞ |
+| `VEXP2` | x ≤ −127, −∞ included, any SFU input | +0 (cutoff) |
+| `VRCP` | +0 / −0 | +∞ / −∞ |
+| `VRCP` | +∞ / −∞ | +0 / −0 |
+| `VRCP` | NaN | a NaN |
+| `VRCP` | x in the BF16 input domain with 0 < \|x\| ≤ 2⁻¹²⁸ | ∞ with the sign of x |
+
+"A NaN" is as §9 *NaN results*. The inputs ±0, ±∞ and NaN are BF16 values, so every row concerns BF16-representable inputs, except the cutoff row, whose scope ("inputs ≤ −127") was already that of v0.1.0-E9.
 
 ---
 
@@ -557,7 +642,7 @@ Recorded here so the freeze reflects them; details in the TCTA repository's `doc
 
 ## 16. Errata
 
-E1–E7 were issued against AIX v0.1.5 and are part of AIX v0.1.0; they are kept as the record of why the text reads as it does. E8 is the first erratum against AIX v0.1.0 and defines specification revision v0.1.0-E8; E9 defines v0.1.0-E9. New errata start at E10.
+E1–E7 were issued against AIX v0.1.5 and are part of AIX v0.1.0; they are kept as the record of why the text reads as it does. E8 is the first erratum against AIX v0.1.0 and defines specification revision v0.1.0-E8; E9 defines v0.1.0-E9. E10 defines v0.1.0-E10, E11 defines v0.1.0-E11, E12 defines v0.1.0-E12, E13 defines v0.1.0-E13. New errata start at E14.
 
 | # | Date | Kind | Change |
 |---|---|---|---|
@@ -570,6 +655,10 @@ E1–E7 were issued against AIX v0.1.5 and are part of AIX v0.1.0; they are kept
 | E7 | 2026-10-29 | text (§1, §2.2, §5 are normative for hardware) | The scratchpad access table (which queue reads and writes which scratchpad: §1's queue table, §2.2's "written by / read by" columns, and the per-instruction operand domains in §5) is **hardware**: the v1 core instantiates exactly the 12 reading and 12 writing (scratchpad, client) pairs the table names (`aix_pkg::SP_READERS / SP_WRITERS`), and the bank-arbiter proof covers that set. An instruction or extension that reads or writes a scratchpad outside the table is an ISA change (new erratum) that also extends the table; the RTL faults it in simulation. Removing the unused pairs was worth 31 k LUTs (phase 8 L2), which is why the table is now load-bearing. *Amended by E9 (AT-6): the architectural content of this erratum is the (scratchpad, queue) permission set; client and port counts are v1 implementation facts.* |
 | E8 | 2026-12-18 | clarification (§1, §5.6, §5.7, §8.1, §8.2, §8.4, §8.5, §10, §11.2; new §8.6). No instruction, opcode, edge or encoding change | Defines the events of an instruction (issue and completion; token publication, consumption and retirement), the producer-prefix rule for `PUSH`, happens-before by queue order and matched tokens with transitive chains, and DRAM ordering: accessed bytes and footprint bounds, store visibility at completion, load completion as finished sampling, program order of overlapping stores in the STORE queue, and the obligation to order cross-queue read-after-write and write-after-read pairs. §8.2's "once per write" wording becomes cumulative for tiles and DRAM. A successful `FINISH` implies every store has completed; a fault does not roll back completed stores and leaves bytes an incomplete store may have modified unspecified. Scope: one program on one core, and successive programs on that core under stated conditions; nothing for the host, other cores, COMM, translation aliases or durability. Adds the simulator/verifier diagnostic `UNORDERED_DRAM_ACCESS` (not a fault code). Reason: tokens were defined over tiles only and completion was undefined, so a stream missing a STORE→LOAD dependency passed the simulator's checks and read stale data (found by aix-compiler C2.1-R). Acceptance of this contract is not evidence that an implementation conforms: the open implementation obligations are recorded in `docs/review/E8-decision-record.md`. |
 | E9 | 2026-12-18 | access-table reconciliation (§1, §2.2, §4, §5.1, §5.2, §5.3, E7). No instruction, opcode, field, edge or encoding change | **Clarified existing permissions**, each already granted by an instruction in §5: AT-1 WGT is written by VEC through `VCVT` only (§5.3; v0.1.3 "ACC→WGT/INP move"); AT-2 ACC is written by LOAD through `LOAD.IDX` only, `LOAD.2D`/`LOAD.3D` into ACC remain illegal (§5.1; v0.1.2 "f32 gathers into ACC"); AT-3 STATE is written by LOAD through `LOAD.2D`/`LOAD.3D` (§1, §5.1); AT-4 VEC is written by COMM through `RECV` (§1, §5.5); AT-5 the COMM accesses are defined and identified as not implemented in v1 (E6). The queue and scratchpad tables of §1 and §2.2 become summaries of the per-instruction operand domains of §5. **E7 clarified** (AT-6): E7's architectural content is the set of (scratchpad, queue) permissions; the number of physical clients, ports or pairs an implementation instantiates is not an ISA invariant. **Editorial** (AT-9): v1 MMA reads VEC for masks only (no scale operand exists in v1; `MMA.MX` is reserved, §13); the §2.2 table, which a paragraph split in two, is rejoined. **Newly established** (AT-7): `VNEG` operand domain ACC/VEC in place, IEEE 754 negate over the valid region, valid region unchanged; its `P-ready` effect stays open (TS-1). **Recorded as open, not decided**: `VFILL` is encoded-undocumented (AT-7); `row0`/`col0` of `LOAD.2D`/`LOAD.3D`/`STORE.2D` exist and have no specified addressing meaning (AT-8, G-4); the legal qualifier for `LOAD.IDX` into ACC (§4). Implemented RTL behaviour was used as evidence only, never as the basis of a permission. Decision record: `docs/review/E9-decision-record.md`. |
+| E10 | 2026-12-19 | semantic clarification resolving contradiction M-8 (§5.3, §9; new §9.1). No instruction, opcode, field, edge, fault code or encoding change | §9's `VEXP2` cutoff (inputs ≤ −127) and its 2-ulp guarantee could not both hold for BF16 inputs in (−134, −127] (contradiction M-8: the guarantee required a non-zero subnormal, the cutoff exactly 0; E9 stated no precedence). The cutoff is kept, applies to every SFU input ≤ −127, and returns exactly +0; the guarantee does not apply there. `VRCP`, `VLOG2` and `VSIGMOID` have no cutoff. The guarantee applies to SFU inputs in the BF16 input domain, now defined, as \|bf16(y) − ref(x)\| ≤ 2 ulp(ref(x)), with ref(x) the exact value rounded to BF16 to nearest even and the unit defined for normal, subnormal and zero references. These roundings define a measurement and state no rounding of any instruction. No accuracy is stated for other binary32 inputs. Special values of `VEXP2`/`VRCP` are stated (§9.1). `VROWMAX`/`VMAX` propagate NaN, and a `VMAX` tie between +0 and −0 gives +0. A NaN result's sign, payload and quietness are not specified. The fused forms keep the v0.1.0-E9 text: the rounding of the fused subtraction and the values `VEXP2.SUM` adds are deferred. VEC and `VCVT` rounding and the row-sum association beyond E1 remain outside the ISA (numerical-profile requirements). The E9 text is the specification at `6783f6a` and keeps its meaning. Decision record: `docs/isa-s1/closure/E10-final-wording.md`; application record `docs/isa-s1/application/application-record.md`. |
+| E11 | 2026-12-19 | semantic clarification (§5.4; exceptions to §2.1 and the §5.4 `row0` union for this form only). No instruction, opcode, field, fault code, edge or encoding change | Under v0.1.0-E10 and earlier (E8 and E9 included), an `MMA` with no output columns (N = 0) was unspecified: neither explicitly legal nor explicitly illegal. From this revision, an `MMA`, or an `MMA.T` with T_K = T_N, with N = 0 is legal where the same instruction with N ≥ 1 is legal and established, when it meets every requirement of that form, `P-ready`, K ≥ 1 (E6) and token obligations included. For ordering it accesses its operands as the N ≥ 1 form does (`acc` written, or read and written when accumulating), with no physical access implied. It is zero work: no element of `acc` is computed or written, and no operand element need be read. The data, the valid region and the `P-ready` attribute of `acc` are unchanged, with or without accumulation. It completes and orders as any work instruction, and after completion it affects no state, no result and no legally reused resource. It establishes nothing for `MMA.MASKED`, `row0 ≠ 0`, `wide = 1`, M = 0 or partial tiles; other zero extents and T_K ≠ T_N are not addressed. Raised by the RTL owner as K-3. Decision record: `docs/isa-s1/k3-mma-n0-clarification.md` (revision 2, final) and `k3-mma-n0-disposition.md`. |
+| E12 | 2026-12-19 | newly established semantics for an encoded-undocumented instruction (§5.3); prohibition of two destination and extent classes. No opcode, field, edge, fault code or encoding change | Under v0.1.0-E11 and earlier, `VFILL` was encoded-undocumented (E9, AT-7). From this revision, `VFILL dst, imm, rows_valid, cols_valid` is specified for one ACC slot or a 2-D VEC tile with 1 ≤ `rows_valid`, `cols_valid` ≤ the tile shape: it writes the binary32 pattern of `imm` bit for bit into rows `[0, rows_valid)` × columns `[0, cols_valid)`, sets the valid region to that extent, clears `P-ready` of an ACC `dst`, and accesses no DRAM. The reference kernels' three forms are in this domain. `dst` in INP, WGT or STATE, or an extent beyond the tile, is illegal. Row-tile, INT32 and zero-extent forms remain unspecified. An illegal or unspecified `VFILL` is not conformant; its execution is not specified, no hardware fault is mandated, and a checker diagnostic is not a fault code. Decision record: `docs/isa-s1/closure/vfill-final-wording.md`. |
+| E13 | 2026-12-19 | semantic clarification (§8.2 new obligation 5 and tile access classification; §8.4). No instruction, opcode, field, edge, fault code or encoding change | Under v0.1.0-E12 and earlier (E8 and E9 included), whether an unordered write-after-write on a tile by two queues, with no later read, was non-conformant was ambiguous: §8.2 defined conflicts for DRAM only, and its tile obligations covered read-after-write and write-after-read. Evidence classified under those revisions as conditional on this question keeps that classification. From this revision, two writes of one tile by different queues must be ordered by happens-before whether or not the tile is read. An unordered conflict makes the stream non-conformant and leaves the tile's elements, valid region and `P-ready` unspecified; a later ordered write specifies only what it writes and sets, never unwritten elements. For ordering, an instruction writes every tile §5 gives it as a destination and reads every source, by reference: a `LOAD.*` that sets its `dst`'s valid region (even to empty) writes it, and an `MMA` with N = 0 writes `acc` (E11). The classification is distinct from data and metadata effects, makes no form legal (zero-extent forms included) and requires no physical access. Detection is a checker diagnostic, not a fault code, and hardware need not detect it. Raised by the RTL owner as B-1 and C-10. Decision record: `docs/isa-s1/closure/tile-write-ordering-clarification.md`; application record `docs/isa-s1/application/application-record.md`. |
 
 Numbering note: the table is in erratum order, not date order.
 

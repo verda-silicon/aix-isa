@@ -1,0 +1,6861 @@
+{
+ "format": "aix-isa-semantics-source",
+ "source_version": 1,
+ "status": "draft",
+ "specification_revision": "v0.1.0-E13",
+ "description": "Draft compiler-independent semantic metadata of AIX ISA v0.1 instructions (ISA-S1 S1-c, corrective revision against v0.1.0-E9, migrated to v0.1.0-E13). Every fact carries a status. Consumer rules: (1) only an established fact, with its clause basis, may be relied on; unresolved and contradictory facts cite an open item and assert nothing, whatever values they hold; not-applicable means that the attribute does not exist for the operand and asserts nothing else; (2) the absence of a fact, constraint, requirement or fault is never permission and never a statement that nothing applies, in any record, a complete record included; (3) a complete record holds no unresolved or contradictory fact among those recorded; it is not a claim that the instruction is fully specified. element_semantics holds only exact, clause-backed selection or copy rules; numerics holds clause references and never values. Modelling convention (not an ISA statement): data effects (effect, extent) and tile-state effects (valid_region, p_ready) are recorded as separate facts. Not accepted; the consumer-facing schema is not frozen.",
+ "open_items": {
+  "TS-1": {
+   "kind": "unresolved",
+   "title": "When the P-ready attribute of an ACC tile is cleared",
+   "clauses": [
+    "§6.3",
+    "E9"
+   ],
+   "note": "§6.3 states when P-ready is set and that MMA A-from-ACC requires it; no clause states that a later write clears it. The metadata also uses TS-1 for operands that an instruction only reads: no clause states that a read leaves P-ready unchanged."
+  },
+  "TS-2": {
+   "kind": "unresolved",
+   "title": "Valid-region attribute and written extent of instructions without rows_valid / cols_valid fields",
+   "clauses": [
+    "§2.1",
+    "§6.2"
+   ],
+   "note": "Defined by this metadata (S1-c); no E9 record defines it. §2.1 makes elements outside the valid region undefined. The valid region an instruction leaves is stated for VNEG (E9). For MMA with row0 the §5.4 addendum is recorded as a described constraint (XP-1); for LOAD.2D and LOAD.3D it depends on the open meaning of row0 / col0 (G-4)."
+  },
+  "TS-3": {
+   "kind": "unresolved",
+   "title": "Valid region of an MMA result written at row 0",
+   "clauses": [
+    "§5.4",
+    "§6.2"
+   ],
+   "note": "Defined by this metadata (S1-c); no E9 record defines it."
+  },
+  "TS-4": {
+   "kind": "unresolved",
+   "title": "Row / 2-D VEC tile-kind requirements of instructions whose operand text does not name a kind",
+   "clauses": [
+    "§2.2"
+   ],
+   "note": "Defined by this metadata (S1-c); no E9 record defines it. A requirement recorded as kind-2d with status unresolved and this item means that the tile-kind requirement is open; it implies neither kind. An operand whose domain is itself open carries its domain item instead. For a vec operand described in §5.3 as 'per-row', §2.2 says that a 2-D VEC tile holds per-row vectors; it does not say that only a 2-D tile may, so the requirement is kept open (fail closed)."
+  },
+  "OD-1": {
+   "kind": "unresolved",
+   "title": "Operand domain of VGATE acc",
+   "clauses": [
+    "§5.3"
+   ],
+   "note": "Defined by this metadata (S1-c); no E9 record defines it."
+  },
+  "OD-2": {
+   "kind": "unresolved",
+   "title": "Operand domain of VMASK acc",
+   "clauses": [
+    "§5.3"
+   ],
+   "note": "Defined by this metadata (S1-c); no E9 record defines it."
+  },
+  "OD-3": {
+   "kind": "unresolved",
+   "title": "Operand domain of VEXP2.SUM dst",
+   "clauses": [
+    "§5.3"
+   ],
+   "note": "Defined by this metadata (S1-c); no E9 record defines it."
+  },
+  "OD-4": {
+   "kind": "unresolved",
+   "title": "Operand domain of RECV.ANY dst",
+   "clauses": [
+    "§5.5"
+   ],
+   "note": "Defined by this metadata (S1-c); no E9 record defines it."
+  },
+  "Q-1": {
+   "kind": "contradiction",
+   "title": "Legal qualifier for LOAD.IDX into ACC",
+   "clauses": [
+    "§4",
+    "§5.1",
+    "E9"
+   ]
+  },
+  "G-4": {
+   "kind": "unresolved",
+   "title": "Addressing rules: row0 / col0 of LOAD.2D/3D and STORE.2D, the third dimension of LOAD.3D, zero strides in a store, accesses beyond region.shape",
+   "clauses": [
+    "§3",
+    "§5.1",
+    "§5.2",
+    "§8.6.4",
+    "E9"
+   ]
+  },
+  "AT-7": {
+   "kind": "unresolved",
+   "title": "VFILL outside the E12 domain: VEC row tile, INT32 elements, zero extent",
+   "clauses": [
+    "§5.3",
+    "E12"
+   ],
+   "note": "Until v0.1.0-E12: 'VFILL: operand domain, immediate representation, written extent, valid-region and P-ready effects' (§5.3, §12, E9). Narrowed in place by E12 (MQ-3)."
+  },
+  "M-1": {
+   "kind": "contradiction",
+   "title": "STORE.IDX operands: row_bytes (§5.2) against cols_valid (§12)",
+   "clauses": [
+    "§5.2",
+    "§12"
+   ]
+  },
+  "M-2": {
+   "kind": "contradiction",
+   "title": "SEND operands: dst_tref, nbytes_valid (§5.5) against chip, tag (§12)",
+   "clauses": [
+    "§5.5",
+    "§12"
+   ]
+  },
+  "M-3": {
+   "kind": "contradiction",
+   "title": "RECV.ANY writes register r (§5.5); the encoding has no register field (§12)",
+   "clauses": [
+    "§5.5",
+    "§12"
+   ]
+  },
+  "M-4": {
+   "kind": "contradiction",
+   "title": "VMASK band width from vec (§5.3) against the width, q_off, k_off fields (§12)",
+   "clauses": [
+    "§5.3",
+    "§12"
+   ]
+  },
+  "M-5": {
+   "kind": "contradiction",
+   "title": "BAD_OPCODE is used (E6) but absent from the fault table (§10)",
+   "clauses": [
+    "§10",
+    "E6"
+   ]
+  },
+  "M-6": {
+   "kind": "contradiction",
+   "title": "Scales of block-scaled LOAD.IDX: in the row (§6.1) against the scale grid (§4, Appendix A, E6)",
+   "clauses": [
+    "§4",
+    "§6.1",
+    "E6",
+    "Appendix A"
+   ]
+  },
+  "M-7": {
+   "kind": "contradiction",
+   "title": "VTOPK src is ACC (§5.3) while router scores are described as VEC row tiles (§2.2)",
+   "clauses": [
+    "§2.2",
+    "§5.3"
+   ],
+   "note": "Listed among the prose / encoding mismatches of the E9 decision record (docs/review/E9-decision-record.md)."
+  },
+  "OQ-1": {
+   "kind": "contradiction",
+   "title": "SETBASE immediate: imm64 (§5.7) against s32 imm (§12) and 32-bit registers (§5, §7)",
+   "clauses": [
+    "§5",
+    "§5.7",
+    "§7",
+    "§12"
+   ],
+   "note": "Raised by the S1-c review (RVF-7)."
+  },
+  "OQ-2": {
+   "kind": "unresolved",
+   "title": "VCVT with the in-place qualifier and dst different from src",
+   "clauses": [
+    "§5.3",
+    "§6.3"
+   ],
+   "note": "§5.3 describes the form with dst = src and q = bf16.inplace; it does not state that the other combination is illegal. Raised by the S1-c review (RVF-23)."
+  },
+  "OQ-3": {
+   "kind": "unresolved",
+   "title": "LOOP: register form with step = 0; static form with n = 0",
+   "clauses": [
+    "§5.7",
+    "§7"
+   ],
+   "note": "§5.7 gives the register form as the ceiling of R[r] / step; §7 states zero iterations for a count register of 0 only. Raised by the S1-c review (RVF-35)."
+  },
+  "OQ-4": {
+   "kind": "unresolved",
+   "title": "Read extent of source operands: which elements an instruction reads",
+   "clauses": [
+    "§2.1",
+    "§6.2",
+    "§8.4"
+   ],
+   "note": "§2.1 states that elements outside the valid region are undefined after the instruction; it does not state which elements an instruction reads. Raised by the S1-c review (RVF-34)."
+  },
+  "OQ-5": {
+   "kind": "unresolved",
+   "title": "MMA.MASKED with row0",
+   "clauses": [
+    "§5.4"
+   ],
+   "note": "§5.4 gives MMA.MASKED a row0 operand and the semantics 'As MMA'; the row0 addendum names MMA only. Raised by the S1-c review (RVF-6)."
+  },
+  "XP-1": {
+   "kind": "unresolved",
+   "title": "Not expressible: MMA row0 ∈ {0, T_M, …} (a multiple of a device parameter)",
+   "clauses": [
+    "§5.4"
+   ],
+   "note": "The bounded predicates compare a field with a constant, and multiple-of takes an integer. The addendum is recorded as a described constraint; the row0 cases fail closed. For S1-D11."
+  },
+  "OQ-6": {
+   "kind": "unresolved",
+   "title": "Valid region of an operand that an instruction only reads",
+   "clauses": [
+    "§2.1"
+   ],
+   "note": "§2.1 states that elements outside the valid region are undefined after the instruction; no clause states that a read leaves the operand's valid region unchanged. Raised by the correction review (CRV-2)."
+  },
+  "XP-2": {
+   "kind": "unresolved",
+   "title": "Not expressible: VCVT row0 into a taller STATE / ACC tile (a destination shape relative to T_M)",
+   "clauses": [
+    "§5.3"
+   ],
+   "note": "The atoms cannot compare a destination tile shape with T_M. The rule is recorded as the described constraint row0-taller-destination; the row0 extent case fails closed. Raised by the correction review (CRV-7). For S1-D11."
+  }
+ },
+ "general_rules": [
+  {
+   "id": "GR-1",
+   "statement": "Elements outside the valid region are undefined after the instruction. An MMA with no output columns writes no element and leaves them unchanged (§5.4, E11).",
+   "status": "established",
+   "basis": [
+    "§2.1",
+    "E11"
+   ]
+  },
+  {
+   "id": "GR-2",
+   "statement": "A VEC slot is a 2-D tile [T_M, T_V] or a row tile [1, T_VR]; the kind is fixed per slot by the device descriptor.",
+   "status": "established",
+   "basis": [
+    "§2.2"
+   ]
+  },
+  {
+   "id": "GR-3",
+   "statement": "A wide operand (wide = 1) is ACC slots i .. i+3 treated as one [T_M, 4*T_N] tile; only MMA, VSCALE_ACC and STORE.2D accept wide.",
+   "status": "established",
+   "basis": [
+    "§2.2",
+    "§6.5"
+   ]
+  },
+  {
+   "id": "GR-4",
+   "statement": "VCVT in place writes the BF16 rounding into the low 16 bits of the same ACC storage, marks the tile P-ready and destroys its FP32 values; the tile remains an FP32 tile for every other consumer.",
+   "status": "established",
+   "basis": [
+    "§6.3"
+   ]
+  },
+  {
+   "id": "GR-5",
+   "statement": "An MMA reading its A operand from ACC requires the tile to be P-ready and reads the BF16 payload; otherwise ACC_NOT_CONVERTED (simulator only).",
+   "status": "established",
+   "basis": [
+    "§6.3",
+    "§10"
+   ]
+  },
+  {
+   "id": "GR-7",
+   "statement": "Operand domains are architectural (scratchpad, queue) permissions; the physical clients and ports of an implementation are not part of them.",
+   "status": "established",
+   "basis": [
+    "E7",
+    "E9"
+   ]
+  },
+  {
+   "id": "GR-8",
+   "statement": "Ordering, completion and DRAM visibility are defined by §8.6 and are not represented as per-instruction data.",
+   "status": "established",
+   "basis": [
+    "§8.6"
+   ]
+  },
+  {
+   "id": "GR-9",
+   "status": "established",
+   "basis": [
+    "§8.2",
+    "E13"
+   ],
+   "statement": "Two writes of the same tile by different queues must be ordered by happens-before (§8.2 obligation 5). After an unordered conflict the tile's elements, valid region and P-ready are unspecified, and a later ordered write specifies only what it writes and sets. Not represented per instruction (GR-8)."
+  },
+  {
+   "id": "GR-10",
+   "status": "established",
+   "basis": [
+    "§8.2",
+    "E13"
+   ],
+   "statement": "For ordering (§8.2 obligations 1, 2 and 5, and §8.4) an instruction writes a tile that §5 gives it as a destination operand and reads a tile that §5 gives it as a source operand, by reference, whether or not any element is accessed: a LOAD.* whose execution sets the valid region of dst writes dst; an MMA with no output columns writes acc; an in-place operand is read and written. This classification is distinct from data effects and tile-state effects, and makes no form legal."
+  }
+ ],
+ "fault_classes": {
+  "TOKEN_LEAK": {
+   "status": "established",
+   "basis": [
+    "§8.3",
+    "§10"
+   ],
+   "class": "termination"
+  },
+  "TOKEN_TIMEOUT": {
+   "status": "established",
+   "basis": [
+    "§8.3",
+    "§10"
+   ],
+   "class": "termination"
+  },
+  "UNTOKENED_READ": {
+   "status": "established",
+   "basis": [
+    "§8.4",
+    "§10"
+   ],
+   "class": "simulator-only"
+  },
+  "UNTOKENED_WRITE": {
+   "status": "established",
+   "basis": [
+    "§8.4",
+    "§10"
+   ],
+   "class": "simulator-only"
+  },
+  "VALID_MISMATCH": {
+   "status": "established",
+   "basis": [
+    "§8.4",
+    "§10"
+   ],
+   "class": "simulator-only"
+  },
+  "ACC_NOT_CONVERTED": {
+   "status": "established",
+   "basis": [
+    "§6.3",
+    "§10"
+   ],
+   "class": "simulator-only"
+  },
+  "IDX_RANGE": {
+   "status": "established",
+   "basis": [
+    "§6.1",
+    "§10"
+   ],
+   "class": "execution"
+  },
+  "IDX_SHORT": {
+   "status": "established",
+   "basis": [
+    "§6.1",
+    "§10"
+   ],
+   "class": "execution"
+  },
+  "PAGE_FAULT": {
+   "status": "established",
+   "basis": [
+    "§3",
+    "§10"
+   ],
+   "class": "execution"
+  },
+  "BAD_EDGE": {
+   "status": "established",
+   "basis": [
+    "§8.1",
+    "§10"
+   ],
+   "class": "decode"
+  },
+  "BAD_QUALIFIER": {
+   "status": "established",
+   "basis": [
+    "§10"
+   ],
+   "class": "decode"
+  },
+  "BAD_SHAPE": {
+   "status": "established",
+   "basis": [
+    "§10"
+   ],
+   "class": "decode"
+  },
+  "BAD_OPCODE": {
+   "status": "contradictory",
+   "open": [
+    "M-5"
+   ],
+   "class": null
+  }
+ },
+ "qualifier_destinations": {
+  "load": {
+   "bf16": {
+    "status": "established",
+    "basis": [
+     "§4"
+    ],
+    "scratchpads": [
+     "INP",
+     "WGT"
+    ]
+   },
+   "f32": {
+    "status": "established",
+    "basis": [
+     "§4"
+    ],
+    "scratchpads": [
+     "INP",
+     "WGT",
+     "VEC",
+     "STATE"
+    ]
+   },
+   "i32": {
+    "status": "established",
+    "basis": [
+     "§4"
+    ],
+    "scratchpads": [
+     "VEC"
+    ]
+   },
+   "f8.t": {
+    "status": "established",
+    "basis": [
+     "§4"
+    ],
+    "scratchpads": [
+     "INP",
+     "WGT"
+    ]
+   },
+   "f8.b32": {
+    "status": "established",
+    "basis": [
+     "§4"
+    ],
+    "scratchpads": [
+     "WGT"
+    ]
+   },
+   "f4.b32": {
+    "status": "established",
+    "basis": [
+     "§4"
+    ],
+    "scratchpads": [
+     "WGT"
+    ]
+   },
+   "f4.r16": {
+    "status": "established",
+    "basis": [
+     "§4"
+    ],
+    "scratchpads": [
+     "WGT"
+    ]
+   }
+  },
+  "load_idx_into_acc": {
+   "status": "contradictory",
+   "open": [
+    "Q-1"
+   ]
+  },
+  "store": {
+   "status": "established",
+   "basis": [
+    "§4"
+   ],
+   "dtypes": [
+    "bf16",
+    "f32",
+    "i32",
+    "f4.r16"
+   ]
+  }
+ },
+ "instructions": {
+  "PUSH": {
+   "class": "sync",
+   "completeness": "complete",
+   "v1": "no-statement",
+   "basis": [
+    "§5.6",
+    "§8.1",
+    "§8.6"
+   ],
+   "operands": [],
+   "dram": {
+    "class": "none",
+    "status": "established",
+    "basis": [
+     "§3",
+     "§8.6.4"
+    ]
+   },
+   "registers": [],
+   "constraints": [
+    {
+     "id": "edge-legal",
+     "kind": "edge-legal",
+     "fault": "BAD_EDGE",
+     "status": "established",
+     "basis": [
+      "§8.1",
+      "§10"
+     ]
+    }
+   ],
+   "faults": [
+    "BAD_EDGE"
+   ],
+   "open": []
+  },
+  "POP": {
+   "class": "sync",
+   "completeness": "complete",
+   "v1": "no-statement",
+   "basis": [
+    "§5.6",
+    "§8.1",
+    "§8.6"
+   ],
+   "operands": [],
+   "dram": {
+    "class": "none",
+    "status": "established",
+    "basis": [
+     "§3",
+     "§8.6.4"
+    ]
+   },
+   "registers": [],
+   "constraints": [
+    {
+     "id": "edge-legal",
+     "kind": "edge-legal",
+     "fault": "BAD_EDGE",
+     "status": "established",
+     "basis": [
+      "§8.1",
+      "§10"
+     ]
+    }
+   ],
+   "faults": [
+    "BAD_EDGE"
+   ],
+   "open": []
+  },
+  "LOAD.2D": {
+   "class": "dma-load",
+   "completeness": "partial",
+   "v1": "no-statement",
+   "basis": [
+    "§5.1",
+    "§6.2"
+   ],
+   "operands": [
+    {
+     "name": "dst",
+     "field": "dst",
+     "kind": "tile",
+     "role": "destination",
+     "domain": {
+      "status": "established",
+      "basis": [
+       "§5.1"
+      ],
+      "scratchpads": [
+       "INP",
+       "WGT",
+       "VEC",
+       "STATE"
+      ]
+     },
+     "effect": {
+      "status": "established",
+      "basis": [
+       "§5.1"
+      ],
+      "default": "write"
+     },
+     "extent": {
+      "status": "unresolved",
+      "open": [
+       "G-4"
+      ]
+     },
+     "slots": {
+      "status": "established",
+      "basis": [
+       "§2.1"
+      ],
+      "default": 1
+     },
+     "requires": [
+      {
+       "attribute": "kind-2d",
+       "when": [
+        {
+         "operand": "dst",
+         "in": [
+          "VEC"
+         ]
+        }
+       ],
+       "fault": null,
+       "status": "unresolved",
+       "open": [
+        "TS-4"
+       ]
+      }
+     ],
+     "state": {
+      "valid_region": {
+       "status": "unresolved",
+       "open": [
+        "G-4"
+       ]
+      },
+      "p_ready": {
+       "status": "not-applicable"
+      }
+     }
+    }
+   ],
+   "dram": {
+    "class": "read",
+    "region_field": "region",
+    "footprint": "static",
+    "bytes": {
+     "status": "unresolved",
+     "open": [
+      "G-4"
+     ]
+    },
+    "scales": {
+     "status": "established",
+     "basis": [
+      "§4",
+      "Appendix A",
+      "§8.6.4"
+     ],
+     "default": "per-qualifier"
+    },
+    "status": "established",
+    "basis": [
+     "§5.1",
+     "§8.6.4"
+    ]
+   },
+   "registers": [],
+   "constraints": [
+    {
+     "id": "qualifier-destination",
+     "kind": "qualifier-destination",
+     "table": "load",
+     "operand": "dst",
+     "fault": "BAD_QUALIFIER",
+     "status": "established",
+     "basis": [
+      "§4",
+      "§10"
+     ]
+    }
+   ],
+   "faults": [
+    "PAGE_FAULT",
+    "BAD_QUALIFIER"
+   ],
+   "open": [
+    "G-4",
+    "TS-4"
+   ],
+   "numerics": {
+    "basis": [
+     "§4",
+     "§9"
+    ],
+    "note": "Conversion on load (dequantization) is given by §4 and §9 and is not represented as data."
+   }
+  },
+  "LOAD.3D": {
+   "class": "dma-load",
+   "completeness": "partial",
+   "v1": "no-statement",
+   "basis": [
+    "§5.1",
+    "§6.2",
+    "§8.6.4"
+   ],
+   "operands": [
+    {
+     "name": "dst",
+     "field": "dst",
+     "kind": "tile",
+     "role": "destination",
+     "domain": {
+      "status": "established",
+      "basis": [
+       "§5.1"
+      ],
+      "scratchpads": [
+       "INP",
+       "WGT",
+       "VEC",
+       "STATE"
+      ]
+     },
+     "effect": {
+      "status": "established",
+      "basis": [
+       "§5.1"
+      ],
+      "default": "write"
+     },
+     "extent": {
+      "status": "unresolved",
+      "open": [
+       "G-4"
+      ]
+     },
+     "slots": {
+      "status": "established",
+      "basis": [
+       "§2.1"
+      ],
+      "default": 1
+     },
+     "requires": [
+      {
+       "attribute": "kind-2d",
+       "when": [
+        {
+         "operand": "dst",
+         "in": [
+          "VEC"
+         ]
+        }
+       ],
+       "fault": null,
+       "status": "unresolved",
+       "open": [
+        "TS-4"
+       ]
+      }
+     ],
+     "state": {
+      "valid_region": {
+       "status": "unresolved",
+       "open": [
+        "G-4"
+       ]
+      },
+      "p_ready": {
+       "status": "not-applicable"
+      }
+     }
+    }
+   ],
+   "dram": {
+    "class": "read",
+    "region_field": "region",
+    "footprint": "static",
+    "bytes": {
+     "status": "unresolved",
+     "open": [
+      "G-4"
+     ],
+     "note": "the use of the third dimension is not specified (§5.1, §8.6.4)"
+    },
+    "scales": {
+     "status": "established",
+     "basis": [
+      "§4",
+      "Appendix A",
+      "§8.6.4"
+     ],
+     "default": "per-qualifier"
+    },
+    "status": "established",
+    "basis": [
+     "§5.1",
+     "§8.6.4"
+    ]
+   },
+   "registers": [],
+   "constraints": [
+    {
+     "id": "qualifier-destination",
+     "kind": "qualifier-destination",
+     "table": "load",
+     "operand": "dst",
+     "fault": "BAD_QUALIFIER",
+     "status": "established",
+     "basis": [
+      "§4",
+      "§10"
+     ]
+    }
+   ],
+   "faults": [
+    "PAGE_FAULT",
+    "BAD_QUALIFIER"
+   ],
+   "open": [
+    "G-4",
+    "TS-4"
+   ],
+   "numerics": {
+    "basis": [
+     "§4",
+     "§9"
+    ],
+    "note": "Conversion on load (dequantization) is given by §4 and §9 and is not represented as data."
+   }
+  },
+  "LOAD.IDX": {
+   "class": "dma-load",
+   "completeness": "contradictory",
+   "v1": "no-statement",
+   "basis": [
+    "§5.1",
+    "§6.1"
+   ],
+   "operands": [
+    {
+     "name": "dst",
+     "field": "dst",
+     "kind": "tile",
+     "role": "destination",
+     "domain": {
+      "status": "established",
+      "basis": [
+       "§5.1",
+       "E9"
+      ],
+      "scratchpads": [
+       "INP",
+       "WGT",
+       "ACC",
+       "VEC"
+      ]
+     },
+     "effect": {
+      "status": "established",
+      "basis": [
+       "§5.1",
+       "§6.1"
+      ],
+      "default": "write"
+     },
+     "extent": {
+      "status": "established",
+      "basis": [
+       "§6.1"
+      ],
+      "default": "index-rows"
+     },
+     "slots": {
+      "status": "established",
+      "basis": [
+       "§2.1"
+      ],
+      "default": 1
+     },
+     "requires": [
+      {
+       "attribute": "kind-2d",
+       "when": [
+        {
+         "operand": "dst",
+         "in": [
+          "VEC"
+         ]
+        }
+       ],
+       "fault": null,
+       "status": "unresolved",
+       "open": [
+        "TS-4"
+       ]
+      }
+     ],
+     "state": {
+      "valid_region": {
+       "status": "unresolved",
+       "open": [
+        "TS-2"
+       ]
+      },
+      "p_ready": {
+       "status": "unresolved",
+       "open": [
+        "TS-1"
+       ],
+       "applies_when": [
+        {
+         "operand_in": [
+          "ACC"
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "idx",
+     "field": "idx",
+     "kind": "tile",
+     "role": "index",
+     "domain": {
+      "status": "established",
+      "basis": [
+       "§5.1"
+      ],
+      "scratchpads": [
+       "VEC"
+      ]
+     },
+     "effect": {
+      "status": "established",
+      "basis": [
+       "§5.1",
+       "§6.1"
+      ],
+      "default": "read"
+     },
+     "extent": {
+      "status": "established",
+      "basis": [
+       "§6.1"
+      ],
+      "default": "index-entries"
+     },
+     "slots": {
+      "status": "established",
+      "basis": [
+       "§2.1"
+      ],
+      "default": 1
+     },
+     "requires": [
+      {
+       "attribute": "kind-row",
+       "fault": null,
+       "status": "established",
+       "basis": [
+        "§2.2",
+        "§5.1"
+       ]
+      },
+      {
+       "attribute": "valid-entries-at-least",
+       "field": "nrows",
+       "fault": "IDX_SHORT",
+       "status": "established",
+       "basis": [
+        "§6.1",
+        "§8.4"
+       ]
+      }
+     ],
+     "state": {
+      "valid_region": {
+       "status": "unresolved",
+       "open": [
+        "OQ-6"
+       ]
+      },
+      "p_ready": {
+       "status": "not-applicable"
+      }
+     }
+    }
+   ],
+   "dram": {
+    "class": "read",
+    "region_field": "region",
+    "footprint": "index-dependent",
+    "index_operand": "idx",
+    "bytes": {
+     "status": "established",
+     "basis": [
+      "§6.1",
+      "§8.6.4"
+     ],
+     "default": "index-rows"
+    },
+    "scales": {
+     "status": "established",
+     "basis": [
+      "§4",
+      "§6.1",
+      "Appendix A"
+     ],
+     "default": "per-qualifier",
+     "cases": [
+      {
+       "when": [
+        {
+         "field": "region.dtype",
+         "eq": "f8.b32"
+        }
+       ],
+       "status": "contradictory",
+       "open": [
+        "M-6"
+       ]
+      },
+      {
+       "when": [
+        {
+         "field": "region.dtype",
+         "eq": "f4.b32"
+        }
+       ],
+       "status": "contradictory",
+       "open": [
+        "M-6"
+       ]
+      }
+     ]
+    },
+    "status": "established",
+    "basis": [
+     "§6.1",
+     "§8.6.4"
+    ]
+   },
+   "registers": [],
+   "constraints": [
+    {
+     "id": "row-bytes-64",
+     "kind": "multiple-of",
+     "field": "row_bytes",
+     "value": 64,
+     "fault": null,
+     "status": "established",
+     "basis": [
+      "§6.1"
+     ]
+    },
+    {
+     "id": "nrows-le-tm",
+     "kind": "le-device",
+     "field": "nrows",
+     "param": "T_M",
+     "fault": null,
+     "status": "established",
+     "basis": [
+      "§6.1"
+     ]
+    },
+    {
+     "id": "row-bytes-fit",
+     "kind": "described",
+     "checkable": false,
+     "statement": "row_bytes is at most the destination tile row in bytes after conversion",
+     "fault": null,
+     "status": "established",
+     "basis": [
+      "§6.1"
+     ]
+    },
+    {
+     "id": "index-range",
+     "kind": "index-in-range",
+     "operand": "idx",
+     "skip_value": -1,
+     "bound": "region.shape[0]",
+     "fault": "IDX_RANGE",
+     "status": "established",
+     "basis": [
+      "§6.1"
+     ]
+    },
+    {
+     "id": "qualifier-destination",
+     "kind": "qualifier-destination",
+     "table": "load",
+     "operand": "dst",
+     "fault": "BAD_QUALIFIER",
+     "status": "established",
+     "basis": [
+      "§4",
+      "§10"
+     ],
+     "cases": [
+      {
+       "when": [
+        {
+         "operand": "dst",
+         "in": [
+          "ACC"
+         ]
+        }
+       ],
+       "status": "contradictory",
+       "open": [
+        "Q-1"
+       ]
+      }
+     ]
+    }
+   ],
+   "faults": [
+    "IDX_RANGE",
+    "IDX_SHORT",
+    "PAGE_FAULT",
+    "BAD_QUALIFIER"
+   ],
+   "open": [
+    "Q-1",
+    "TS-1",
+    "TS-2",
+    "M-6",
+    "TS-4",
+    "OQ-6"
+   ],
+   "numerics": {
+    "basis": [
+     "§4",
+     "§9"
+    ],
+    "note": "Conversion on load (dequantization) is given by §4 and §9 and is not represented as data."
+   }
+  },
+  "STORE.2D": {
+   "class": "dma-store",
+   "completeness": "partial",
+   "v1": "no-statement",
+   "basis": [
+    "§5.2",
+    "§6.5"
+   ],
+   "operands": [
+    {
+     "name": "src",
+     "field": "src",
+     "kind": "tile",
+     "role": "source",
+     "domain": {
+      "status": "established",
+      "basis": [
+       "§5.2"
+      ],
+      "scratchpads": [
+       "ACC",
+       "VEC"
+      ],
+      "cases": [
+       {
+        "when": [
+         {
+          "field": "wide",
+          "eq": true
+         }
+        ],
+        "scratchpads": [
+         "ACC"
+        ],
+        "basis": [
+         "§6.5"
+        ],
+        "status": "established"
+       }
+      ]
+     },
+     "effect": {
+      "status": "established",
+      "basis": [
+       "§5.2"
+      ],
+      "default": "read"
+     },
+     "extent": {
+      "status": "unresolved",
+      "open": [
+       "G-4"
+      ]
+     },
+     "slots": {
+      "status": "established",
+      "basis": [
+       "§6.5"
+      ],
+      "default": 1,
+      "cases": [
+       {
+        "when": [
+         {
+          "field": "wide",
+          "eq": true
+         }
+        ],
+        "slots": 4,
+        "status": "established",
+        "basis": [
+         "§6.5"
+        ]
+       }
+      ]
+     },
+     "requires": [
+      {
+       "attribute": "kind-2d",
+       "when": [
+        {
+         "operand": "src",
+         "in": [
+          "VEC"
+         ]
+        }
+       ],
+       "fault": null,
+       "status": "unresolved",
+       "open": [
+        "TS-4"
+       ]
+      }
+     ],
+     "state": {
+      "valid_region": {
+       "status": "unresolved",
+       "open": [
+        "OQ-6"
+       ]
+      },
+      "p_ready": {
+       "status": "unresolved",
+       "open": [
+        "TS-1"
+       ],
+       "applies_when": [
+        {
+         "operand_in": [
+          "ACC"
+         ]
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "dram": {
+    "class": "write",
+    "region_field": "region",
+    "footprint": "static",
+    "bytes": {
+     "status": "unresolved",
+     "open": [
+      "G-4"
+     ]
+    },
+    "scales": {
+     "status": "established",
+     "basis": [
+      "§4",
+      "Appendix A",
+      "§8.6.4"
+     ],
+     "default": "per-qualifier"
+    },
+    "status": "established",
+    "basis": [
+     "§5.2",
+     "§8.6.4"
+    ]
+   },
+   "registers": [],
+   "constraints": [
+    {
+     "id": "qualifier-store",
+     "kind": "qualifier-store",
+     "table": "store",
+     "fault": "BAD_QUALIFIER",
+     "status": "established",
+     "basis": [
+      "§4",
+      "§10"
+     ]
+    }
+   ],
+   "faults": [
+    "PAGE_FAULT",
+    "BAD_QUALIFIER"
+   ],
+   "open": [
+    "G-4",
+    "TS-1",
+    "TS-4",
+    "OQ-6"
+   ],
+   "numerics": {
+    "basis": [
+     "§4"
+    ],
+    "note": "The store qualifiers and the f4.r16 quantization on store are given by §4; nothing more is represented as data."
+   }
+  },
+  "STORE.IDX": {
+   "class": "dma-store",
+   "completeness": "contradictory",
+   "v1": "no-statement",
+   "basis": [
+    "§5.2"
+   ],
+   "operands": [
+    {
+     "name": "src",
+     "field": "src",
+     "kind": "tile",
+     "role": "source",
+     "domain": {
+      "status": "established",
+      "basis": [
+       "§5.2"
+      ],
+      "scratchpads": [
+       "ACC",
+       "VEC"
+      ]
+     },
+     "effect": {
+      "status": "established",
+      "basis": [
+       "§5.2"
+      ],
+      "default": "read"
+     },
+     "extent": {
+      "status": "contradictory",
+      "open": [
+       "M-1"
+      ]
+     },
+     "slots": {
+      "status": "established",
+      "basis": [
+       "§2.1"
+      ],
+      "default": 1
+     },
+     "requires": [
+      {
+       "attribute": "kind-2d",
+       "when": [
+        {
+         "operand": "src",
+         "in": [
+          "VEC"
+         ]
+        }
+       ],
+       "fault": null,
+       "status": "unresolved",
+       "open": [
+        "TS-4"
+       ]
+      }
+     ],
+     "state": {
+      "valid_region": {
+       "status": "unresolved",
+       "open": [
+        "OQ-6"
+       ]
+      },
+      "p_ready": {
+       "status": "unresolved",
+       "open": [
+        "TS-1"
+       ],
+       "applies_when": [
+        {
+         "operand_in": [
+          "ACC"
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "idx",
+     "field": "idx",
+     "kind": "tile",
+     "role": "index",
+     "domain": {
+      "status": "established",
+      "basis": [
+       "§5.2"
+      ],
+      "scratchpads": [
+       "VEC"
+      ]
+     },
+     "effect": {
+      "status": "established",
+      "basis": [
+       "§5.2"
+      ],
+      "default": "read"
+     },
+     "extent": {
+      "status": "established",
+      "basis": [
+       "§5.2",
+       "§6.1"
+      ],
+      "default": "index-entries"
+     },
+     "slots": {
+      "status": "established",
+      "basis": [
+       "§2.1"
+      ],
+      "default": 1
+     },
+     "requires": [
+      {
+       "attribute": "kind-row",
+       "fault": null,
+       "status": "established",
+       "basis": [
+        "§2.2",
+        "§5.1",
+        "§5.2"
+       ]
+      },
+      {
+       "attribute": "valid-entries-at-least",
+       "field": "nrows",
+       "fault": "IDX_SHORT",
+       "status": "established",
+       "basis": [
+        "§5.2",
+        "§8.4"
+       ]
+      }
+     ],
+     "state": {
+      "valid_region": {
+       "status": "unresolved",
+       "open": [
+        "OQ-6"
+       ]
+      },
+      "p_ready": {
+       "status": "not-applicable"
+      }
+     }
+    }
+   ],
+   "dram": {
+    "class": "write",
+    "region_field": "region",
+    "footprint": "index-dependent",
+    "index_operand": "idx",
+    "bytes": {
+     "status": "contradictory",
+     "open": [
+      "M-1"
+     ]
+    },
+    "scales": {
+     "status": "established",
+     "basis": [
+      "§4"
+     ],
+     "default": "per-qualifier"
+    },
+    "status": "established",
+    "basis": [
+     "§5.2",
+     "§8.6.4"
+    ]
+   },
+   "registers": [],
+   "constraints": [
+    {
+     "id": "duplicate-indices",
+     "kind": "described",
+     "checkable": false,
+     "statement": "No ordering among rows; duplicate indices are undefined",
+     "fault": null,
+     "status": "established",
+     "basis": [
+      "§5.2"
+     ]
+    },
+    {
+     "id": "index-range",
+     "kind": "index-in-range",
+     "operand": "idx",
+     "skip_value": -1,
+     "bound": "region.shape[0]",
+     "fault": "IDX_RANGE",
+     "status": "established",
+     "basis": [
+      "§5.2",
+      "§6.1"
+     ]
+    },
+    {
+     "id": "qualifier-store",
+     "kind": "qualifier-store",
+     "table": "store",
+     "fault": "BAD_QUALIFIER",
+     "status": "established",
+     "basis": [
+      "§4",
+      "§10"
+     ]
+    }
+   ],
+   "faults": [
+    "IDX_RANGE",
+    "IDX_SHORT",
+    "PAGE_FAULT",
+    "BAD_QUALIFIER"
+   ],
+   "open": [
+    "M-1",
+    "TS-1",
+    "TS-4",
+    "OQ-6"
+   ],
+   "numerics": {
+    "basis": [
+     "§4"
+    ],
+    "note": "The store qualifiers and the f4.r16 quantization on store are given by §4; nothing more is represented as data."
+   }
+  },
+  "MMA": {
+   "class": "matrix",
+   "completeness": "partial",
+   "v1": "no-statement",
+   "basis": [
+    "§5.4",
+    "§6.3",
+    "§6.5"
+   ],
+   "operands": [
+    {
+     "name": "acc",
+     "field": "acc",
+     "kind": "tile",
+     "role": "accumulator",
+     "domain": {
+      "status": "established",
+      "basis": [
+       "§5.4"
+      ],
+      "scratchpads": [
+       "ACC",
+       "STATE"
+      ],
+      "cases": [
+       {
+        "when": [
+         {
+          "field": "wide",
+          "eq": true
+         }
+        ],
+        "scratchpads": [
+         "ACC"
+        ],
+        "basis": [
+         "§6.5"
+        ],
+        "status": "established"
+       }
+      ]
+     },
+     "effect": {
+      "status": "established",
+      "basis": [
+       "§5.4"
+      ],
+      "default": "write",
+      "cases": [
+       {
+        "when": [
+         {
+          "field": "accumulate",
+          "eq": true
+         }
+        ],
+        "effect": "read-write",
+        "status": "established",
+        "basis": [
+         "§5.4"
+        ]
+       }
+      ]
+     },
+     "extent": {
+      "status": "unresolved",
+      "open": [
+       "TS-3"
+      ],
+      "cases": [
+       {
+        "when": [
+         {
+          "field": "row0",
+          "ne": 0
+         }
+        ],
+        "status": "unresolved",
+        "open": [
+         "XP-1"
+        ]
+       }
+      ],
+      "note": "When N = 0 (constraint n-zero-zero-work) no element is written (E11)."
+     },
+     "slots": {
+      "status": "established",
+      "basis": [
+       "§6.5"
+      ],
+      "default": 1,
+      "cases": [
+       {
+        "when": [
+         {
+          "field": "wide",
+          "eq": true
+         }
+        ],
+        "slots": 4,
+        "status": "established",
+        "basis": [
+         "§6.5"
+        ]
+       }
+      ]
+     },
+     "requires": [],
+     "state": {
+      "valid_region": {
+       "status": "unresolved",
+       "open": [
+        "TS-3"
+       ],
+       "cases": [
+        {
+         "when": [
+          {
+           "field": "row0",
+           "ne": 0
+          }
+         ],
+         "status": "unresolved",
+         "open": [
+          "XP-1"
+         ]
+        }
+       ],
+       "note": "When N = 0 (constraint n-zero-zero-work) the valid region is unchanged (E11). N is runtime-derived and is not a predicate (SC-10)."
+      },
+      "p_ready": {
+       "status": "unresolved",
+       "open": [
+        "TS-1"
+       ],
+       "applies_when": [
+        {
+         "operand_in": [
+          "ACC"
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "a",
+     "field": "a",
+     "kind": "tile",
+     "role": "A operand",
+     "domain": {
+      "status": "established",
+      "basis": [
+       "§5.4",
+       "§6.3"
+      ],
+      "scratchpads": [
+       "INP",
+       "ACC"
+      ]
+     },
+     "effect": {
+      "status": "established",
+      "basis": [
+       "§5.4"
+      ],
+      "default": "read"
+     },
+     "extent": {
+      "status": "unresolved",
+      "open": [
+       "OQ-4"
+      ]
+     },
+     "slots": {
+      "status": "established",
+      "basis": [
+       "§2.1"
+      ],
+      "default": 1
+     },
+     "requires": [
+      {
+       "attribute": "p-ready",
+       "when": [
+        {
+         "operand": "a",
+         "in": [
+          "ACC"
+         ]
+        }
+       ],
+       "fault": "ACC_NOT_CONVERTED",
+       "status": "established",
+       "basis": [
+        "§6.3"
+       ]
+      }
+     ],
+     "state": {
+      "valid_region": {
+       "status": "unresolved",
+       "open": [
+        "OQ-6"
+       ]
+      },
+      "p_ready": {
+       "status": "unresolved",
+       "open": [
+        "TS-1"
+       ],
+       "applies_when": [
+        {
+         "operand_in": [
+          "ACC"
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "b",
+     "field": "b",
+     "kind": "tile",
+     "role": "B operand",
+     "domain": {
+      "status": "established",
+      "basis": [
+       "§5.4"
+      ],
+      "scratchpads": [
+       "WGT"
+      ]
+     },
+     "effect": {
+      "status": "established",
+      "basis": [
+       "§5.4"
+      ],
+      "default": "read"
+     },
+     "extent": {
+      "status": "unresolved",
+      "open": [
+       "OQ-4"
+      ]
+     },
+     "slots": {
+      "status": "established",
+      "basis": [
+       "§2.1"
+      ],
+      "default": 1
+     },
+     "requires": [],
+     "state": {
+      "valid_region": {
+       "status": "unresolved",
+       "open": [
+        "OQ-6"
+       ]
+      },
+      "p_ready": {
+       "status": "not-applicable"
+      }
+     }
+    }
+   ],
+   "dram": {
+    "class": "none",
+    "status": "established",
+    "basis": [
+     "§3",
+     "§8.6.4"
+    ]
+   },
+   "registers": [],
+   "constraints": [
+    {
+     "id": "k-nonzero",
+     "kind": "operand-extent",
+     "quantity": "K",
+     "relation": "ge",
+     "value": 1,
+     "fault": "BAD_SHAPE",
+     "status": "established",
+     "basis": [
+      "E6"
+     ]
+    },
+    {
+     "id": "k-max-fixed48",
+     "kind": "operand-extent",
+     "quantity": "K",
+     "relation": "le",
+     "value": 128,
+     "when": [
+      {
+       "device": "acc_mode",
+       "eq": "fixed48"
+      }
+     ],
+     "fault": "BAD_SHAPE",
+     "status": "established",
+     "basis": [
+      "E5",
+      "E6"
+     ]
+    },
+    {
+     "id": "valid-bounds-match",
+     "kind": "described",
+     "checkable": false,
+     "statement": "A consumer MMA uses the valid bounds of the producing load",
+     "fault": "VALID_MISMATCH",
+     "status": "established",
+     "basis": [
+      "§6.2",
+      "§8.4"
+     ]
+    },
+    {
+     "id": "row0-addendum",
+     "kind": "described",
+     "checkable": false,
+     "statement": "MMA acc, a, b, accumulate, row0: acc ∈ STATE or ACC with row0 ∈ {0, T_M, …}; writes a T_M-row product into rows [row0, row0+T_M) of a taller destination; the tile's valid rows grow to cover the union.",
+     "fault": null,
+     "status": "established",
+     "basis": [
+      "§5.4"
+     ]
+    },
+    {
+     "id": "n-zero-zero-work",
+     "kind": "described",
+     "checkable": false,
+     "statement": "Conditional (E11): where the same instruction with N ≥ 1 output columns is legal and its effects are established by other facts of this record, N = 0 (no columns in the valid region of b) is legal zero work: no element of acc is written, and its data, valid region and P-ready are unchanged. Its ordering classification is that of the N ≥ 1 form (GR-10). This constraint establishes no form that is not otherwise established: in particular nothing for MMA.MASKED, row0 ≠ 0, wide = 1, M = 0 or partial-tile operands, beyond the case N = 0 of a form that is otherwise established. N is runtime-derived and is not a predicate (SC-10).",
+     "fault": null,
+     "status": "established",
+     "basis": [
+      "§5.4",
+      "E11"
+     ]
+    }
+   ],
+   "numerics": {
+    "basis": [
+     "§9",
+     "E1",
+     "E5"
+    ],
+    "note": "Accumulation semantics are given by §9 and its errata and are not represented as data; the numerical-profile decisions NPD-1 to NPD-6 are open and not adjudicated here."
+   },
+   "faults": [
+    "BAD_SHAPE",
+    "ACC_NOT_CONVERTED",
+    "VALID_MISMATCH"
+   ],
+   "open": [
+    "TS-1",
+    "TS-3",
+    "XP-1",
+    "OQ-4",
+    "OQ-6"
+   ]
+  },
+  "MMA.T": {
+   "class": "matrix",
+   "completeness": "partial",
+   "v1": "no-statement",
+   "basis": [
+    "§5.4",
+    "§6.3"
+   ],
+   "operands": [
+    {
+     "name": "acc",
+     "field": "acc",
+     "kind": "tile",
+     "role": "accumulator",
+     "domain": {
+      "status": "established",
+      "basis": [
+       "§5.4"
+      ],
+      "scratchpads": [
+       "ACC",
+       "STATE"
+      ],
+      "cases": []
+     },
+     "effect": {
+      "status": "established",
+      "basis": [
+       "§5.4"
+      ],
+      "default": "write",
+      "cases": [
+       {
+        "when": [
+         {
+          "field": "accumulate",
+          "eq": true
+         }
+        ],
+        "effect": "read-write",
+        "status": "established",
+        "basis": [
+         "§5.4"
+        ]
+       }
+      ]
+     },
+     "extent": {
+      "status": "unresolved",
+      "open": [
+       "TS-3"
+      ],
+      "cases": [],
+      "note": "When N = 0 (constraint n-zero-zero-work) no element is written (E11)."
+     },
+     "slots": {
+      "status": "established",
+      "basis": [
+       "§2.1"
+      ],
+      "default": 1
+     },
+     "requires": [],
+     "state": {
+      "valid_region": {
+       "status": "unresolved",
+       "open": [
+        "TS-3"
+       ],
+       "cases": [],
+       "note": "When N = 0 (constraint n-zero-zero-work) the valid region is unchanged (E11). N is runtime-derived and is not a predicate (SC-10)."
+      },
+      "p_ready": {
+       "status": "unresolved",
+       "open": [
+        "TS-1"
+       ],
+       "applies_when": [
+        {
+         "operand_in": [
+          "ACC"
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "a",
+     "field": "a",
+     "kind": "tile",
+     "role": "A operand",
+     "domain": {
+      "status": "established",
+      "basis": [
+       "§5.4",
+       "§6.3"
+      ],
+      "scratchpads": [
+       "INP",
+       "ACC"
+      ]
+     },
+     "effect": {
+      "status": "established",
+      "basis": [
+       "§5.4"
+      ],
+      "default": "read"
+     },
+     "extent": {
+      "status": "unresolved",
+      "open": [
+       "OQ-4"
+      ]
+     },
+     "slots": {
+      "status": "established",
+      "basis": [
+       "§2.1"
+      ],
+      "default": 1
+     },
+     "requires": [
+      {
+       "attribute": "p-ready",
+       "when": [
+        {
+         "operand": "a",
+         "in": [
+          "ACC"
+         ]
+        }
+       ],
+       "fault": "ACC_NOT_CONVERTED",
+       "status": "established",
+       "basis": [
+        "§6.3"
+       ]
+      }
+     ],
+     "state": {
+      "valid_region": {
+       "status": "unresolved",
+       "open": [
+        "OQ-6"
+       ]
+      },
+      "p_ready": {
+       "status": "unresolved",
+       "open": [
+        "TS-1"
+       ],
+       "applies_when": [
+        {
+         "operand_in": [
+          "ACC"
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "b",
+     "field": "b",
+     "kind": "tile",
+     "role": "B operand (read transposed)",
+     "domain": {
+      "status": "established",
+      "basis": [
+       "§5.4"
+      ],
+      "scratchpads": [
+       "WGT"
+      ]
+     },
+     "effect": {
+      "status": "established",
+      "basis": [
+       "§5.4"
+      ],
+      "default": "read"
+     },
+     "extent": {
+      "status": "unresolved",
+      "open": [
+       "OQ-4"
+      ]
+     },
+     "slots": {
+      "status": "established",
+      "basis": [
+       "§2.1"
+      ],
+      "default": 1
+     },
+     "requires": [],
+     "state": {
+      "valid_region": {
+       "status": "unresolved",
+       "open": [
+        "OQ-6"
+       ]
+      },
+      "p_ready": {
+       "status": "not-applicable"
+      }
+     }
+    }
+   ],
+   "dram": {
+    "class": "none",
+    "status": "established",
+    "basis": [
+     "§3",
+     "§8.6.4"
+    ]
+   },
+   "registers": [],
+   "constraints": [
+    {
+     "id": "k-nonzero",
+     "kind": "operand-extent",
+     "quantity": "K",
+     "relation": "ge",
+     "value": 1,
+     "fault": "BAD_SHAPE",
+     "status": "established",
+     "basis": [
+      "E6"
+     ]
+    },
+    {
+     "id": "k-max-fixed48",
+     "kind": "operand-extent",
+     "quantity": "K",
+     "relation": "le",
+     "value": 128,
+     "when": [
+      {
+       "device": "acc_mode",
+       "eq": "fixed48"
+      }
+     ],
+     "fault": "BAD_SHAPE",
+     "status": "established",
+     "basis": [
+      "E5",
+      "E6"
+     ]
+    },
+    {
+     "id": "valid-bounds-match",
+     "kind": "described",
+     "checkable": false,
+     "statement": "A consumer MMA uses the valid bounds of the producing load",
+     "fault": "VALID_MISMATCH",
+     "status": "established",
+     "basis": [
+      "§6.2",
+      "§8.4"
+     ]
+    },
+    {
+     "id": "n-zero-zero-work",
+     "kind": "described",
+     "checkable": false,
+     "statement": "Conditional (E11): where the same instruction with N ≥ 1 output columns is legal and its effects are established by other facts of this record, N = 0 (no columns in the valid region of b; for MMA.T, no rows of b, and only when T_K = T_N) is legal zero work: no element of acc is written, and its data, valid region and P-ready are unchanged. Its ordering classification is that of the N ≥ 1 form (GR-10). This constraint establishes no form that is not otherwise established: in particular nothing for MMA.MASKED, row0 ≠ 0, wide = 1, M = 0 or partial-tile operands, beyond the case N = 0 of a form that is otherwise established. N is runtime-derived and is not a predicate (SC-10).",
+     "fault": null,
+     "status": "established",
+     "basis": [
+      "§5.4",
+      "E11"
+     ]
+    }
+   ],
+   "numerics": {
+    "basis": [
+     "§9",
+     "E1",
+     "E5"
+    ],
+    "note": "Accumulation semantics are given by §9 and its errata and are not represented as data; the numerical-profile decisions NPD-1 to NPD-6 are open and not adjudicated here."
+   },
+   "faults": [
+    "BAD_SHAPE",
+    "ACC_NOT_CONVERTED",
+    "VALID_MISMATCH"
+   ],
+   "open": [
+    "TS-1",
+    "TS-3",
+    "OQ-4",
+    "OQ-6"
+   ]
+  },
+  "MMA.MASKED": {
+   "class": "matrix",
+   "completeness": "partial",
+   "v1": "no-statement",
+   "basis": [
+    "§5.4",
+    "§6.3"
+   ],
+   "operands": [
+    {
+     "name": "acc",
+     "field": "acc",
+     "kind": "tile",
+     "role": "accumulator",
+     "domain": {
+      "status": "established",
+      "basis": [
+       "§5.4"
+      ],
+      "scratchpads": [
+       "ACC",
+       "STATE"
+      ],
+      "cases": []
+     },
+     "effect": {
+      "status": "established",
+      "basis": [
+       "§5.4"
+      ],
+      "default": "write",
+      "cases": [
+       {
+        "when": [
+         {
+          "field": "accumulate",
+          "eq": true
+         }
+        ],
+        "effect": "read-write",
+        "status": "established",
+        "basis": [
+         "§5.4"
+        ]
+       }
+      ]
+     },
+     "extent": {
+      "status": "unresolved",
+      "open": [
+       "TS-3"
+      ],
+      "cases": [
+       {
+        "when": [
+         {
+          "field": "row0",
+          "ne": 0
+         }
+        ],
+        "status": "unresolved",
+        "open": [
+         "OQ-5"
+        ]
+       }
+      ],
+      "note": "When N = 0 (constraint n-zero-zero-work) no element is written (E11)."
+     },
+     "slots": {
+      "status": "established",
+      "basis": [
+       "§2.1"
+      ],
+      "default": 1
+     },
+     "requires": [],
+     "state": {
+      "valid_region": {
+       "status": "unresolved",
+       "open": [
+        "TS-3"
+       ],
+       "cases": [
+        {
+         "when": [
+          {
+           "field": "row0",
+           "ne": 0
+          }
+         ],
+         "status": "unresolved",
+         "open": [
+          "OQ-5"
+         ]
+        }
+       ],
+       "note": "When N = 0 (constraint n-zero-zero-work) the valid region is unchanged (E11). N is runtime-derived and is not a predicate (SC-10)."
+      },
+      "p_ready": {
+       "status": "unresolved",
+       "open": [
+        "TS-1"
+       ],
+       "applies_when": [
+        {
+         "operand_in": [
+          "ACC"
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "a",
+     "field": "a",
+     "kind": "tile",
+     "role": "A operand",
+     "domain": {
+      "status": "established",
+      "basis": [
+       "§5.4",
+       "§6.3"
+      ],
+      "scratchpads": [
+       "INP",
+       "ACC"
+      ]
+     },
+     "effect": {
+      "status": "established",
+      "basis": [
+       "§5.4"
+      ],
+      "default": "read"
+     },
+     "extent": {
+      "status": "unresolved",
+      "open": [
+       "OQ-4"
+      ]
+     },
+     "slots": {
+      "status": "established",
+      "basis": [
+       "§2.1"
+      ],
+      "default": 1
+     },
+     "requires": [
+      {
+       "attribute": "p-ready",
+       "when": [
+        {
+         "operand": "a",
+         "in": [
+          "ACC"
+         ]
+        }
+       ],
+       "fault": "ACC_NOT_CONVERTED",
+       "status": "established",
+       "basis": [
+        "§6.3"
+       ]
+      }
+     ],
+     "state": {
+      "valid_region": {
+       "status": "unresolved",
+       "open": [
+        "OQ-6"
+       ]
+      },
+      "p_ready": {
+       "status": "unresolved",
+       "open": [
+        "TS-1"
+       ],
+       "applies_when": [
+        {
+         "operand_in": [
+          "ACC"
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "b",
+     "field": "b",
+     "kind": "tile",
+     "role": "B operand",
+     "domain": {
+      "status": "established",
+      "basis": [
+       "§5.4"
+      ],
+      "scratchpads": [
+       "WGT"
+      ]
+     },
+     "effect": {
+      "status": "established",
+      "basis": [
+       "§5.4"
+      ],
+      "default": "read"
+     },
+     "extent": {
+      "status": "unresolved",
+      "open": [
+       "OQ-4"
+      ]
+     },
+     "slots": {
+      "status": "established",
+      "basis": [
+       "§2.1"
+      ],
+      "default": 1
+     },
+     "requires": [],
+     "state": {
+      "valid_region": {
+       "status": "unresolved",
+       "open": [
+        "OQ-6"
+       ]
+      },
+      "p_ready": {
+       "status": "not-applicable"
+      }
+     }
+    },
+    {
+     "name": "mask",
+     "field": "mask",
+     "kind": "tile",
+     "role": "mask",
+     "domain": {
+      "status": "established",
+      "basis": [
+       "§5.4"
+      ],
+      "scratchpads": [
+       "VEC",
+       "ACC"
+      ]
+     },
+     "effect": {
+      "status": "established",
+      "basis": [
+       "§5.4"
+      ],
+      "default": "read"
+     },
+     "extent": {
+      "status": "unresolved",
+      "open": [
+       "OQ-4"
+      ]
+     },
+     "slots": {
+      "status": "established",
+      "basis": [
+       "§2.1"
+      ],
+      "default": 1
+     },
+     "requires": [
+      {
+       "attribute": "kind-2d",
+       "when": [
+        {
+         "operand": "mask",
+         "in": [
+          "VEC"
+         ]
+        }
+       ],
+       "fault": null,
+       "status": "established",
+       "basis": [
+        "§5.4"
+       ]
+      }
+     ],
+     "state": {
+      "valid_region": {
+       "status": "unresolved",
+       "open": [
+        "OQ-6"
+       ]
+      },
+      "p_ready": {
+       "status": "unresolved",
+       "open": [
+        "TS-1"
+       ],
+       "applies_when": [
+        {
+         "operand_in": [
+          "ACC"
+         ]
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "dram": {
+    "class": "none",
+    "status": "established",
+    "basis": [
+     "§3",
+     "§8.6.4"
+    ]
+   },
+   "registers": [],
+   "constraints": [
+    {
+     "id": "k-nonzero",
+     "kind": "operand-extent",
+     "quantity": "K",
+     "relation": "ge",
+     "value": 1,
+     "fault": "BAD_SHAPE",
+     "status": "established",
+     "basis": [
+      "E6"
+     ]
+    },
+    {
+     "id": "k-max-fixed48",
+     "kind": "operand-extent",
+     "quantity": "K",
+     "relation": "le",
+     "value": 128,
+     "when": [
+      {
+       "device": "acc_mode",
+       "eq": "fixed48"
+      }
+     ],
+     "fault": "BAD_SHAPE",
+     "status": "established",
+     "basis": [
+      "E5",
+      "E6"
+     ]
+    },
+    {
+     "id": "valid-bounds-match",
+     "kind": "described",
+     "checkable": false,
+     "statement": "A consumer MMA uses the valid bounds of the producing load",
+     "fault": "VALID_MISMATCH",
+     "status": "established",
+     "basis": [
+      "§6.2",
+      "§8.4"
+     ]
+    },
+    {
+     "id": "n-zero-zero-work",
+     "kind": "described",
+     "checkable": false,
+     "statement": "Conditional (E11): where the same instruction with N ≥ 1 output columns is legal and its effects are established by other facts of this record, N = 0 (no columns in the valid region of b) is legal zero work: no element of acc is written, and its data, valid region and P-ready are unchanged. Its ordering classification is that of the N ≥ 1 form (GR-10). This constraint establishes no form that is not otherwise established: in particular nothing for MMA.MASKED, row0 ≠ 0, wide = 1, M = 0 or partial-tile operands, beyond the case N = 0 of a form that is otherwise established. N is runtime-derived and is not a predicate (SC-10).",
+     "fault": null,
+     "status": "established",
+     "basis": [
+      "§5.4",
+      "E11"
+     ]
+    }
+   ],
+   "numerics": {
+    "basis": [
+     "§9",
+     "E1",
+     "E5"
+    ],
+    "note": "Accumulation semantics are given by §9 and its errata and are not represented as data; the numerical-profile decisions NPD-1 to NPD-6 are open and not adjudicated here."
+   },
+   "faults": [
+    "BAD_SHAPE",
+    "ACC_NOT_CONVERTED",
+    "VALID_MISMATCH"
+   ],
+   "open": [
+    "TS-1",
+    "TS-3",
+    "OQ-5",
+    "OQ-4",
+    "OQ-6"
+   ]
+  },
+  "VROWMAX": {
+   "class": "vector",
+   "completeness": "partial",
+   "v1": "no-statement",
+   "basis": [
+    "§5.3",
+    "E6"
+   ],
+   "operands": [
+    {
+     "name": "dst",
+     "field": "dst",
+     "kind": "tile",
+     "role": "row vector",
+     "domain": {
+      "status": "established",
+      "basis": [
+       "§5.3"
+      ],
+      "scratchpads": [
+       "VEC"
+      ]
+     },
+     "effect": {
+      "status": "established",
+      "basis": [
+       "§5.3"
+      ],
+      "default": "write"
+     },
+     "extent": {
+      "status": "unresolved",
+      "open": [
+       "TS-2"
+      ]
+     },
+     "slots": {
+      "status": "established",
+      "basis": [
+       "§2.1"
+      ],
+      "default": 1
+     },
+     "requires": [
+      {
+       "attribute": "kind-2d",
+       "fault": null,
+       "status": "unresolved",
+       "open": [
+        "TS-4"
+       ]
+      }
+     ],
+     "state": {
+      "valid_region": {
+       "status": "unresolved",
+       "open": [
+        "TS-2"
+       ]
+      },
+      "p_ready": {
+       "status": "not-applicable"
+      }
+     }
+    },
+    {
+     "name": "src",
+     "field": "src",
+     "kind": "tile",
+     "role": "source",
+     "domain": {
+      "status": "established",
+      "basis": [
+       "§5.3"
+      ],
+      "scratchpads": [
+       "ACC"
+      ]
+     },
+     "effect": {
+      "status": "established",
+      "basis": [
+       "§5.3"
+      ],
+      "default": "read"
+     },
+     "extent": {
+      "status": "established",
+      "basis": [
+       "§5.3"
+      ],
+      "default": "operand-valid"
+     },
+     "slots": {
+      "status": "established",
+      "basis": [
+       "§2.1"
+      ],
+      "default": 1
+     },
+     "requires": [],
+     "state": {
+      "valid_region": {
+       "status": "unresolved",
+       "open": [
+        "OQ-6"
+       ]
+      },
+      "p_ready": {
+       "status": "unresolved",
+       "open": [
+        "TS-1"
+       ],
+       "applies_when": [
+        {
+         "operand_in": [
+          "ACC"
+         ]
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "dram": {
+    "class": "none",
+    "status": "established",
+    "basis": [
+     "§3",
+     "§8.6.4"
+    ]
+   },
+   "registers": [],
+   "constraints": [],
+   "faults": [],
+   "open": [
+    "TS-2",
+    "TS-4",
+    "TS-1",
+    "OQ-6"
+   ],
+   "element_semantics": {
+    "status": "established",
+    "basis": [
+     "§5.3",
+     "E6",
+     "E10"
+    ],
+    "statement": "Per-row max over the valid columns. For non-NaN elements the largest element, with −∞ below and +∞ above every finite value; ties between +0 and −0 give +0 (E6); a row of −0 only gives −0. If any element is a NaN the result is a NaN (§9 NaN results; N1). The sign, payload and quietness of a NaN result are not specified."
+   }
+  },
+  "VROWSUM": {
+   "class": "vector",
+   "completeness": "partial",
+   "v1": "no-statement",
+   "basis": [
+    "§5.3"
+   ],
+   "operands": [
+    {
+     "name": "dst",
+     "field": "dst",
+     "kind": "tile",
+     "role": "row vector",
+     "domain": {
+      "status": "established",
+      "basis": [
+       "§5.3"
+      ],
+      "scratchpads": [
+       "VEC"
+      ]
+     },
+     "effect": {
+      "status": "established",
+      "basis": [
+       "§5.3"
+      ],
+      "default": "write"
+     },
+     "extent": {
+      "status": "unresolved",
+      "open": [
+       "TS-2"
+      ]
+     },
+     "slots": {
+      "status": "established",
+      "basis": [
+       "§2.1"
+      ],
+      "default": 1
+     },
+     "requires": [
+      {
+       "attribute": "kind-2d",
+       "fault": null,
+       "status": "unresolved",
+       "open": [
+        "TS-4"
+       ]
+      }
+     ],
+     "state": {
+      "valid_region": {
+       "status": "unresolved",
+       "open": [
+        "TS-2"
+       ]
+      },
+      "p_ready": {
+       "status": "not-applicable"
+      }
+     }
+    },
+    {
+     "name": "src",
+     "field": "src",
+     "kind": "tile",
+     "role": "source",
+     "domain": {
+      "status": "established",
+      "basis": [
+       "§5.3"
+      ],
+      "scratchpads": [
+       "ACC"
+      ]
+     },
+     "effect": {
+      "status": "established",
+      "basis": [
+       "§5.3"
+      ],
+      "default": "read"
+     },
+     "extent": {
+      "status": "unresolved",
+      "open": [
+       "OQ-4"
+      ]
+     },
+     "slots": {
+      "status": "established",
+      "basis": [
+       "§2.1"
+      ],
+      "default": 1
+     },
+     "requires": [],
+     "state": {
+      "valid_region": {
+       "status": "unresolved",
+       "open": [
+        "OQ-6"
+       ]
+      },
+      "p_ready": {
+       "status": "unresolved",
+       "open": [
+        "TS-1"
+       ],
+       "applies_when": [
+        {
+         "operand_in": [
+          "ACC"
+         ]
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "dram": {
+    "class": "none",
+    "status": "established",
+    "basis": [
+     "§3",
+     "§8.6.4"
+    ]
+   },
+   "registers": [],
+   "constraints": [],
+   "faults": [],
+   "open": [
+    "TS-2",
+    "TS-4",
+    "TS-1",
+    "OQ-4",
+    "OQ-6"
+   ],
+   "numerics": {
+    "basis": [
+     "E1"
+    ],
+    "note": "The summation order is given by E1 and is not represented as data."
+   }
+  },
+  "VSUB": {
+   "class": "vector",
+   "completeness": "partial",
+   "v1": "no-statement",
+   "basis": [
+    "§5.3"
+   ],
+   "operands": [
+    {
+     "name": "src",
+     "field": "src",
+     "kind": "tile",
+     "role": "in-place operand",
+     "domain": {
+      "status": "established",
+      "basis": [
+       "§5.3"
+      ],
+      "scratchpads": [
+       "ACC",
+       "VEC"
+      ]
+     },
+     "effect": {
+      "status": "established",
+      "basis": [
+       "§5.3"
+      ],
+      "default": "read-write"
+     },
+     "extent": {
+      "status": "unresolved",
+      "open": [
+       "TS-2"
+      ]
+     },
+     "slots": {
+      "status": "established",
+      "basis": [
+       "§2.1"
+      ],
+      "default": 1
+     },
+     "requires": [
+      {
+       "attribute": "kind-2d",
+       "when": [
+        {
+         "operand": "src",
+         "in": [
+          "VEC"
+         ]
+        }
+       ],
+       "fault": null,
+       "status": "unresolved",
+       "open": [
+        "TS-4"
+       ]
+      }
+     ],
+     "state": {
+      "valid_region": {
+       "status": "unresolved",
+       "open": [
+        "TS-2"
+       ]
+      },
+      "p_ready": {
+       "status": "unresolved",
+       "open": [
+        "TS-1"
+       ],
+       "applies_when": [
+        {
+         "operand_in": [
+          "ACC"
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "vec",
+     "field": "vec",
+     "kind": "tile",
+     "role": "per-row vector",
+     "domain": {
+      "status": "established",
+      "basis": [
+       "§5.3"
+      ],
+      "scratchpads": [
+       "VEC"
+      ]
+     },
+     "effect": {
+      "status": "established",
+      "basis": [
+       "§5.3"
+      ],
+      "default": "read"
+     },
+     "present_when": [
+      {
+       "field": "vec",
+       "present": true
+      }
+     ],
+     "extent": {
+      "status": "unresolved",
+      "open": [
+       "OQ-4"
+      ]
+     },
+     "slots": {
+      "status": "established",
+      "basis": [
+       "§2.1"
+      ],
+      "default": 1
+     },
+     "requires": [
+      {
+       "attribute": "kind-2d",
+       "fault": null,
+       "status": "unresolved",
+       "open": [
+        "TS-4"
+       ]
+      }
+     ],
+     "state": {
+      "valid_region": {
+       "status": "unresolved",
+       "open": [
+        "OQ-6"
+       ]
+      },
+      "p_ready": {
+       "status": "not-applicable"
+      }
+     }
+    }
+   ],
+   "dram": {
+    "class": "none",
+    "status": "established",
+    "basis": [
+     "§3",
+     "§8.6.4"
+    ]
+   },
+   "registers": [],
+   "constraints": [
+    {
+     "id": "vec-or-imm",
+     "kind": "exactly-one-present",
+     "fields": [
+      "vec",
+      "imm"
+     ],
+     "fault": null,
+     "status": "established",
+     "basis": [
+      "§5.3",
+      "§12"
+     ]
+    }
+   ],
+   "faults": [],
+   "open": [
+    "TS-1",
+    "TS-2",
+    "TS-4",
+    "OQ-4",
+    "OQ-6"
+   ]
+  },
+  "VMUL": {
+   "class": "vector",
+   "completeness": "partial",
+   "v1": "no-statement",
+   "basis": [
+    "§5.3"
+   ],
+   "operands": [
+    {
+     "name": "src",
+     "field": "src",
+     "kind": "tile",
+     "role": "in-place operand",
+     "domain": {
+      "status": "established",
+      "basis": [
+       "§5.3"
+      ],
+      "scratchpads": [
+       "ACC",
+       "VEC"
+      ]
+     },
+     "effect": {
+      "status": "established",
+      "basis": [
+       "§5.3"
+      ],
+      "default": "read-write"
+     },
+     "extent": {
+      "status": "unresolved",
+      "open": [
+       "TS-2"
+      ]
+     },
+     "slots": {
+      "status": "established",
+      "basis": [
+       "§2.1"
+      ],
+      "default": 1
+     },
+     "requires": [
+      {
+       "attribute": "kind-2d",
+       "when": [
+        {
+         "operand": "src",
+         "in": [
+          "VEC"
+         ]
+        }
+       ],
+       "fault": null,
+       "status": "unresolved",
+       "open": [
+        "TS-4"
+       ]
+      }
+     ],
+     "state": {
+      "valid_region": {
+       "status": "unresolved",
+       "open": [
+        "TS-2"
+       ]
+      },
+      "p_ready": {
+       "status": "unresolved",
+       "open": [
+        "TS-1"
+       ],
+       "applies_when": [
+        {
+         "operand_in": [
+          "ACC"
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "vec",
+     "field": "vec",
+     "kind": "tile",
+     "role": "per-row vector",
+     "domain": {
+      "status": "established",
+      "basis": [
+       "§5.3"
+      ],
+      "scratchpads": [
+       "VEC"
+      ]
+     },
+     "effect": {
+      "status": "established",
+      "basis": [
+       "§5.3"
+      ],
+      "default": "read"
+     },
+     "present_when": [
+      {
+       "field": "vec",
+       "present": true
+      }
+     ],
+     "extent": {
+      "status": "unresolved",
+      "open": [
+       "OQ-4"
+      ]
+     },
+     "slots": {
+      "status": "established",
+      "basis": [
+       "§2.1"
+      ],
+      "default": 1
+     },
+     "requires": [
+      {
+       "attribute": "kind-2d",
+       "fault": null,
+       "status": "unresolved",
+       "open": [
+        "TS-4"
+       ]
+      }
+     ],
+     "state": {
+      "valid_region": {
+       "status": "unresolved",
+       "open": [
+        "OQ-6"
+       ]
+      },
+      "p_ready": {
+       "status": "not-applicable"
+      }
+     }
+    }
+   ],
+   "dram": {
+    "class": "none",
+    "status": "established",
+    "basis": [
+     "§3",
+     "§8.6.4"
+    ]
+   },
+   "registers": [],
+   "constraints": [
+    {
+     "id": "vec-or-imm",
+     "kind": "exactly-one-present",
+     "fields": [
+      "vec",
+      "imm"
+     ],
+     "fault": null,
+     "status": "established",
+     "basis": [
+      "§5.3",
+      "§12"
+     ]
+    }
+   ],
+   "faults": [],
+   "open": [
+    "TS-1",
+    "TS-2",
+    "TS-4",
+    "OQ-4",
+    "OQ-6"
+   ]
+  },
+  "VADD": {
+   "class": "vector",
+   "completeness": "partial",
+   "v1": "no-statement",
+   "basis": [
+    "§5.3"
+   ],
+   "operands": [
+    {
+     "name": "src",
+     "field": "src",
+     "kind": "tile",
+     "role": "in-place operand",
+     "domain": {
+      "status": "established",
+      "basis": [
+       "§5.3"
+      ],
+      "scratchpads": [
+       "ACC",
+       "VEC"
+      ]
+     },
+     "effect": {
+      "status": "established",
+      "basis": [
+       "§5.3"
+      ],
+      "default": "read-write"
+     },
+     "extent": {
+      "status": "unresolved",
+      "open": [
+       "TS-2"
+      ]
+     },
+     "slots": {
+      "status": "established",
+      "basis": [
+       "§2.1"
+      ],
+      "default": 1
+     },
+     "requires": [
+      {
+       "attribute": "kind-2d",
+       "when": [
+        {
+         "operand": "src",
+         "in": [
+          "VEC"
+         ]
+        }
+       ],
+       "fault": null,
+       "status": "unresolved",
+       "open": [
+        "TS-4"
+       ]
+      }
+     ],
+     "state": {
+      "valid_region": {
+       "status": "unresolved",
+       "open": [
+        "TS-2"
+       ]
+      },
+      "p_ready": {
+       "status": "unresolved",
+       "open": [
+        "TS-1"
+       ],
+       "applies_when": [
+        {
+         "operand_in": [
+          "ACC"
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "vec",
+     "field": "vec",
+     "kind": "tile",
+     "role": "per-row vector",
+     "domain": {
+      "status": "established",
+      "basis": [
+       "§5.3"
+      ],
+      "scratchpads": [
+       "VEC"
+      ]
+     },
+     "effect": {
+      "status": "established",
+      "basis": [
+       "§5.3"
+      ],
+      "default": "read"
+     },
+     "present_when": [
+      {
+       "field": "vec",
+       "present": true
+      }
+     ],
+     "extent": {
+      "status": "unresolved",
+      "open": [
+       "OQ-4"
+      ]
+     },
+     "slots": {
+      "status": "established",
+      "basis": [
+       "§2.1"
+      ],
+      "default": 1
+     },
+     "requires": [
+      {
+       "attribute": "kind-2d",
+       "fault": null,
+       "status": "unresolved",
+       "open": [
+        "TS-4"
+       ]
+      }
+     ],
+     "state": {
+      "valid_region": {
+       "status": "unresolved",
+       "open": [
+        "OQ-6"
+       ]
+      },
+      "p_ready": {
+       "status": "not-applicable"
+      }
+     }
+    }
+   ],
+   "dram": {
+    "class": "none",
+    "status": "established",
+    "basis": [
+     "§3",
+     "§8.6.4"
+    ]
+   },
+   "registers": [],
+   "constraints": [
+    {
+     "id": "vec-or-imm",
+     "kind": "exactly-one-present",
+     "fields": [
+      "vec",
+      "imm"
+     ],
+     "fault": null,
+     "status": "established",
+     "basis": [
+      "§5.3",
+      "§12"
+     ]
+    }
+   ],
+   "faults": [],
+   "open": [
+    "TS-1",
+    "TS-2",
+    "TS-4",
+    "OQ-4",
+    "OQ-6"
+   ]
+  },
+  "VMAX": {
+   "class": "vector",
+   "completeness": "partial",
+   "v1": "no-statement",
+   "basis": [
+    "§5.3"
+   ],
+   "operands": [
+    {
+     "name": "src",
+     "field": "src",
+     "kind": "tile",
+     "role": "in-place operand",
+     "domain": {
+      "status": "established",
+      "basis": [
+       "§5.3"
+      ],
+      "scratchpads": [
+       "ACC",
+       "VEC"
+      ]
+     },
+     "effect": {
+      "status": "established",
+      "basis": [
+       "§5.3"
+      ],
+      "default": "read-write"
+     },
+     "extent": {
+      "status": "unresolved",
+      "open": [
+       "TS-2"
+      ]
+     },
+     "slots": {
+      "status": "established",
+      "basis": [
+       "§2.1"
+      ],
+      "default": 1
+     },
+     "requires": [
+      {
+       "attribute": "kind-2d",
+       "when": [
+        {
+         "operand": "src",
+         "in": [
+          "VEC"
+         ]
+        }
+       ],
+       "fault": null,
+       "status": "unresolved",
+       "open": [
+        "TS-4"
+       ]
+      }
+     ],
+     "state": {
+      "valid_region": {
+       "status": "unresolved",
+       "open": [
+        "TS-2"
+       ]
+      },
+      "p_ready": {
+       "status": "unresolved",
+       "open": [
+        "TS-1"
+       ],
+       "applies_when": [
+        {
+         "operand_in": [
+          "ACC"
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "vec",
+     "field": "vec",
+     "kind": "tile",
+     "role": "per-row vector",
+     "domain": {
+      "status": "established",
+      "basis": [
+       "§5.3"
+      ],
+      "scratchpads": [
+       "VEC"
+      ]
+     },
+     "effect": {
+      "status": "established",
+      "basis": [
+       "§5.3"
+      ],
+      "default": "read"
+     },
+     "present_when": [
+      {
+       "field": "vec",
+       "present": true
+      }
+     ],
+     "extent": {
+      "status": "unresolved",
+      "open": [
+       "OQ-4"
+      ]
+     },
+     "slots": {
+      "status": "established",
+      "basis": [
+       "§2.1"
+      ],
+      "default": 1
+     },
+     "requires": [
+      {
+       "attribute": "kind-2d",
+       "fault": null,
+       "status": "unresolved",
+       "open": [
+        "TS-4"
+       ]
+      }
+     ],
+     "state": {
+      "valid_region": {
+       "status": "unresolved",
+       "open": [
+        "OQ-6"
+       ]
+      },
+      "p_ready": {
+       "status": "not-applicable"
+      }
+     }
+    }
+   ],
+   "dram": {
+    "class": "none",
+    "status": "established",
+    "basis": [
+     "§3",
+     "§8.6.4"
+    ]
+   },
+   "registers": [],
+   "constraints": [
+    {
+     "id": "vec-or-imm",
+     "kind": "exactly-one-present",
+     "fields": [
+      "vec",
+      "imm"
+     ],
+     "fault": null,
+     "status": "established",
+     "basis": [
+      "§5.3",
+      "§12"
+     ]
+    }
+   ],
+   "faults": [],
+   "open": [
+    "TS-1",
+    "TS-2",
+    "TS-4",
+    "OQ-4",
+    "OQ-6"
+   ],
+   "element_semantics": {
+    "status": "established",
+    "basis": [
+     "§5.3",
+     "E10"
+    ],
+    "statement": "For each element, max(src, vec[r]) or max(src, imm). For non-NaN operands the larger operand, ordered as for VROWMAX; +0 and −0 give +0, two −0 give −0 (Z1). If either operand is a NaN the result is a NaN (§9 NaN results; N1). The sign, payload and quietness of a NaN result are not specified."
+   }
+  },
+  "VNEG": {
+   "class": "vector",
+   "completeness": "partial",
+   "v1": "no-statement",
+   "basis": [
+    "§5.3",
+    "E9"
+   ],
+   "operands": [
+    {
+     "name": "src",
+     "field": "src",
+     "kind": "tile",
+     "role": "in-place operand",
+     "domain": {
+      "status": "established",
+      "basis": [
+       "§5.3",
+       "E9"
+      ],
+      "scratchpads": [
+       "ACC",
+       "VEC"
+      ]
+     },
+     "effect": {
+      "status": "established",
+      "basis": [
+       "§5.3",
+       "E9"
+      ],
+      "default": "read-write"
+     },
+     "extent": {
+      "status": "established",
+      "basis": [
+       "E9"
+      ],
+      "default": "operand-valid"
+     },
+     "slots": {
+      "status": "established",
+      "basis": [
+       "§2.1"
+      ],
+      "default": 1
+     },
+     "requires": [
+      {
+       "attribute": "kind-2d",
+       "when": [
+        {
+         "operand": "src",
+         "in": [
+          "VEC"
+         ]
+        }
+       ],
+       "fault": null,
+       "status": "unresolved",
+       "open": [
+        "TS-4"
+       ]
+      }
+     ],
+     "state": {
+      "valid_region": {
+       "status": "established",
+       "basis": [
+        "E9"
+       ],
+       "default": {
+        "rule": "preserve"
+       }
+      },
+      "p_ready": {
+       "status": "unresolved",
+       "open": [
+        "TS-1"
+       ],
+       "applies_when": [
+        {
+         "operand_in": [
+          "ACC"
+         ]
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "dram": {
+    "class": "none",
+    "status": "established",
+    "basis": [
+     "§3",
+     "§8.6.4"
+    ]
+   },
+   "registers": [],
+   "constraints": [],
+   "faults": [],
+   "open": [
+    "TS-1",
+    "TS-4"
+   ],
+   "element_semantics": {
+    "status": "established",
+    "basis": [
+     "E9"
+    ],
+    "statement": "IEEE 754 negate: the sign bit is inverted and every other bit is unchanged (NaN and ±0 included); exact"
+   }
+  },
+  "VSCALE_ACC": {
+   "class": "vector",
+   "completeness": "partial",
+   "v1": "no-statement",
+   "basis": [
+    "§5.3",
+    "§6.5"
+   ],
+   "operands": [
+    {
+     "name": "acc",
+     "field": "acc",
+     "kind": "tile",
+     "role": "in-place accumulator",
+     "domain": {
+      "status": "established",
+      "basis": [
+       "§5.3"
+      ],
+      "scratchpads": [
+       "ACC"
+      ]
+     },
+     "effect": {
+      "status": "established",
+      "basis": [
+       "§5.3"
+      ],
+      "default": "read-write"
+     },
+     "extent": {
+      "status": "unresolved",
+      "open": [
+       "TS-2"
+      ]
+     },
+     "slots": {
+      "status": "established",
+      "basis": [
+       "§6.5"
+      ],
+      "default": 1,
+      "cases": [
+       {
+        "when": [
+         {
+          "field": "wide",
+          "eq": true
+         }
+        ],
+        "slots": 4,
+        "status": "established",
+        "basis": [
+         "§6.5"
+        ]
+       }
+      ]
+     },
+     "requires": [],
+     "state": {
+      "valid_region": {
+       "status": "unresolved",
+       "open": [
+        "TS-2"
+       ]
+      },
+      "p_ready": {
+       "status": "unresolved",
+       "open": [
+        "TS-1"
+       ],
+       "applies_when": [
+        {
+         "operand_in": [
+          "ACC"
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "vec",
+     "field": "vec",
+     "kind": "tile",
+     "role": "per-row scale",
+     "domain": {
+      "status": "established",
+      "basis": [
+       "§5.3"
+      ],
+      "scratchpads": [
+       "VEC"
+      ]
+     },
+     "effect": {
+      "status": "established",
+      "basis": [
+       "§5.3"
+      ],
+      "default": "read"
+     },
+     "extent": {
+      "status": "unresolved",
+      "open": [
+       "OQ-4"
+      ]
+     },
+     "slots": {
+      "status": "established",
+      "basis": [
+       "§2.1"
+      ],
+      "default": 1
+     },
+     "requires": [
+      {
+       "attribute": "kind-2d",
+       "fault": null,
+       "status": "unresolved",
+       "open": [
+        "TS-4"
+       ]
+      }
+     ],
+     "state": {
+      "valid_region": {
+       "status": "unresolved",
+       "open": [
+        "OQ-6"
+       ]
+      },
+      "p_ready": {
+       "status": "not-applicable"
+      }
+     }
+    }
+   ],
+   "dram": {
+    "class": "none",
+    "status": "established",
+    "basis": [
+     "§3",
+     "§8.6.4"
+    ]
+   },
+   "registers": [],
+   "constraints": [],
+   "faults": [],
+   "open": [
+    "TS-1",
+    "TS-2",
+    "TS-4",
+    "OQ-4",
+    "OQ-6"
+   ]
+  },
+  "VGATE": {
+   "class": "vector",
+   "completeness": "partial",
+   "v1": "no-statement",
+   "basis": [
+    "§5.3"
+   ],
+   "operands": [
+    {
+     "name": "acc",
+     "field": "acc",
+     "kind": "tile",
+     "role": "in-place operand",
+     "domain": {
+      "status": "unresolved",
+      "open": [
+       "OD-1"
+      ]
+     },
+     "effect": {
+      "status": "established",
+      "basis": [
+       "§5.3"
+      ],
+      "default": "read-write"
+     },
+     "extent": {
+      "status": "unresolved",
+      "open": [
+       "TS-2"
+      ]
+     },
+     "slots": {
+      "status": "established",
+      "basis": [
+       "§2.1"
+      ],
+      "default": 1
+     },
+     "requires": [],
+     "state": {
+      "valid_region": {
+       "status": "unresolved",
+       "open": [
+        "TS-2"
+       ]
+      },
+      "p_ready": {
+       "status": "unresolved",
+       "open": [
+        "TS-1"
+       ],
+       "applies_when": [
+        {
+         "operand_in": [
+          "ACC"
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "vec",
+     "field": "vec",
+     "kind": "tile",
+     "role": "gate (named src in §5.3)",
+     "domain": {
+      "status": "established",
+      "basis": [
+       "§5.3"
+      ],
+      "scratchpads": [
+       "VEC",
+       "ACC"
+      ]
+     },
+     "effect": {
+      "status": "established",
+      "basis": [
+       "§5.3"
+      ],
+      "default": "read"
+     },
+     "extent": {
+      "status": "unresolved",
+      "open": [
+       "OQ-4"
+      ]
+     },
+     "slots": {
+      "status": "established",
+      "basis": [
+       "§2.1"
+      ],
+      "default": 1
+     },
+     "requires": [
+      {
+       "attribute": "kind-2d",
+       "when": [
+        {
+         "operand": "vec",
+         "in": [
+          "VEC"
+         ]
+        }
+       ],
+       "fault": null,
+       "status": "established",
+       "basis": [
+        "§5.3"
+       ]
+      }
+     ],
+     "state": {
+      "valid_region": {
+       "status": "unresolved",
+       "open": [
+        "OQ-6"
+       ]
+      },
+      "p_ready": {
+       "status": "unresolved",
+       "open": [
+        "TS-1"
+       ],
+       "applies_when": [
+        {
+         "operand_in": [
+          "ACC"
+         ]
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "dram": {
+    "class": "none",
+    "status": "established",
+    "basis": [
+     "§3",
+     "§8.6.4"
+    ]
+   },
+   "registers": [],
+   "constraints": [],
+   "faults": [],
+   "open": [
+    "OD-1",
+    "TS-1",
+    "TS-2",
+    "OQ-4",
+    "OQ-6"
+   ]
+  },
+  "VCVT": {
+   "class": "vector",
+   "completeness": "partial",
+   "v1": "no-statement",
+   "basis": [
+    "§5.3",
+    "§6.3"
+   ],
+   "operands": [
+    {
+     "name": "dst",
+     "field": "dst",
+     "kind": "tile",
+     "role": "destination",
+     "domain": {
+      "status": "established",
+      "basis": [
+       "§5.3",
+       "E9"
+      ],
+      "scratchpads": [
+       "INP",
+       "WGT",
+       "ACC",
+       "STATE"
+      ],
+      "cases": [
+       {
+        "when": [
+         {
+          "field": "inplace",
+          "eq": true
+         }
+        ],
+        "scratchpads": [
+         "ACC"
+        ],
+        "basis": [
+         "§5.3",
+         "§6.3"
+        ],
+        "status": "established"
+       }
+      ]
+     },
+     "effect": {
+      "status": "established",
+      "basis": [
+       "§5.3"
+      ],
+      "default": "write"
+     },
+     "extent": {
+      "status": "unresolved",
+      "open": [
+       "TS-2"
+      ],
+      "cases": [
+       {
+        "when": [
+         {
+          "field": "row0",
+          "ne": 0
+         }
+        ],
+        "status": "unresolved",
+        "open": [
+         "XP-2"
+        ]
+       }
+      ]
+     },
+     "slots": {
+      "status": "established",
+      "basis": [
+       "§2.1"
+      ],
+      "default": 1
+     },
+     "requires": [],
+     "state": {
+      "valid_region": {
+       "status": "unresolved",
+       "open": [
+        "TS-2"
+       ]
+      },
+      "p_ready": {
+       "status": "established",
+       "basis": [
+        "§6.3"
+       ],
+       "default": "not-applicable",
+       "cases": [
+        {
+         "when": [
+          {
+           "field": "inplace",
+           "eq": true
+          }
+         ],
+         "default": "set",
+         "status": "established",
+         "basis": [
+          "§6.3"
+         ]
+        },
+        {
+         "when": [
+          {
+           "operand": "dst",
+           "in": [
+            "ACC"
+           ]
+          }
+         ],
+         "status": "unresolved",
+         "open": [
+          "TS-1"
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "src",
+     "field": "src",
+     "kind": "tile",
+     "role": "source",
+     "domain": {
+      "status": "established",
+      "basis": [
+       "§5.3"
+      ],
+      "scratchpads": [
+       "ACC"
+      ]
+     },
+     "effect": {
+      "status": "established",
+      "basis": [
+       "§5.3",
+       "§6.3"
+      ],
+      "default": "read",
+      "cases": [
+       {
+        "when": [
+         {
+          "field": "inplace",
+          "eq": true
+         }
+        ],
+        "effect": "read-write",
+        "status": "established",
+        "basis": [
+         "§5.3",
+         "§6.3"
+        ]
+       }
+      ]
+     },
+     "extent": {
+      "status": "unresolved",
+      "open": [
+       "OQ-4"
+      ]
+     },
+     "slots": {
+      "status": "established",
+      "basis": [
+       "§2.1"
+      ],
+      "default": 1
+     },
+     "requires": [],
+     "state": {
+      "valid_region": {
+       "status": "unresolved",
+       "open": [
+        "OQ-6",
+        "TS-2"
+       ]
+      },
+      "p_ready": {
+       "status": "unresolved",
+       "open": [
+        "TS-1"
+       ],
+       "applies_when": [
+        {
+         "operand_in": [
+          "ACC"
+         ]
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "dram": {
+    "class": "none",
+    "status": "established",
+    "basis": [
+     "§3",
+     "§8.6.4"
+    ]
+   },
+   "registers": [],
+   "constraints": [
+    {
+     "id": "inplace-same-tile",
+     "kind": "same-tile",
+     "operands": [
+      "dst",
+      "src"
+     ],
+     "when": [
+      {
+       "field": "inplace",
+       "eq": true
+      }
+     ],
+     "fault": null,
+     "status": "unresolved",
+     "open": [
+      "OQ-2"
+     ]
+    },
+    {
+     "id": "row0-taller-destination",
+     "kind": "described",
+     "checkable": false,
+     "statement": "row0 places a T_M-row result at a row offset of a taller STATE / ACC tile",
+     "fault": null,
+     "status": "established",
+     "basis": [
+      "§5.3"
+     ]
+    }
+   ],
+   "faults": [],
+   "open": [
+    "TS-1",
+    "TS-2",
+    "OQ-4",
+    "OQ-2",
+    "OQ-6",
+    "XP-2"
+   ],
+   "numerics": {
+    "basis": [
+     "§5.3",
+     "§6.3"
+    ],
+    "note": "The BF16 conversion is given by §5.3 and §6.3 and is not represented as data."
+   }
+  },
+  "VCOPY": {
+   "class": "vector",
+   "completeness": "partial",
+   "v1": "no-statement",
+   "basis": [
+    "§5.3"
+   ],
+   "operands": [
+    {
+     "name": "dst",
+     "field": "dst",
+     "kind": "tile",
+     "role": "destination",
+     "domain": {
+      "status": "established",
+      "basis": [
+       "§5.3"
+      ],
+      "scratchpads": [
+       "VEC",
+       "ACC"
+      ]
+     },
+     "effect": {
+      "status": "established",
+      "basis": [
+       "§5.3"
+      ],
+      "default": "write"
+     },
+     "extent": {
+      "status": "unresolved",
+      "open": [
+       "TS-2"
+      ]
+     },
+     "slots": {
+      "status": "established",
+      "basis": [
+       "§2.1"
+      ],
+      "default": 1
+     },
+     "requires": [
+      {
+       "attribute": "kind-2d",
+       "when": [
+        {
+         "operand": "dst",
+         "in": [
+          "VEC"
+         ]
+        }
+       ],
+       "fault": null,
+       "status": "unresolved",
+       "open": [
+        "TS-4"
+       ]
+      }
+     ],
+     "state": {
+      "valid_region": {
+       "status": "unresolved",
+       "open": [
+        "TS-2"
+       ]
+      },
+      "p_ready": {
+       "status": "unresolved",
+       "open": [
+        "TS-1"
+       ],
+       "applies_when": [
+        {
+         "operand_in": [
+          "ACC"
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "src",
+     "field": "src",
+     "kind": "tile",
+     "role": "source",
+     "domain": {
+      "status": "established",
+      "basis": [
+       "§5.3"
+      ],
+      "scratchpads": [
+       "VEC",
+       "ACC"
+      ]
+     },
+     "effect": {
+      "status": "established",
+      "basis": [
+       "§5.3"
+      ],
+      "default": "read"
+     },
+     "extent": {
+      "status": "unresolved",
+      "open": [
+       "OQ-4"
+      ]
+     },
+     "slots": {
+      "status": "established",
+      "basis": [
+       "§2.1"
+      ],
+      "default": 1
+     },
+     "requires": [
+      {
+       "attribute": "kind-2d",
+       "when": [
+        {
+         "operand": "src",
+         "in": [
+          "VEC"
+         ]
+        }
+       ],
+       "fault": null,
+       "status": "unresolved",
+       "open": [
+        "TS-4"
+       ]
+      }
+     ],
+     "state": {
+      "valid_region": {
+       "status": "unresolved",
+       "open": [
+        "OQ-6"
+       ]
+      },
+      "p_ready": {
+       "status": "unresolved",
+       "open": [
+        "TS-1"
+       ],
+       "applies_when": [
+        {
+         "operand_in": [
+          "ACC"
+         ]
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "dram": {
+    "class": "none",
+    "status": "established",
+    "basis": [
+     "§3",
+     "§8.6.4"
+    ]
+   },
+   "registers": [],
+   "constraints": [
+    {
+     "id": "same-scratchpad",
+     "kind": "same-scratchpad",
+     "operands": [
+      "dst",
+      "src"
+     ],
+     "fault": null,
+     "status": "established",
+     "basis": [
+      "§5.3"
+     ]
+    }
+   ],
+   "faults": [],
+   "open": [
+    "TS-1",
+    "TS-2",
+    "TS-4",
+    "OQ-4",
+    "OQ-6"
+   ]
+  },
+  "VMASK": {
+   "class": "vector",
+   "completeness": "contradictory",
+   "v1": "no-statement",
+   "basis": [
+    "§5.3"
+   ],
+   "operands": [
+    {
+     "name": "acc",
+     "field": "acc",
+     "kind": "tile",
+     "role": "in-place operand",
+     "domain": {
+      "status": "unresolved",
+      "open": [
+       "OD-2"
+      ]
+     },
+     "effect": {
+      "status": "established",
+      "basis": [
+       "§5.3"
+      ],
+      "default": "write"
+     },
+     "extent": {
+      "status": "unresolved",
+      "open": [
+       "TS-2"
+      ]
+     },
+     "slots": {
+      "status": "established",
+      "basis": [
+       "§2.1"
+      ],
+      "default": 1
+     },
+     "requires": [],
+     "state": {
+      "valid_region": {
+       "status": "unresolved",
+       "open": [
+        "TS-2"
+       ]
+      },
+      "p_ready": {
+       "status": "unresolved",
+       "open": [
+        "TS-1"
+       ],
+       "applies_when": [
+        {
+         "operand_in": [
+          "ACC"
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "vec",
+     "field": "vec",
+     "kind": "tile",
+     "role": "mask source",
+     "domain": {
+      "status": "established",
+      "basis": [
+       "§5.3"
+      ],
+      "scratchpads": [
+       "VEC"
+      ]
+     },
+     "effect": {
+      "status": "established",
+      "basis": [
+       "§5.3"
+      ],
+      "default": "read"
+     },
+     "present_when": [
+      {
+       "field": "vec",
+       "present": true
+      }
+     ],
+     "extent": {
+      "status": "contradictory",
+      "open": [
+       "M-4"
+      ]
+     },
+     "slots": {
+      "status": "established",
+      "basis": [
+       "§2.1"
+      ],
+      "default": 1
+     },
+     "requires": [
+      {
+       "attribute": "kind-2d",
+       "fault": null,
+       "status": "unresolved",
+       "open": [
+        "TS-4"
+       ]
+      }
+     ],
+     "state": {
+      "valid_region": {
+       "status": "unresolved",
+       "open": [
+        "OQ-6"
+       ]
+      },
+      "p_ready": {
+       "status": "not-applicable"
+      }
+     }
+    }
+   ],
+   "dram": {
+    "class": "none",
+    "status": "established",
+    "basis": [
+     "§3",
+     "§8.6.4"
+    ]
+   },
+   "registers": [],
+   "constraints": [],
+   "faults": [],
+   "open": [
+    "OD-2",
+    "M-4",
+    "TS-1",
+    "TS-2",
+    "TS-4",
+    "OQ-6"
+   ]
+  },
+  "VEXP2": {
+   "class": "vector",
+   "completeness": "partial",
+   "v1": "no-statement",
+   "basis": [
+    "§5.3",
+    "§9",
+    "E10"
+   ],
+   "operands": [
+    {
+     "name": "t",
+     "field": "t",
+     "kind": "tile",
+     "role": "in-place operand",
+     "domain": {
+      "status": "established",
+      "basis": [
+       "§5.3"
+      ],
+      "scratchpads": [
+       "ACC",
+       "VEC"
+      ]
+     },
+     "effect": {
+      "status": "established",
+      "basis": [
+       "§5.3"
+      ],
+      "default": "read-write"
+     },
+     "extent": {
+      "status": "established",
+      "basis": [
+       "§5.3",
+       "E10"
+      ],
+      "default": "operand-valid",
+      "cases": [
+       {
+        "when": [
+         {
+          "field": "vec",
+          "present": true
+         }
+        ],
+        "status": "unresolved",
+        "open": [
+         "TS-2"
+        ]
+       }
+      ]
+     },
+     "slots": {
+      "status": "established",
+      "basis": [
+       "§2.1"
+      ],
+      "default": 1
+     },
+     "requires": [
+      {
+       "attribute": "kind-2d",
+       "when": [
+        {
+         "operand": "t",
+         "in": [
+          "VEC"
+         ]
+        }
+       ],
+       "fault": null,
+       "status": "unresolved",
+       "open": [
+        "TS-4"
+       ]
+      }
+     ],
+     "state": {
+      "valid_region": {
+       "status": "unresolved",
+       "open": [
+        "TS-2"
+       ]
+      },
+      "p_ready": {
+       "status": "unresolved",
+       "open": [
+        "TS-1"
+       ],
+       "applies_when": [
+        {
+         "operand_in": [
+          "ACC"
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "vec",
+     "field": "vec",
+     "kind": "tile",
+     "role": "fused subtrahend",
+     "domain": {
+      "status": "established",
+      "basis": [
+       "§5.3"
+      ],
+      "scratchpads": [
+       "VEC"
+      ]
+     },
+     "effect": {
+      "status": "established",
+      "basis": [
+       "§5.3"
+      ],
+      "default": "read"
+     },
+     "present_when": [
+      {
+       "field": "vec",
+       "present": true
+      }
+     ],
+     "extent": {
+      "status": "unresolved",
+      "open": [
+       "OQ-4"
+      ]
+     },
+     "slots": {
+      "status": "established",
+      "basis": [
+       "§2.1"
+      ],
+      "default": 1
+     },
+     "requires": [
+      {
+       "attribute": "kind-2d",
+       "fault": null,
+       "status": "unresolved",
+       "open": [
+        "TS-4"
+       ]
+      }
+     ],
+     "state": {
+      "valid_region": {
+       "status": "unresolved",
+       "open": [
+        "OQ-6"
+       ]
+      },
+      "p_ready": {
+       "status": "not-applicable"
+      }
+     }
+    }
+   ],
+   "dram": {
+    "class": "none",
+    "status": "established",
+    "basis": [
+     "§3",
+     "§8.6.4"
+    ]
+   },
+   "registers": [],
+   "constraints": [],
+   "faults": [],
+   "open": [
+    "TS-1",
+    "TS-2",
+    "TS-4",
+    "OQ-4",
+    "OQ-6"
+   ],
+   "numerics": {
+    "basis": [
+     "§5.3",
+     "§9",
+     "§9.1",
+     "E10"
+    ],
+    "note": "SFU accuracy, the VEXP2 cutoff for large negative inputs and the special values are given by §5.3, §9 and §9.1 (E10) and are not represented as data. In the fused form (vec present) the rounding of the subtraction is not specified (E10)."
+   }
+  },
+  "VEXP2.SUM": {
+   "class": "vector",
+   "completeness": "partial",
+   "v1": "no-statement",
+   "basis": [
+    "§5.3",
+    "§9",
+    "E10"
+   ],
+   "operands": [
+    {
+     "name": "t",
+     "field": "t",
+     "kind": "tile",
+     "role": "in-place operand",
+     "domain": {
+      "status": "established",
+      "basis": [
+       "§5.3"
+      ],
+      "scratchpads": [
+       "ACC",
+       "VEC"
+      ]
+     },
+     "effect": {
+      "status": "established",
+      "basis": [
+       "§5.3"
+      ],
+      "default": "read-write"
+     },
+     "extent": {
+      "status": "unresolved",
+      "open": [
+       "TS-2"
+      ]
+     },
+     "slots": {
+      "status": "established",
+      "basis": [
+       "§2.1"
+      ],
+      "default": 1
+     },
+     "requires": [
+      {
+       "attribute": "kind-2d",
+       "when": [
+        {
+         "operand": "t",
+         "in": [
+          "VEC"
+         ]
+        }
+       ],
+       "fault": null,
+       "status": "unresolved",
+       "open": [
+        "TS-4"
+       ]
+      }
+     ],
+     "state": {
+      "valid_region": {
+       "status": "unresolved",
+       "open": [
+        "TS-2"
+       ]
+      },
+      "p_ready": {
+       "status": "unresolved",
+       "open": [
+        "TS-1"
+       ],
+       "applies_when": [
+        {
+         "operand_in": [
+          "ACC"
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "dst",
+     "field": "dst",
+     "kind": "tile",
+     "role": "row sum",
+     "domain": {
+      "status": "unresolved",
+      "open": [
+       "OD-3"
+      ]
+     },
+     "effect": {
+      "status": "established",
+      "basis": [
+       "§5.3"
+      ],
+      "default": "write"
+     },
+     "extent": {
+      "status": "unresolved",
+      "open": [
+       "TS-2"
+      ]
+     },
+     "slots": {
+      "status": "established",
+      "basis": [
+       "§2.1"
+      ],
+      "default": 1
+     },
+     "requires": [],
+     "state": {
+      "valid_region": {
+       "status": "unresolved",
+       "open": [
+        "TS-2"
+       ]
+      },
+      "p_ready": {
+       "status": "unresolved",
+       "open": [
+        "OD-3"
+       ]
+      }
+     }
+    },
+    {
+     "name": "vec",
+     "field": "vec",
+     "kind": "tile",
+     "role": "fused subtrahend",
+     "domain": {
+      "status": "established",
+      "basis": [
+       "§5.3"
+      ],
+      "scratchpads": [
+       "VEC"
+      ]
+     },
+     "effect": {
+      "status": "established",
+      "basis": [
+       "§5.3"
+      ],
+      "default": "read"
+     },
+     "present_when": [
+      {
+       "field": "vec",
+       "present": true
+      }
+     ],
+     "extent": {
+      "status": "unresolved",
+      "open": [
+       "OQ-4"
+      ]
+     },
+     "slots": {
+      "status": "established",
+      "basis": [
+       "§2.1"
+      ],
+      "default": 1
+     },
+     "requires": [
+      {
+       "attribute": "kind-2d",
+       "fault": null,
+       "status": "unresolved",
+       "open": [
+        "TS-4"
+       ]
+      }
+     ],
+     "state": {
+      "valid_region": {
+       "status": "unresolved",
+       "open": [
+        "OQ-6"
+       ]
+      },
+      "p_ready": {
+       "status": "not-applicable"
+      }
+     }
+    }
+   ],
+   "dram": {
+    "class": "none",
+    "status": "established",
+    "basis": [
+     "§3",
+     "§8.6.4"
+    ]
+   },
+   "registers": [],
+   "constraints": [],
+   "faults": [],
+   "open": [
+    "OD-3",
+    "TS-1",
+    "TS-2",
+    "TS-4",
+    "OQ-4",
+    "OQ-6"
+   ],
+   "numerics": {
+    "basis": [
+     "§5.3",
+     "§9",
+     "§9.1",
+     "E1",
+     "E10"
+    ],
+    "note": "SFU accuracy is given by §5.3, §9 and §9.1, and the summation order of the row sum by E1; neither is represented as data. The values the fused row sum adds and the rounding of the fused subtraction are not specified (E10 defers them)."
+   }
+  },
+  "VRCP": {
+   "class": "vector",
+   "completeness": "partial",
+   "v1": "no-statement",
+   "basis": [
+    "§5.3",
+    "§9",
+    "E10"
+   ],
+   "operands": [
+    {
+     "name": "t",
+     "field": "t",
+     "kind": "tile",
+     "role": "in-place operand",
+     "domain": {
+      "status": "established",
+      "basis": [
+       "§5.3"
+      ],
+      "scratchpads": [
+       "ACC",
+       "VEC"
+      ]
+     },
+     "effect": {
+      "status": "established",
+      "basis": [
+       "§5.3"
+      ],
+      "default": "read-write"
+     },
+     "extent": {
+      "status": "established",
+      "basis": [
+       "§5.3",
+       "E10"
+      ],
+      "default": "operand-valid"
+     },
+     "slots": {
+      "status": "established",
+      "basis": [
+       "§2.1"
+      ],
+      "default": 1
+     },
+     "requires": [
+      {
+       "attribute": "kind-2d",
+       "when": [
+        {
+         "operand": "t",
+         "in": [
+          "VEC"
+         ]
+        }
+       ],
+       "fault": null,
+       "status": "unresolved",
+       "open": [
+        "TS-4"
+       ]
+      }
+     ],
+     "state": {
+      "valid_region": {
+       "status": "unresolved",
+       "open": [
+        "TS-2"
+       ]
+      },
+      "p_ready": {
+       "status": "unresolved",
+       "open": [
+        "TS-1"
+       ],
+       "applies_when": [
+        {
+         "operand_in": [
+          "ACC"
+         ]
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "dram": {
+    "class": "none",
+    "status": "established",
+    "basis": [
+     "§3",
+     "§8.6.4"
+    ]
+   },
+   "registers": [],
+   "constraints": [],
+   "faults": [],
+   "open": [
+    "TS-1",
+    "TS-2",
+    "TS-4"
+   ],
+   "numerics": {
+    "basis": [
+     "§5.3",
+     "§9",
+     "§9.1",
+     "E10"
+    ],
+    "note": "SFU accuracy and the special values are given by §5.3, §9 and §9.1 (E10) and are not represented as data."
+   }
+  },
+  "VLOG2": {
+   "class": "vector",
+   "completeness": "partial",
+   "v1": "no-statement",
+   "basis": [
+    "§5.3",
+    "§9",
+    "E10"
+   ],
+   "operands": [
+    {
+     "name": "t",
+     "field": "t",
+     "kind": "tile",
+     "role": "in-place operand",
+     "domain": {
+      "status": "established",
+      "basis": [
+       "§5.3"
+      ],
+      "scratchpads": [
+       "ACC",
+       "VEC"
+      ]
+     },
+     "effect": {
+      "status": "established",
+      "basis": [
+       "§5.3"
+      ],
+      "default": "read-write"
+     },
+     "extent": {
+      "status": "established",
+      "basis": [
+       "§5.3",
+       "E10"
+      ],
+      "default": "operand-valid"
+     },
+     "slots": {
+      "status": "established",
+      "basis": [
+       "§2.1"
+      ],
+      "default": 1
+     },
+     "requires": [
+      {
+       "attribute": "kind-2d",
+       "when": [
+        {
+         "operand": "t",
+         "in": [
+          "VEC"
+         ]
+        }
+       ],
+       "fault": null,
+       "status": "unresolved",
+       "open": [
+        "TS-4"
+       ]
+      }
+     ],
+     "state": {
+      "valid_region": {
+       "status": "unresolved",
+       "open": [
+        "TS-2"
+       ]
+      },
+      "p_ready": {
+       "status": "unresolved",
+       "open": [
+        "TS-1"
+       ],
+       "applies_when": [
+        {
+         "operand_in": [
+          "ACC"
+         ]
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "dram": {
+    "class": "none",
+    "status": "established",
+    "basis": [
+     "§3",
+     "§8.6.4"
+    ]
+   },
+   "registers": [],
+   "constraints": [],
+   "faults": [],
+   "open": [
+    "TS-1",
+    "TS-2",
+    "TS-4"
+   ],
+   "numerics": {
+    "basis": [
+     "§5.3",
+     "§9",
+     "E10"
+    ],
+    "note": "SFU accuracy is given by §5.3 and §9 (E10) and is not represented as data."
+   }
+  },
+  "VSIGMOID": {
+   "class": "vector",
+   "completeness": "partial",
+   "v1": "no-statement",
+   "basis": [
+    "§5.3",
+    "§9",
+    "E10"
+   ],
+   "operands": [
+    {
+     "name": "t",
+     "field": "t",
+     "kind": "tile",
+     "role": "in-place operand",
+     "domain": {
+      "status": "established",
+      "basis": [
+       "§5.3"
+      ],
+      "scratchpads": [
+       "ACC",
+       "VEC"
+      ]
+     },
+     "effect": {
+      "status": "established",
+      "basis": [
+       "§5.3"
+      ],
+      "default": "read-write"
+     },
+     "extent": {
+      "status": "established",
+      "basis": [
+       "§5.3",
+       "E10"
+      ],
+      "default": "operand-valid"
+     },
+     "slots": {
+      "status": "established",
+      "basis": [
+       "§2.1"
+      ],
+      "default": 1
+     },
+     "requires": [
+      {
+       "attribute": "kind-2d",
+       "when": [
+        {
+         "operand": "t",
+         "in": [
+          "VEC"
+         ]
+        }
+       ],
+       "fault": null,
+       "status": "unresolved",
+       "open": [
+        "TS-4"
+       ]
+      }
+     ],
+     "state": {
+      "valid_region": {
+       "status": "unresolved",
+       "open": [
+        "TS-2"
+       ]
+      },
+      "p_ready": {
+       "status": "unresolved",
+       "open": [
+        "TS-1"
+       ],
+       "applies_when": [
+        {
+         "operand_in": [
+          "ACC"
+         ]
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "dram": {
+    "class": "none",
+    "status": "established",
+    "basis": [
+     "§3",
+     "§8.6.4"
+    ]
+   },
+   "registers": [],
+   "constraints": [],
+   "faults": [],
+   "open": [
+    "TS-1",
+    "TS-2",
+    "TS-4"
+   ],
+   "numerics": {
+    "basis": [
+     "§5.3",
+     "§9",
+     "E10"
+    ],
+    "note": "SFU accuracy is given by §5.3 and §9 (E10) and is not represented as data."
+   }
+  },
+  "VFILL": {
+   "class": "vector",
+   "completeness": "partial",
+   "v1": "no-statement",
+   "basis": [
+    "§5.3",
+    "§12",
+    "E12"
+   ],
+   "operands": [
+    {
+     "name": "dst",
+     "field": "dst",
+     "kind": "tile",
+     "role": "destination",
+     "domain": {
+      "status": "established",
+      "basis": [
+       "E12"
+      ],
+      "scratchpads": [
+       "ACC",
+       "VEC"
+      ],
+      "note": "ACC: one slot. VEC: a 2-D tile only; a row tile is outside the domain (E12). The slot kind is a per-slot device property (GR-2) and is not expressed as a predicate."
+     },
+     "effect": {
+      "status": "established",
+      "basis": [
+       "E12"
+      ],
+      "default": "write"
+     },
+     "extent": {
+      "status": "established",
+      "basis": [
+       "E12"
+      ],
+      "default": "valid-fields",
+      "cases": [
+       {
+        "when": [
+         {
+          "field": "rows_valid",
+          "eq": 0
+         }
+        ],
+        "status": "unresolved",
+        "open": [
+         "AT-7"
+        ]
+       },
+       {
+        "when": [
+         {
+          "field": "cols_valid",
+          "eq": 0
+         }
+        ],
+        "status": "unresolved",
+        "open": [
+         "AT-7"
+        ]
+       }
+      ]
+     },
+     "slots": {
+      "status": "established",
+      "basis": [
+       "E12"
+      ],
+      "default": 1
+     },
+     "requires": [
+      {
+       "attribute": "kind-2d",
+       "when": [
+        {
+         "operand": "dst",
+         "in": [
+          "VEC"
+         ]
+        }
+       ],
+       "fault": null,
+       "status": "established",
+       "basis": [
+        "E12"
+       ]
+      }
+     ],
+     "state": {
+      "valid_region": {
+       "status": "established",
+       "basis": [
+        "E12",
+        "§2.1"
+       ],
+       "default": {
+        "rule": "replace",
+        "from": "fields"
+       },
+       "cases": [
+        {
+         "when": [
+          {
+           "field": "rows_valid",
+           "eq": 0
+          }
+         ],
+         "status": "unresolved",
+         "open": [
+          "AT-7"
+         ]
+        },
+        {
+         "when": [
+          {
+           "field": "cols_valid",
+           "eq": 0
+          }
+         ],
+         "status": "unresolved",
+         "open": [
+          "AT-7"
+         ]
+        }
+       ]
+      },
+      "p_ready": {
+       "status": "established",
+       "basis": [
+        "E12"
+       ],
+       "default": "clear",
+       "applies_when": [
+        {
+         "operand_in": [
+          "ACC"
+         ]
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "dram": {
+    "class": "none",
+    "status": "established",
+    "basis": [
+     "E12"
+    ]
+   },
+   "registers": [],
+   "constraints": [
+    {
+     "id": "rows-le-tm",
+     "kind": "le-device",
+     "field": "rows_valid",
+     "param": "T_M",
+     "fault": null,
+     "status": "established",
+     "basis": [
+      "E12"
+     ]
+    },
+    {
+     "id": "cols-le-tn",
+     "kind": "le-device",
+     "field": "cols_valid",
+     "param": "T_N",
+     "when": [
+      {
+       "operand": "dst",
+       "in": [
+        "ACC"
+       ]
+      }
+     ],
+     "fault": null,
+     "status": "established",
+     "basis": [
+      "E12"
+     ]
+    },
+    {
+     "id": "cols-le-tv",
+     "kind": "le-device",
+     "field": "cols_valid",
+     "param": "T_V",
+     "when": [
+      {
+       "operand": "dst",
+       "in": [
+        "VEC"
+       ]
+      }
+     ],
+     "fault": null,
+     "status": "established",
+     "basis": [
+      "E12"
+     ]
+    },
+    {
+     "id": "outside-domain",
+     "kind": "described",
+     "checkable": false,
+     "statement": "A VFILL into a VEC row tile, or one whose result is meant as INT32 elements, is outside the domain: neither legal nor illegal, and not specified (E12). A dst in INP, WGT or STATE, or an extent beyond the tile shape, is illegal. Neither an illegal nor an out-of-domain VFILL is conformant; no fault is assigned and hardware need not detect it.",
+     "fault": null,
+     "status": "established",
+     "basis": [
+      "E12"
+     ]
+    }
+   ],
+   "faults": [],
+   "open": [
+    "AT-7"
+   ],
+   "element_semantics": {
+    "status": "established",
+    "basis": [
+     "E12"
+    ],
+    "statement": "Every written element receives the binary32 bit pattern of imm unchanged, as an FP32 element: no conversion and no rounding; the sign of zero and every NaN payload are kept bit for bit."
+   }
+  },
+  "VTOPK": {
+   "class": "vector",
+   "completeness": "contradictory",
+   "v1": "no-statement",
+   "basis": [
+    "§5.3",
+    "§2.2"
+   ],
+   "operands": [
+    {
+     "name": "idx",
+     "field": "idx",
+     "kind": "tile",
+     "role": "indices",
+     "domain": {
+      "status": "established",
+      "basis": [
+       "§5.3"
+      ],
+      "scratchpads": [
+       "VEC"
+      ]
+     },
+     "effect": {
+      "status": "established",
+      "basis": [
+       "§5.3"
+      ],
+      "default": "write"
+     },
+     "extent": {
+      "status": "unresolved",
+      "open": [
+       "TS-2"
+      ]
+     },
+     "slots": {
+      "status": "established",
+      "basis": [
+       "§2.1"
+      ],
+      "default": 1
+     },
+     "requires": [
+      {
+       "attribute": "kind-row",
+       "fault": null,
+       "status": "established",
+       "basis": [
+        "§2.2"
+       ]
+      }
+     ],
+     "state": {
+      "valid_region": {
+       "status": "unresolved",
+       "open": [
+        "TS-2"
+       ]
+      },
+      "p_ready": {
+       "status": "not-applicable"
+      }
+     }
+    },
+    {
+     "name": "src",
+     "field": "src",
+     "kind": "tile",
+     "role": "scores",
+     "domain": {
+      "status": "contradictory",
+      "open": [
+       "M-7"
+      ]
+     },
+     "effect": {
+      "status": "established",
+      "basis": [
+       "§5.3"
+      ],
+      "default": "read"
+     },
+     "extent": {
+      "status": "unresolved",
+      "open": [
+       "OQ-4"
+      ]
+     },
+     "slots": {
+      "status": "established",
+      "basis": [
+       "§2.1"
+      ],
+      "default": 1
+     },
+     "requires": [],
+     "state": {
+      "valid_region": {
+       "status": "unresolved",
+       "open": [
+        "OQ-6"
+       ]
+      },
+      "p_ready": {
+       "status": "unresolved",
+       "open": [
+        "TS-1"
+       ],
+       "applies_when": [
+        {
+         "operand_in": [
+          "ACC"
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "val",
+     "field": "val",
+     "kind": "tile",
+     "role": "values",
+     "domain": {
+      "status": "established",
+      "basis": [
+       "§5.3"
+      ],
+      "scratchpads": [
+       "VEC"
+      ]
+     },
+     "effect": {
+      "status": "established",
+      "basis": [
+       "§5.3"
+      ],
+      "default": "write"
+     },
+     "present_when": [
+      {
+       "field": "val",
+       "present": true
+      }
+     ],
+     "extent": {
+      "status": "unresolved",
+      "open": [
+       "TS-2"
+      ]
+     },
+     "slots": {
+      "status": "established",
+      "basis": [
+       "§2.1"
+      ],
+      "default": 1
+     },
+     "requires": [
+      {
+       "attribute": "kind-row",
+       "fault": null,
+       "status": "established",
+       "basis": [
+        "§2.2"
+       ]
+      }
+     ],
+     "state": {
+      "valid_region": {
+       "status": "unresolved",
+       "open": [
+        "TS-2"
+       ]
+      },
+      "p_ready": {
+       "status": "not-applicable"
+      }
+     }
+    }
+   ],
+   "dram": {
+    "class": "none",
+    "status": "established",
+    "basis": [
+     "§3",
+     "§8.6.4"
+    ]
+   },
+   "registers": [
+    {
+     "field": "base_reg",
+     "effect": "read",
+     "present_when": [
+      {
+       "field": "base_reg",
+       "present": true
+      }
+     ],
+     "status": "established",
+     "basis": [
+      "§5.3",
+      "§5.7"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "id": "k-le-tv",
+     "kind": "le-device",
+     "field": "k",
+     "param": "T_V",
+     "fault": null,
+     "status": "established",
+     "basis": [
+      "§5.3"
+     ]
+    }
+   ],
+   "faults": [],
+   "open": [
+    "TS-2",
+    "M-7",
+    "TS-1",
+    "OQ-4",
+    "OQ-6"
+   ]
+  },
+  "VCOUNT": {
+   "class": "vector",
+   "completeness": "partial",
+   "v1": "no-statement",
+   "basis": [
+    "§5.3",
+    "§7"
+   ],
+   "operands": [
+    {
+     "name": "idx",
+     "field": "idx",
+     "kind": "tile",
+     "role": "indices",
+     "domain": {
+      "status": "established",
+      "basis": [
+       "§5.3"
+      ],
+      "scratchpads": [
+       "VEC"
+      ]
+     },
+     "effect": {
+      "status": "established",
+      "basis": [
+       "§5.3"
+      ],
+      "default": "read"
+     },
+     "extent": {
+      "status": "unresolved",
+      "open": [
+       "OQ-4"
+      ]
+     },
+     "slots": {
+      "status": "established",
+      "basis": [
+       "§2.1"
+      ],
+      "default": 1
+     },
+     "requires": [
+      {
+       "attribute": "kind-row",
+       "fault": null,
+       "status": "unresolved",
+       "open": [
+        "TS-4"
+       ]
+      }
+     ],
+     "state": {
+      "valid_region": {
+       "status": "unresolved",
+       "open": [
+        "OQ-6"
+       ]
+      },
+      "p_ready": {
+       "status": "not-applicable"
+      }
+     }
+    }
+   ],
+   "dram": {
+    "class": "none",
+    "status": "established",
+    "basis": [
+     "§3",
+     "§8.6.4"
+    ]
+   },
+   "registers": [
+    {
+     "field": "r",
+     "effect": "write",
+     "status": "established",
+     "basis": [
+      "§5.3",
+      "§7"
+     ]
+    }
+   ],
+   "constraints": [],
+   "faults": [],
+   "open": [
+    "TS-4",
+    "OQ-4",
+    "OQ-6"
+   ]
+  },
+  "VSEL": {
+   "class": "vector",
+   "completeness": "partial",
+   "v1": "no-statement",
+   "basis": [
+    "§5.3"
+   ],
+   "operands": [
+    {
+     "name": "dst",
+     "field": "dst",
+     "kind": "tile",
+     "role": "destination",
+     "domain": {
+      "status": "established",
+      "basis": [
+       "§5.3"
+      ],
+      "scratchpads": [
+       "VEC",
+       "ACC"
+      ]
+     },
+     "effect": {
+      "status": "established",
+      "basis": [
+       "§5.3"
+      ],
+      "default": "write"
+     },
+     "extent": {
+      "status": "unresolved",
+      "open": [
+       "TS-2"
+      ]
+     },
+     "slots": {
+      "status": "established",
+      "basis": [
+       "§2.1"
+      ],
+      "default": 1
+     },
+     "requires": [
+      {
+       "attribute": "kind-2d",
+       "when": [
+        {
+         "operand": "dst",
+         "in": [
+          "VEC"
+         ]
+        }
+       ],
+       "fault": null,
+       "status": "unresolved",
+       "open": [
+        "TS-4"
+       ]
+      }
+     ],
+     "state": {
+      "valid_region": {
+       "status": "unresolved",
+       "open": [
+        "TS-2"
+       ]
+      },
+      "p_ready": {
+       "status": "unresolved",
+       "open": [
+        "TS-1"
+       ],
+       "applies_when": [
+        {
+         "operand_in": [
+          "ACC"
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "a",
+     "field": "a",
+     "kind": "tile",
+     "role": "a",
+     "domain": {
+      "status": "established",
+      "basis": [
+       "§5.3"
+      ],
+      "scratchpads": [
+       "VEC",
+       "ACC"
+      ]
+     },
+     "effect": {
+      "status": "established",
+      "basis": [
+       "§5.3"
+      ],
+      "default": "read"
+     },
+     "extent": {
+      "status": "unresolved",
+      "open": [
+       "OQ-4"
+      ]
+     },
+     "slots": {
+      "status": "established",
+      "basis": [
+       "§2.1"
+      ],
+      "default": 1
+     },
+     "requires": [
+      {
+       "attribute": "kind-2d",
+       "when": [
+        {
+         "operand": "a",
+         "in": [
+          "VEC"
+         ]
+        }
+       ],
+       "fault": null,
+       "status": "unresolved",
+       "open": [
+        "TS-4"
+       ]
+      }
+     ],
+     "state": {
+      "valid_region": {
+       "status": "unresolved",
+       "open": [
+        "OQ-6"
+       ]
+      },
+      "p_ready": {
+       "status": "unresolved",
+       "open": [
+        "TS-1"
+       ],
+       "applies_when": [
+        {
+         "operand_in": [
+          "ACC"
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "b",
+     "field": "b",
+     "kind": "tile",
+     "role": "b",
+     "domain": {
+      "status": "established",
+      "basis": [
+       "§5.3"
+      ],
+      "scratchpads": [
+       "VEC",
+       "ACC"
+      ]
+     },
+     "effect": {
+      "status": "established",
+      "basis": [
+       "§5.3"
+      ],
+      "default": "read"
+     },
+     "extent": {
+      "status": "unresolved",
+      "open": [
+       "OQ-4"
+      ]
+     },
+     "slots": {
+      "status": "established",
+      "basis": [
+       "§2.1"
+      ],
+      "default": 1
+     },
+     "requires": [
+      {
+       "attribute": "kind-2d",
+       "when": [
+        {
+         "operand": "b",
+         "in": [
+          "VEC"
+         ]
+        }
+       ],
+       "fault": null,
+       "status": "unresolved",
+       "open": [
+        "TS-4"
+       ]
+      }
+     ],
+     "state": {
+      "valid_region": {
+       "status": "unresolved",
+       "open": [
+        "OQ-6"
+       ]
+      },
+      "p_ready": {
+       "status": "unresolved",
+       "open": [
+        "TS-1"
+       ],
+       "applies_when": [
+        {
+         "operand_in": [
+          "ACC"
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "mask",
+     "field": "mask",
+     "kind": "tile",
+     "role": "mask",
+     "domain": {
+      "status": "established",
+      "basis": [
+       "§5.3"
+      ],
+      "scratchpads": [
+       "VEC",
+       "ACC"
+      ]
+     },
+     "effect": {
+      "status": "established",
+      "basis": [
+       "§5.3"
+      ],
+      "default": "read"
+     },
+     "extent": {
+      "status": "unresolved",
+      "open": [
+       "OQ-4"
+      ]
+     },
+     "slots": {
+      "status": "established",
+      "basis": [
+       "§2.1"
+      ],
+      "default": 1
+     },
+     "requires": [
+      {
+       "attribute": "kind-2d",
+       "when": [
+        {
+         "operand": "mask",
+         "in": [
+          "VEC"
+         ]
+        }
+       ],
+       "fault": null,
+       "status": "unresolved",
+       "open": [
+        "TS-4"
+       ]
+      }
+     ],
+     "state": {
+      "valid_region": {
+       "status": "unresolved",
+       "open": [
+        "OQ-6"
+       ]
+      },
+      "p_ready": {
+       "status": "unresolved",
+       "open": [
+        "TS-1"
+       ],
+       "applies_when": [
+        {
+         "operand_in": [
+          "ACC"
+         ]
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "dram": {
+    "class": "none",
+    "status": "established",
+    "basis": [
+     "§3",
+     "§8.6.4"
+    ]
+   },
+   "registers": [],
+   "constraints": [],
+   "faults": [],
+   "open": [
+    "TS-1",
+    "TS-2",
+    "TS-4",
+    "OQ-4",
+    "OQ-6"
+   ]
+  },
+  "SEND": {
+   "class": "comm",
+   "completeness": "contradictory",
+   "v1": "not-implemented",
+   "basis": [
+    "§5.5",
+    "E6"
+   ],
+   "operands": [
+    {
+     "name": "src",
+     "field": "src",
+     "kind": "tile",
+     "role": "source",
+     "domain": {
+      "status": "established",
+      "basis": [
+       "§5.5"
+      ],
+      "scratchpads": [
+       "INP",
+       "WGT",
+       "VEC",
+       "ACC"
+      ]
+     },
+     "effect": {
+      "status": "established",
+      "basis": [
+       "§5.5"
+      ],
+      "default": "read"
+     },
+     "extent": {
+      "status": "contradictory",
+      "open": [
+       "M-2"
+      ]
+     },
+     "slots": {
+      "status": "established",
+      "basis": [
+       "§2.1"
+      ],
+      "default": 1
+     },
+     "requires": [
+      {
+       "attribute": "kind-2d",
+       "when": [
+        {
+         "operand": "src",
+         "in": [
+          "VEC"
+         ]
+        }
+       ],
+       "fault": null,
+       "status": "unresolved",
+       "open": [
+        "TS-4"
+       ]
+      }
+     ],
+     "state": {
+      "valid_region": {
+       "status": "unresolved",
+       "open": [
+        "OQ-6"
+       ]
+      },
+      "p_ready": {
+       "status": "unresolved",
+       "open": [
+        "TS-1"
+       ],
+       "applies_when": [
+        {
+         "operand_in": [
+          "ACC"
+         ]
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "dram": {
+    "class": "none",
+    "status": "established",
+    "basis": [
+     "§5.5",
+     "§8.6.6"
+    ],
+    "note": "v1 emulates the link through DRAM; that is an implementation path outside §8.6"
+   },
+   "registers": [],
+   "constraints": [],
+   "faults": [
+    "BAD_OPCODE"
+   ],
+   "open": [
+    "M-2",
+    "M-5",
+    "TS-1",
+    "TS-4",
+    "OQ-6"
+   ]
+  },
+  "RECV": {
+   "class": "comm",
+   "completeness": "partial",
+   "v1": "not-implemented",
+   "basis": [
+    "§5.5",
+    "E6"
+   ],
+   "operands": [
+    {
+     "name": "dst",
+     "field": "dst",
+     "kind": "tile",
+     "role": "destination",
+     "domain": {
+      "status": "established",
+      "basis": [
+       "§5.5"
+      ],
+      "scratchpads": [
+       "INP",
+       "WGT",
+       "VEC"
+      ]
+     },
+     "effect": {
+      "status": "established",
+      "basis": [
+       "§5.5"
+      ],
+      "default": "write"
+     },
+     "extent": {
+      "status": "unresolved",
+      "open": [
+       "TS-2"
+      ]
+     },
+     "slots": {
+      "status": "established",
+      "basis": [
+       "§2.1"
+      ],
+      "default": 1
+     },
+     "requires": [
+      {
+       "attribute": "kind-2d",
+       "when": [
+        {
+         "operand": "dst",
+         "in": [
+          "VEC"
+         ]
+        }
+       ],
+       "fault": null,
+       "status": "unresolved",
+       "open": [
+        "TS-4"
+       ]
+      }
+     ],
+     "state": {
+      "valid_region": {
+       "status": "unresolved",
+       "open": [
+        "TS-2"
+       ]
+      },
+      "p_ready": {
+       "status": "not-applicable"
+      }
+     }
+    }
+   ],
+   "dram": {
+    "class": "none",
+    "status": "established",
+    "basis": [
+     "§5.5",
+     "§8.6.6"
+    ],
+    "note": "v1 emulates the link through DRAM; that is an implementation path outside §8.6"
+   },
+   "registers": [],
+   "constraints": [],
+   "faults": [
+    "BAD_OPCODE"
+   ],
+   "open": [
+    "TS-2",
+    "M-5",
+    "TS-4"
+   ]
+  },
+  "RECV.ANY": {
+   "class": "comm",
+   "completeness": "contradictory",
+   "v1": "not-implemented",
+   "basis": [
+    "§5.5",
+    "E6"
+   ],
+   "operands": [
+    {
+     "name": "dst",
+     "field": "dst",
+     "kind": "tile",
+     "role": "destination",
+     "domain": {
+      "status": "unresolved",
+      "open": [
+       "OD-4"
+      ]
+     },
+     "effect": {
+      "status": "established",
+      "basis": [
+       "§5.5"
+      ],
+      "default": "write"
+     },
+     "extent": {
+      "status": "unresolved",
+      "open": [
+       "TS-2"
+      ]
+     },
+     "slots": {
+      "status": "established",
+      "basis": [
+       "§2.1"
+      ],
+      "default": 1
+     },
+     "requires": [],
+     "state": {
+      "valid_region": {
+       "status": "unresolved",
+       "open": [
+        "TS-2"
+       ]
+      },
+      "p_ready": {
+       "status": "unresolved",
+       "open": [
+        "OD-4"
+       ]
+      }
+     }
+    }
+   ],
+   "dram": {
+    "class": "none",
+    "status": "established",
+    "basis": [
+     "§5.5",
+     "§8.6.6"
+    ],
+    "note": "v1 emulates the link through DRAM; that is an implementation path outside §8.6"
+   },
+   "registers": [
+    {
+     "field": null,
+     "effect": "write",
+     "note": "r <- source chip (§5.5); no encoded field",
+     "status": "contradictory",
+     "open": [
+      "M-3"
+     ]
+    }
+   ],
+   "constraints": [],
+   "faults": [
+    "BAD_OPCODE"
+   ],
+   "open": [
+    "OD-4",
+    "M-3",
+    "M-5",
+    "TS-2"
+   ]
+  },
+  "LOOP": {
+   "class": "control",
+   "completeness": "partial",
+   "v1": "no-statement",
+   "basis": [
+    "§5.7",
+    "§7"
+   ],
+   "operands": [],
+   "dram": {
+    "class": "none",
+    "status": "established",
+    "basis": [
+     "§3",
+     "§8.6.4"
+    ]
+   },
+   "registers": [
+    {
+     "field": "r",
+     "effect": "read",
+     "present_when": [
+      {
+       "field": "r",
+       "present": true
+      }
+     ],
+     "status": "established",
+     "basis": [
+      "§5.7",
+      "§7"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "id": "loop-depth",
+     "kind": "described",
+     "checkable": false,
+     "statement": "Nesting depth at least 2",
+     "fault": null,
+     "status": "established",
+     "basis": [
+      "§5.7"
+     ]
+    },
+    {
+     "id": "step-zero",
+     "kind": "described",
+     "checkable": false,
+     "when": [
+      {
+       "field": "r",
+       "present": true
+      },
+      {
+       "field": "step",
+       "eq": 0
+      }
+     ],
+     "statement": "Register form with step = 0",
+     "fault": null,
+     "status": "unresolved",
+     "open": [
+      "OQ-3"
+     ]
+    },
+    {
+     "id": "static-count-zero",
+     "kind": "described",
+     "checkable": false,
+     "when": [
+      {
+       "field": "r",
+       "present": false
+      },
+      {
+       "field": "n",
+       "eq": 0
+      }
+     ],
+     "statement": "Static form with n = 0",
+     "fault": null,
+     "status": "unresolved",
+     "open": [
+      "OQ-3"
+     ]
+    }
+   ],
+   "faults": [],
+   "open": [
+    "OQ-3"
+   ]
+  },
+  "ENDLOOP": {
+   "class": "control",
+   "completeness": "complete",
+   "v1": "no-statement",
+   "basis": [
+    "§5.7"
+   ],
+   "operands": [],
+   "dram": {
+    "class": "none",
+    "status": "established",
+    "basis": [
+     "§3",
+     "§8.6.4"
+    ]
+   },
+   "registers": [],
+   "constraints": [],
+   "faults": [],
+   "open": []
+  },
+  "FINISH": {
+   "class": "control",
+   "completeness": "complete",
+   "v1": "no-statement",
+   "basis": [
+    "§5.7",
+    "§8.3",
+    "§8.6.5"
+   ],
+   "operands": [],
+   "dram": {
+    "class": "none",
+    "status": "established",
+    "basis": [
+     "§3",
+     "§8.6.4"
+    ]
+   },
+   "registers": [],
+   "constraints": [],
+   "faults": [
+    "TOKEN_LEAK"
+   ],
+   "open": []
+  },
+  "SETSCALE": {
+   "class": "control",
+   "completeness": "complete",
+   "v1": "no-statement",
+   "basis": [
+    "§5.7",
+    "§7"
+   ],
+   "operands": [],
+   "dram": {
+    "class": "none",
+    "status": "established",
+    "basis": [
+     "§3",
+     "§8.6.4"
+    ]
+   },
+   "registers": [
+    {
+     "field": "r",
+     "effect": "write",
+     "status": "established",
+     "basis": [
+      "§5.7",
+      "§7"
+     ]
+    }
+   ],
+   "constraints": [],
+   "faults": [],
+   "open": []
+  },
+  "SETBASE": {
+   "class": "control",
+   "completeness": "contradictory",
+   "v1": "no-statement",
+   "basis": [
+    "§5.7",
+    "§7",
+    "§12"
+   ],
+   "operands": [],
+   "dram": {
+    "class": "none",
+    "status": "established",
+    "basis": [
+     "§3",
+     "§8.6.4"
+    ]
+   },
+   "registers": [
+    {
+     "field": "r",
+     "effect": "write",
+     "status": "established",
+     "basis": [
+      "§5.7",
+      "§7"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "id": "immediate-width",
+     "kind": "described",
+     "checkable": false,
+     "statement": "Immediate: imm64 (§5.7) against s32 imm (§12) with 32-bit registers (§5, §7)",
+     "fault": null,
+     "status": "contradictory",
+     "open": [
+      "OQ-1"
+     ]
+    }
+   ],
+   "faults": [],
+   "open": [
+    "OQ-1"
+   ]
+  },
+  "SETMASK": {
+   "class": "control",
+   "completeness": "complete",
+   "v1": "no-statement",
+   "basis": [
+    "§5.7",
+    "§7"
+   ],
+   "operands": [],
+   "dram": {
+    "class": "none",
+    "status": "established",
+    "basis": [
+     "§3",
+     "§8.6.4"
+    ]
+   },
+   "registers": [
+    {
+     "field": "r",
+     "effect": "write",
+     "status": "established",
+     "basis": [
+      "§5.7",
+      "§7"
+     ]
+    }
+   ],
+   "constraints": [],
+   "faults": [],
+   "open": []
+  }
+ }
+}

@@ -23,7 +23,8 @@ little-endian):
 
 Immediates are IEEE binary32 (`asm.Program` rounds at emission; the simulator has always computed with
 float32). A `Region` is a descriptor-table entry referenced by an 8-bit id; equal regions share one entry.
-`FIELD_SPECS` below is the per-opcode field map and is the normative table of §12.
+`FIELD_SPECS` below is the per-opcode field map of §12. Since ISA-S1 S1-b the tables of this module are built from
+the declarative source data/isa_encoding.json; the encode/decode algorithms are this module's.
 """
 from __future__ import annotations
 
@@ -31,53 +32,43 @@ import struct
 from dataclasses import dataclass
 
 from .model import QUEUE_OF, SP, VEC_OPS, Instr, Q, Region, TRef
+from .source import load_encoding_source
 
-VERSION = 1
-MAGIC = b"AIX\0"
-HEADER_BYTES = 32
-DESC_BYTES = 48
-WORD_BYTES = 16
-MAX_DESC = 256
-NONE64 = (1 << 64) - 1
+# Tables built from the declarative encoding source (data/isa_encoding.json, ISA-S1 S1-b) under their original
+# names. The algorithms below are unchanged; tests/test_s1b_baseline.py holds them to the pre-migration baseline.
+_SRC = load_encoding_source()
+_ST = _SRC["stream"]
+VERSION = _SRC["encoding_version"]
+MAGIC = bytes.fromhex(_ST["magic_hex"])
+HEADER_BYTES = _ST["header_bytes"]
+DESC_BYTES = _ST["descriptor_bytes"]
+WORD_BYTES = _ST["word_bytes"]
+MAX_DESC = _ST["max_descriptors"]
+NONE64 = int(_ST["absent_u64"], 16)
 
-QUEUES = [Q.LOAD, Q.MMA, Q.VEC, Q.STORE, Q.COMM, Q.FE]
+QUEUES = [Q(q) for q in _SRC["queues"]]
 QUEUE_CODE = {q: i for i, q in enumerate(QUEUES)}
-SPS = [SP.INP, SP.WGT, SP.ACC, SP.VEC, SP.STATE]
+SPS = [SP(s) for s in _SRC["scratchpads"]]
 SP_CODE = {sp: i for i, sp in enumerate(SPS)}
-DTYPES = ["bf16", "f32", "i32", "f8.t", "f8.b32", "f4.b32", "f4.r16"]
+DTYPES = list(_SRC["dtypes"])
 DTYPE_CODE = {d: i for i, d in enumerate(DTYPES)}
 
 # opcode numbers: fixed for the life of the encoding; EXT = 63 is the extension word
-OPCODES = [
-    "PUSH", "POP",
-    "LOAD.2D", "LOAD.3D", "LOAD.IDX", "STORE.2D", "STORE.IDX",
-    "MMA", "MMA.T", "MMA.MASKED",
-    "VROWMAX", "VROWSUM", "VSUB", "VMUL", "VADD", "VMAX", "VNEG", "VSCALE_ACC", "VGATE", "VCVT", "VCOPY",
-    "VMASK", "VEXP2", "VEXP2.SUM", "VRCP", "VLOG2", "VSIGMOID", "VFILL", "VTOPK", "VCOUNT", "VSEL",
-    "SEND", "RECV", "RECV.ANY",
-    "LOOP", "ENDLOOP", "FINISH", "SETSCALE", "SETBASE", "SETMASK",
-]
+OPCODES = [o["op"] for o in _SRC["opcodes"]]
 OPCODE_CODE = {op: i for i, op in enumerate(OPCODES)}
-EXT = 63
+EXT = _ST["extension"]["opcode"]
 assert len(OPCODES) < EXT
 assert set(OPCODES) - {"PUSH", "POP"} == set(QUEUE_OF), set(QUEUE_OF) ^ (set(OPCODES) - {"PUSH", "POP"})
 
-FLAG = dict(accumulate=0, wide=1, inplace=2, to_bf16_present=3, to_bf16=4, imm=5, vec=6, val=7, base_reg=8, width=9)
-FLAG_NEXT_SHIFT = 14
+FLAG = dict(_SRC["flags"])
+FLAG_NEXT_SHIFT = _ST["flag_next_shift"]
 
-QUAL_TABLES = {
-    "mask_mode": ["add", "mul"],
-    "op": ["mul", "add", "decay"],          # VGATE
-    "kind": ["causal", "band", "tile"],     # VMASK
-    "loop_form": ["n", "r"],
-}
+QUAL_TABLES = {k: list(v) for k, v in _SRC["qualifier_tables"].items()}
 
 # loop-variant field names (ISA §6 `incr`), 6-bit ids
-INCR_FIELDS = ["region.base", "region.scales_base", "col0", "row0", "nrows", "rows_valid", "cols_valid", "q_off", "k_off",
-               "dst", "src", "acc", "a", "b", "idx", "vec", "mask", "t", "val", "n", "step", "k", "bound", "width", "chip", "tag",
-               "row_bytes", "imm"]
+INCR_FIELDS = list(_SRC["incr_fields"])
 INCR_FIELD_CODE = {f: i for i, f in enumerate(INCR_FIELDS)}
-INCR_KINDS = ["", "_slot", "_mod"]
+INCR_KINDS = list(_SRC["incr_kinds"])
 
 # Field kinds: tref | desc | u8 | u16 | s16 | reg | f32 | u32 | s32 | flag | qual:<table> | queue (in the qualifier)
 # Positions: A B C D (16-bit), B_lo / B_hi (8-bit halves of B), imm (32), imm_hi / imm_lo (16-bit halves),
@@ -92,54 +83,8 @@ class F:
     opt: str | None = None   # presence flag name
 
 
-_LD2D = [F("dst", "tref", "A"), F("region", "desc", "B_lo"), F("row0", "u16", "C"), F("col0", "u16", "D"),
-         F("rows_valid", "u16", "imm_hi"), F("cols_valid", "u16", "imm_lo")]
-_BIN = [F("src", "tref", "A"), F("vec", "tref", "B", "vec"), F("imm", "f32", "imm", "imm")]
-
-FIELD_SPECS: dict[str, list[F]] = {
-    "PUSH": [F("to", "queue", "qual")],
-    "POP": [F("from", "queue", "qual")],
-    "LOAD.2D": _LD2D,
-    "LOAD.3D": _LD2D,
-    "LOAD.IDX": [F("dst", "tref", "A"), F("region", "desc", "B_lo"), F("nrows", "u8", "B_hi"), F("idx", "tref", "C"),
-                 F("col0", "u16", "D"), F("row_bytes", "u16", "imm_hi"), F("cols_valid", "u16", "imm_lo")],
-    "STORE.2D": [F("src", "tref", "A"), F("region", "desc", "B_lo"), F("row0", "u16", "C"), F("col0", "u16", "D"),
-                 F("rows_valid", "u16", "imm_hi"), F("cols_valid", "u16", "imm_lo"), F("wide", "flag", "flag")],
-    "STORE.IDX": [F("src", "tref", "A"), F("region", "desc", "B_lo"), F("nrows", "u8", "B_hi"), F("idx", "tref", "C"),
-                  F("cols_valid", "u16", "imm_lo")],
-    "MMA": [F("acc", "tref", "A"), F("a", "tref", "B"), F("b", "tref", "C"), F("row0", "u16", "D"),
-            F("accumulate", "flag", "flag"), F("wide", "flag", "flag")],
-    "MMA.T": [F("acc", "tref", "A"), F("a", "tref", "B"), F("b", "tref", "C"), F("accumulate", "flag", "flag")],
-    "MMA.MASKED": [F("acc", "tref", "A"), F("a", "tref", "B"), F("b", "tref", "C"), F("mask", "tref", "D"),
-                   F("row0", "u16", "imm_lo"), F("accumulate", "flag", "flag"), F("mask_mode", "qual:mask_mode", "qual")],
-    "VROWMAX": [F("dst", "tref", "A"), F("src", "tref", "B")],
-    "VROWSUM": [F("dst", "tref", "A"), F("src", "tref", "B")],
-    "VCOPY": [F("dst", "tref", "A"), F("src", "tref", "B")],
-    "VSUB": _BIN, "VMUL": _BIN, "VADD": _BIN, "VMAX": _BIN,
-    "VNEG": [F("src", "tref", "A")],
-    "VSCALE_ACC": [F("acc", "tref", "A"), F("vec", "tref", "B"), F("wide", "flag", "flag")],
-    "VGATE": [F("acc", "tref", "A"), F("vec", "tref", "B"), F("op", "qual:op", "qual")],
-    "VCVT": [F("dst", "tref", "A"), F("src", "tref", "B"), F("row0", "u16", "D"), F("inplace", "flag", "flag"),
-             F("to_bf16", "flag", "flag", "to_bf16_present")],
-    "VMASK": [F("acc", "tref", "A"), F("vec", "tref", "B", "vec"), F("width", "u16", "C", "width"),
-              F("q_off", "s16", "imm_hi"), F("k_off", "s16", "imm_lo"), F("kind", "qual:kind", "qual")],
-    "VEXP2": [F("t", "tref", "A"), F("vec", "tref", "B", "vec")],
-    "VEXP2.SUM": [F("t", "tref", "A"), F("dst", "tref", "B"), F("vec", "tref", "C", "vec")],
-    "VRCP": [F("t", "tref", "A")], "VLOG2": [F("t", "tref", "A")], "VSIGMOID": [F("t", "tref", "A")],
-    "VFILL": [F("dst", "tref", "A"), F("imm", "f32", "imm"), F("rows_valid", "u16", "C"), F("cols_valid", "u16", "D")],
-    "VTOPK": [F("idx", "tref", "A"), F("src", "tref", "B"), F("val", "tref", "C", "val"), F("base_reg", "reg", "D", "base_reg"),
-              F("k", "u16", "imm_hi"), F("axis", "u16", "imm_lo")],
-    "VCOUNT": [F("r", "reg", "A"), F("idx", "tref", "B"), F("bound", "u32", "imm")],
-    "VSEL": [F("dst", "tref", "A"), F("a", "tref", "B"), F("b", "tref", "C"), F("mask", "tref", "D")],
-    "SEND": [F("src", "tref", "A"), F("chip", "u16", "imm_hi"), F("tag", "u16", "imm_lo")],
-    "RECV": [F("dst", "tref", "A"), F("chip", "u16", "imm_hi"), F("tag", "u16", "imm_lo")],
-    "RECV.ANY": [F("dst", "tref", "A"), F("tag", "u16", "imm_lo")],
-    "LOOP": [F("n", "u32", "imm", "loop_n"), F("r", "reg", "A", "loop_r"), F("step", "u16", "C", "loop_r")],
-    "ENDLOOP": [], "FINISH": [],
-    "SETSCALE": [F("r", "reg", "A"), F("imm", "s32", "imm")],
-    "SETBASE": [F("r", "reg", "A"), F("imm", "s32", "imm")],
-    "SETMASK": [F("r", "reg", "A"), F("imm", "s32", "imm")],
-}
+FIELD_SPECS: dict[str, list[F]] = {op: [F(f["name"], f["kind"], f["pos"], f.get("opt")) for f in fs]
+                                   for op, fs in _SRC["field_specs"].items()}
 assert set(FIELD_SPECS) == set(OPCODES)
 assert VEC_OPS <= set(FIELD_SPECS)
 

@@ -1,0 +1,13 @@
+# VB-1 export-metadata
+# HEAD b549a50f71f9af1e880df9c98d9f23ea53dbe73a
+# status before: []
+# date 2026-12-20T03:41:08Z
+# python3: /Users/kevinli/miniconda3/bin/python3; Python 3.11.4
+# cwd /private/tmp/claude-501/s/849513448308/scratchpad/s1c-corrective
+# command: PYTHONPATH=python python3 -m aix_isa export-metadata
+
+
+# exit status: 0
+# git status --short after:
+ M generated/draft/aix_isa_metadata.json
+# sha256 draft: 0baece5537bb19b0935244bc62af5f34f95b4ba8477556c0b59ff211e5f9f650  generated/draft/aix_isa_metadata.json

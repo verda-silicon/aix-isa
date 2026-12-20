@@ -9,6 +9,8 @@ from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any, Optional
 
+from .source import SourceError, load_encoding_source
+
 
 class Q(str, Enum):
     LOAD = "LOAD"
@@ -27,32 +29,18 @@ class SP(str, Enum):
     STATE = "STATE"
 
 
-# Token graph (ISA §8.1). Any PUSH/POP on an edge not listed is BAD_EDGE.
-EDGES = {
-    (Q.LOAD, Q.MMA), (Q.LOAD, Q.VEC), (Q.MMA, Q.VEC), (Q.VEC, Q.MMA),
-    (Q.MMA, Q.LOAD), (Q.VEC, Q.LOAD), (Q.VEC, Q.STORE), (Q.MMA, Q.STORE),
-    (Q.STORE, Q.VEC), (Q.STORE, Q.MMA), (Q.COMM, Q.MMA), (Q.COMM, Q.VEC),
-    (Q.MMA, Q.COMM), (Q.VEC, Q.COMM), (Q.LOAD, Q.COMM),
-    (Q.LOAD, Q.STORE), (Q.STORE, Q.LOAD),
-}
+# The tables below are built from the declarative encoding source (data/isa_encoding.json, ISA-S1 S1-b);
+# their names, types and contents are those of the hand-written tables they replace (tests/test_s1b_baseline.py).
+_SRC = load_encoding_source()
+if [q.value for q in Q] != _SRC["queues"] or [s.value for s in SP] != _SRC["scratchpads"]:
+    raise SourceError("the Q / SP enumerations disagree with the encoding source")
 
-# Which queue executes which opcode.
-QUEUE_OF = {
-    "LOAD.2D": Q.LOAD, "LOAD.3D": Q.LOAD, "LOAD.IDX": Q.LOAD,
-    "STORE.2D": Q.STORE, "STORE.IDX": Q.STORE,
-    "MMA": Q.MMA, "MMA.T": Q.MMA, "MMA.MASKED": Q.MMA,
-    "SEND": Q.COMM, "RECV": Q.COMM, "RECV.ANY": Q.COMM,
-    "LOOP": Q.FE, "ENDLOOP": Q.FE, "FINISH": Q.FE,
-    "SETSCALE": Q.FE, "SETBASE": Q.FE, "SETMASK": Q.FE,
-    # PUSH/POP are tagged with their own queue at construction.
-}
-VEC_OPS = {
-    "VROWMAX", "VROWSUM", "VSUB", "VMUL", "VADD", "VSCALE_ACC", "VGATE", "VCVT",
-    "VMASK", "VTOPK", "VCOUNT", "VSEL", "VEXP2", "VEXP2.SUM", "VRCP", "VLOG2",
-    "VSIGMOID", "VNEG", "VFILL", "VMAX", "VCOPY",
-}
-for _op in VEC_OPS:
-    QUEUE_OF[_op] = Q.VEC
+# Token graph (ISA §8.1). Any PUSH/POP on an edge not listed is BAD_EDGE.
+EDGES = {(Q(a), Q(b)) for a, b in _SRC["edges"]}
+
+# Which queue executes which opcode. PUSH/POP are tagged with their own queue at construction.
+QUEUE_OF = {o["op"]: Q(o["queue"]) for o in _SRC["opcodes"] if o["queue"] is not None}
+VEC_OPS = {op for op, q in QUEUE_OF.items() if q == Q.VEC}
 
 
 @dataclass(frozen=True)

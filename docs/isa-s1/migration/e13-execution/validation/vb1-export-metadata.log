@@ -1,0 +1,12 @@
+# VB-1 export-metadata
+# HEAD 2a37565db3728180ab51b2e260bf7717fc985ca8
+# status before: []
+# date 2026-12-20T05:36:58Z
+# python3: /Users/kevinli/miniconda3/bin/python3; Python 3.11.4
+# cwd /Users/kevinli/Documents/workspace/verda-silicon/aix-isa
+# command: PYTHONPATH=python python3 -m aix_isa export-metadata
+
+# exit status: 0
+# git status --short after:
+ M generated/draft/aix_isa_metadata.json
+# sha256 draft: ee8ca1b91ac28e78e521a4d7d4bf26ae3a6e4cb856268c2c5017181947624721  generated/draft/aix_isa_metadata.json

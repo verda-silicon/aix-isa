@@ -1,0 +1,9 @@
+# VB-4 encoding / generated-view hash comparison
+# HEAD 154e9e37cb2150a087c09d99f285505fc68c88ca
+# date 2026-12-20T05:37:15Z
+shasum: python/aix_isa/data/isa_encoding.json generated/aix_isa_pkg.sv generated/aix_isa.h: No such file or directory
+# git diff --stat 6783f6a -- generated/aix_isa_pkg.sv generated/aix_isa.h:
+# git diff --stat aaa21e95 -- (three files):
+# git diff --stat 64b5e7d -- (three files):
+# end of diffs (empty above = identical)
+# git status --short:

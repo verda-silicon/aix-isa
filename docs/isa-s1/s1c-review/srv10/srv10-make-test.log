@@ -1,0 +1,11 @@
+# SRV-10 make test
+# workspace: git archive of aix-isa 64b5e7dc3d90422b34edbf47ed4cb977540f7be4 (tree-identical to 145a809f for python tests generated spec Makefile pyproject.toml)
+# date: 2026-12-19T19:55:44Z
+# Python 3.11.4; pytest 9.2.0; Darwin 27.0.0
+# command: make test
+
+python3 -m pytest -q
+........................................................................ [ 50%]
+......................................................................   [100%]
+142 passed in 3.26s
+# exit status: 0

@@ -1,0 +1,11 @@
+# SRV-10 make check-gen
+# workspace: git archive of aix-isa 64b5e7dc3d90422b34edbf47ed4cb977540f7be4
+# date: 2026-12-19T19:55:52Z
+# Python 3.11.4
+# command: make check-gen
+
+python3 -c "import aix_isa.generate as g, sys; \
+	  sv = open('generated/aix_isa_pkg.sv').read() == g.sv_package(); \
+	  c = open('generated/aix_isa.h').read() == g.c_header(); \
+	  sys.exit(0 if sv and c else 'generated/ is stale: run make gen')"
+# exit status: 0

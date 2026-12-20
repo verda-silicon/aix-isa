@@ -1,0 +1,1291 @@
+{
+ "format": "aix-isa-encoding-source",
+ "source_version": 1,
+ "description": "Declarative source of the AIX ISA v0.1 encoding and architectural identity tables (ISA-S1 S1-b). The Python tables of aix_isa.model and aix_isa.encoding are built from this file under their existing names; the encode/decode algorithms are in encoding.py. Normative within its scope (spec §12, §8.1, §1); semantics not representable here remain in the specification prose.",
+ "encoding_version": 1,
+ "isa_version": "0.1.0",
+ "clauses": [
+  "§1",
+  "§2.3",
+  "§4",
+  "§8.1",
+  "§12"
+ ],
+ "stream": {
+  "magic_hex": "41495800",
+  "header_bytes": 32,
+  "descriptor_bytes": 48,
+  "word_bytes": 16,
+  "max_descriptors": 256,
+  "absent_u64": "0xffffffffffffffff",
+  "byte_order": "little",
+  "header_layout": [
+   {
+    "name": "magic",
+    "type": "bytes",
+    "offset": 0,
+    "size": 4
+   },
+   {
+    "name": "version",
+    "type": "u8",
+    "offset": 4
+   },
+   {
+    "name": "reserved0",
+    "type": "u8",
+    "offset": 5
+   },
+   {
+    "name": "n_desc",
+    "type": "u16",
+    "offset": 6
+   },
+   {
+    "name": "n_words",
+    "type": "u32",
+    "offset": 8
+   },
+   {
+    "name": "n_instrs",
+    "type": "u32",
+    "offset": 12
+   },
+   {
+    "name": "reserved1",
+    "type": "bytes",
+    "offset": 16,
+    "size": 16
+   }
+  ],
+  "descriptor_layout": [
+   {
+    "name": "base",
+    "type": "u64",
+    "offset": 0
+   },
+   {
+    "name": "scales_base",
+    "type": "u64",
+    "offset": 8
+   },
+   {
+    "name": "stride",
+    "type": "u32",
+    "offset": 16,
+    "count": 3
+   },
+   {
+    "name": "shape",
+    "type": "u32",
+    "offset": 28,
+    "count": 3
+   },
+   {
+    "name": "scale_t",
+    "type": "f32",
+    "offset": 40
+   },
+   {
+    "name": "dtype",
+    "type": "u8",
+    "offset": 44
+   },
+   {
+    "name": "ndim",
+    "type": "u8",
+    "offset": 45
+   },
+   {
+    "name": "scales_stride",
+    "type": "u16",
+    "offset": 46
+   }
+  ],
+  "word_layout": [
+   {
+    "name": "queue",
+    "hi": 127,
+    "lo": 125
+   },
+   {
+    "name": "opcode",
+    "hi": 124,
+    "lo": 119
+   },
+   {
+    "name": "qualifier",
+    "hi": 118,
+    "lo": 112
+   },
+   {
+    "name": "flags",
+    "hi": 111,
+    "lo": 96
+   },
+   {
+    "name": "A",
+    "hi": 95,
+    "lo": 80
+   },
+   {
+    "name": "B",
+    "hi": 79,
+    "lo": 64
+   },
+   {
+    "name": "C",
+    "hi": 63,
+    "lo": 48
+   },
+   {
+    "name": "D",
+    "hi": 47,
+    "lo": 32
+   },
+   {
+    "name": "imm",
+    "hi": 31,
+    "lo": 0
+   }
+  ],
+  "sub_positions": {
+   "B_lo": {
+    "of": "B",
+    "hi": 7,
+    "lo": 0
+   },
+   "B_hi": {
+    "of": "B",
+    "hi": 15,
+    "lo": 8
+   },
+   "imm_hi": {
+    "of": "imm",
+    "hi": 31,
+    "lo": 16
+   },
+   "imm_lo": {
+    "of": "imm",
+    "hi": 15,
+    "lo": 0
+   }
+  },
+  "tref_layout": {
+   "scratchpad": {
+    "hi": 15,
+    "lo": 12
+   },
+   "slot": {
+    "hi": 11,
+    "lo": 0
+   }
+  },
+  "extension": {
+   "opcode": 63,
+   "max_words": 3,
+   "entries_per_word": 2,
+   "entry_slots": [
+    {
+     "hi": 95,
+     "lo": 48
+    },
+    {
+     "hi": 47,
+     "lo": 0
+    }
+   ],
+   "entry_layout": [
+    {
+     "name": "kind",
+     "hi": 47,
+     "lo": 46
+    },
+    {
+     "name": "field",
+     "hi": 45,
+     "lo": 40
+    },
+    {
+     "name": "level",
+     "hi": 39,
+     "lo": 36
+    },
+    {
+     "name": "reserved",
+     "hi": 35,
+     "lo": 32
+    },
+    {
+     "name": "step",
+     "hi": 31,
+     "lo": 0,
+     "signed": true
+    }
+   ],
+   "count_in": "qualifier"
+  },
+  "flag_next_shift": 14
+ },
+ "queues": [
+  "LOAD",
+  "MMA",
+  "VEC",
+  "STORE",
+  "COMM",
+  "FE"
+ ],
+ "scratchpads": [
+  "INP",
+  "WGT",
+  "ACC",
+  "VEC",
+  "STATE"
+ ],
+ "dtypes": [
+  "bf16",
+  "f32",
+  "i32",
+  "f8.t",
+  "f8.b32",
+  "f4.b32",
+  "f4.r16"
+ ],
+ "opcodes": [
+  {
+   "op": "PUSH",
+   "queue": null
+  },
+  {
+   "op": "POP",
+   "queue": null
+  },
+  {
+   "op": "LOAD.2D",
+   "queue": "LOAD"
+  },
+  {
+   "op": "LOAD.3D",
+   "queue": "LOAD"
+  },
+  {
+   "op": "LOAD.IDX",
+   "queue": "LOAD"
+  },
+  {
+   "op": "STORE.2D",
+   "queue": "STORE"
+  },
+  {
+   "op": "STORE.IDX",
+   "queue": "STORE"
+  },
+  {
+   "op": "MMA",
+   "queue": "MMA"
+  },
+  {
+   "op": "MMA.T",
+   "queue": "MMA"
+  },
+  {
+   "op": "MMA.MASKED",
+   "queue": "MMA"
+  },
+  {
+   "op": "VROWMAX",
+   "queue": "VEC"
+  },
+  {
+   "op": "VROWSUM",
+   "queue": "VEC"
+  },
+  {
+   "op": "VSUB",
+   "queue": "VEC"
+  },
+  {
+   "op": "VMUL",
+   "queue": "VEC"
+  },
+  {
+   "op": "VADD",
+   "queue": "VEC"
+  },
+  {
+   "op": "VMAX",
+   "queue": "VEC"
+  },
+  {
+   "op": "VNEG",
+   "queue": "VEC"
+  },
+  {
+   "op": "VSCALE_ACC",
+   "queue": "VEC"
+  },
+  {
+   "op": "VGATE",
+   "queue": "VEC"
+  },
+  {
+   "op": "VCVT",
+   "queue": "VEC"
+  },
+  {
+   "op": "VCOPY",
+   "queue": "VEC"
+  },
+  {
+   "op": "VMASK",
+   "queue": "VEC"
+  },
+  {
+   "op": "VEXP2",
+   "queue": "VEC"
+  },
+  {
+   "op": "VEXP2.SUM",
+   "queue": "VEC"
+  },
+  {
+   "op": "VRCP",
+   "queue": "VEC"
+  },
+  {
+   "op": "VLOG2",
+   "queue": "VEC"
+  },
+  {
+   "op": "VSIGMOID",
+   "queue": "VEC"
+  },
+  {
+   "op": "VFILL",
+   "queue": "VEC"
+  },
+  {
+   "op": "VTOPK",
+   "queue": "VEC"
+  },
+  {
+   "op": "VCOUNT",
+   "queue": "VEC"
+  },
+  {
+   "op": "VSEL",
+   "queue": "VEC"
+  },
+  {
+   "op": "SEND",
+   "queue": "COMM"
+  },
+  {
+   "op": "RECV",
+   "queue": "COMM"
+  },
+  {
+   "op": "RECV.ANY",
+   "queue": "COMM"
+  },
+  {
+   "op": "LOOP",
+   "queue": "FE"
+  },
+  {
+   "op": "ENDLOOP",
+   "queue": "FE"
+  },
+  {
+   "op": "FINISH",
+   "queue": "FE"
+  },
+  {
+   "op": "SETSCALE",
+   "queue": "FE"
+  },
+  {
+   "op": "SETBASE",
+   "queue": "FE"
+  },
+  {
+   "op": "SETMASK",
+   "queue": "FE"
+  }
+ ],
+ "flags": {
+  "accumulate": 0,
+  "wide": 1,
+  "inplace": 2,
+  "to_bf16_present": 3,
+  "to_bf16": 4,
+  "imm": 5,
+  "vec": 6,
+  "val": 7,
+  "base_reg": 8,
+  "width": 9
+ },
+ "qualifier_tables": {
+  "mask_mode": [
+   "add",
+   "mul"
+  ],
+  "op": [
+   "mul",
+   "add",
+   "decay"
+  ],
+  "kind": [
+   "causal",
+   "band",
+   "tile"
+  ],
+  "loop_form": [
+   "n",
+   "r"
+  ]
+ },
+ "incr_fields": [
+  "region.base",
+  "region.scales_base",
+  "col0",
+  "row0",
+  "nrows",
+  "rows_valid",
+  "cols_valid",
+  "q_off",
+  "k_off",
+  "dst",
+  "src",
+  "acc",
+  "a",
+  "b",
+  "idx",
+  "vec",
+  "mask",
+  "t",
+  "val",
+  "n",
+  "step",
+  "k",
+  "bound",
+  "width",
+  "chip",
+  "tag",
+  "row_bytes",
+  "imm"
+ ],
+ "incr_kinds": [
+  "",
+  "_slot",
+  "_mod"
+ ],
+ "edges": [
+  [
+   "LOAD",
+   "MMA"
+  ],
+  [
+   "LOAD",
+   "VEC"
+  ],
+  [
+   "MMA",
+   "VEC"
+  ],
+  [
+   "VEC",
+   "MMA"
+  ],
+  [
+   "MMA",
+   "LOAD"
+  ],
+  [
+   "VEC",
+   "LOAD"
+  ],
+  [
+   "VEC",
+   "STORE"
+  ],
+  [
+   "MMA",
+   "STORE"
+  ],
+  [
+   "STORE",
+   "VEC"
+  ],
+  [
+   "STORE",
+   "MMA"
+  ],
+  [
+   "COMM",
+   "MMA"
+  ],
+  [
+   "COMM",
+   "VEC"
+  ],
+  [
+   "MMA",
+   "COMM"
+  ],
+  [
+   "VEC",
+   "COMM"
+  ],
+  [
+   "LOAD",
+   "COMM"
+  ],
+  [
+   "LOAD",
+   "STORE"
+  ],
+  [
+   "STORE",
+   "LOAD"
+  ]
+ ],
+ "field_specs": {
+  "PUSH": [
+   {
+    "name": "to",
+    "kind": "queue",
+    "pos": "qual"
+   }
+  ],
+  "POP": [
+   {
+    "name": "from",
+    "kind": "queue",
+    "pos": "qual"
+   }
+  ],
+  "LOAD.2D": [
+   {
+    "name": "dst",
+    "kind": "tref",
+    "pos": "A"
+   },
+   {
+    "name": "region",
+    "kind": "desc",
+    "pos": "B_lo"
+   },
+   {
+    "name": "row0",
+    "kind": "u16",
+    "pos": "C"
+   },
+   {
+    "name": "col0",
+    "kind": "u16",
+    "pos": "D"
+   },
+   {
+    "name": "rows_valid",
+    "kind": "u16",
+    "pos": "imm_hi"
+   },
+   {
+    "name": "cols_valid",
+    "kind": "u16",
+    "pos": "imm_lo"
+   }
+  ],
+  "LOAD.3D": [
+   {
+    "name": "dst",
+    "kind": "tref",
+    "pos": "A"
+   },
+   {
+    "name": "region",
+    "kind": "desc",
+    "pos": "B_lo"
+   },
+   {
+    "name": "row0",
+    "kind": "u16",
+    "pos": "C"
+   },
+   {
+    "name": "col0",
+    "kind": "u16",
+    "pos": "D"
+   },
+   {
+    "name": "rows_valid",
+    "kind": "u16",
+    "pos": "imm_hi"
+   },
+   {
+    "name": "cols_valid",
+    "kind": "u16",
+    "pos": "imm_lo"
+   }
+  ],
+  "LOAD.IDX": [
+   {
+    "name": "dst",
+    "kind": "tref",
+    "pos": "A"
+   },
+   {
+    "name": "region",
+    "kind": "desc",
+    "pos": "B_lo"
+   },
+   {
+    "name": "nrows",
+    "kind": "u8",
+    "pos": "B_hi"
+   },
+   {
+    "name": "idx",
+    "kind": "tref",
+    "pos": "C"
+   },
+   {
+    "name": "col0",
+    "kind": "u16",
+    "pos": "D"
+   },
+   {
+    "name": "row_bytes",
+    "kind": "u16",
+    "pos": "imm_hi"
+   },
+   {
+    "name": "cols_valid",
+    "kind": "u16",
+    "pos": "imm_lo"
+   }
+  ],
+  "STORE.2D": [
+   {
+    "name": "src",
+    "kind": "tref",
+    "pos": "A"
+   },
+   {
+    "name": "region",
+    "kind": "desc",
+    "pos": "B_lo"
+   },
+   {
+    "name": "row0",
+    "kind": "u16",
+    "pos": "C"
+   },
+   {
+    "name": "col0",
+    "kind": "u16",
+    "pos": "D"
+   },
+   {
+    "name": "rows_valid",
+    "kind": "u16",
+    "pos": "imm_hi"
+   },
+   {
+    "name": "cols_valid",
+    "kind": "u16",
+    "pos": "imm_lo"
+   },
+   {
+    "name": "wide",
+    "kind": "flag",
+    "pos": "flag"
+   }
+  ],
+  "STORE.IDX": [
+   {
+    "name": "src",
+    "kind": "tref",
+    "pos": "A"
+   },
+   {
+    "name": "region",
+    "kind": "desc",
+    "pos": "B_lo"
+   },
+   {
+    "name": "nrows",
+    "kind": "u8",
+    "pos": "B_hi"
+   },
+   {
+    "name": "idx",
+    "kind": "tref",
+    "pos": "C"
+   },
+   {
+    "name": "cols_valid",
+    "kind": "u16",
+    "pos": "imm_lo"
+   }
+  ],
+  "MMA": [
+   {
+    "name": "acc",
+    "kind": "tref",
+    "pos": "A"
+   },
+   {
+    "name": "a",
+    "kind": "tref",
+    "pos": "B"
+   },
+   {
+    "name": "b",
+    "kind": "tref",
+    "pos": "C"
+   },
+   {
+    "name": "row0",
+    "kind": "u16",
+    "pos": "D"
+   },
+   {
+    "name": "accumulate",
+    "kind": "flag",
+    "pos": "flag"
+   },
+   {
+    "name": "wide",
+    "kind": "flag",
+    "pos": "flag"
+   }
+  ],
+  "MMA.T": [
+   {
+    "name": "acc",
+    "kind": "tref",
+    "pos": "A"
+   },
+   {
+    "name": "a",
+    "kind": "tref",
+    "pos": "B"
+   },
+   {
+    "name": "b",
+    "kind": "tref",
+    "pos": "C"
+   },
+   {
+    "name": "accumulate",
+    "kind": "flag",
+    "pos": "flag"
+   }
+  ],
+  "MMA.MASKED": [
+   {
+    "name": "acc",
+    "kind": "tref",
+    "pos": "A"
+   },
+   {
+    "name": "a",
+    "kind": "tref",
+    "pos": "B"
+   },
+   {
+    "name": "b",
+    "kind": "tref",
+    "pos": "C"
+   },
+   {
+    "name": "mask",
+    "kind": "tref",
+    "pos": "D"
+   },
+   {
+    "name": "row0",
+    "kind": "u16",
+    "pos": "imm_lo"
+   },
+   {
+    "name": "accumulate",
+    "kind": "flag",
+    "pos": "flag"
+   },
+   {
+    "name": "mask_mode",
+    "kind": "qual:mask_mode",
+    "pos": "qual"
+   }
+  ],
+  "VROWMAX": [
+   {
+    "name": "dst",
+    "kind": "tref",
+    "pos": "A"
+   },
+   {
+    "name": "src",
+    "kind": "tref",
+    "pos": "B"
+   }
+  ],
+  "VROWSUM": [
+   {
+    "name": "dst",
+    "kind": "tref",
+    "pos": "A"
+   },
+   {
+    "name": "src",
+    "kind": "tref",
+    "pos": "B"
+   }
+  ],
+  "VCOPY": [
+   {
+    "name": "dst",
+    "kind": "tref",
+    "pos": "A"
+   },
+   {
+    "name": "src",
+    "kind": "tref",
+    "pos": "B"
+   }
+  ],
+  "VSUB": [
+   {
+    "name": "src",
+    "kind": "tref",
+    "pos": "A"
+   },
+   {
+    "name": "vec",
+    "kind": "tref",
+    "pos": "B",
+    "opt": "vec"
+   },
+   {
+    "name": "imm",
+    "kind": "f32",
+    "pos": "imm",
+    "opt": "imm"
+   }
+  ],
+  "VMUL": [
+   {
+    "name": "src",
+    "kind": "tref",
+    "pos": "A"
+   },
+   {
+    "name": "vec",
+    "kind": "tref",
+    "pos": "B",
+    "opt": "vec"
+   },
+   {
+    "name": "imm",
+    "kind": "f32",
+    "pos": "imm",
+    "opt": "imm"
+   }
+  ],
+  "VADD": [
+   {
+    "name": "src",
+    "kind": "tref",
+    "pos": "A"
+   },
+   {
+    "name": "vec",
+    "kind": "tref",
+    "pos": "B",
+    "opt": "vec"
+   },
+   {
+    "name": "imm",
+    "kind": "f32",
+    "pos": "imm",
+    "opt": "imm"
+   }
+  ],
+  "VMAX": [
+   {
+    "name": "src",
+    "kind": "tref",
+    "pos": "A"
+   },
+   {
+    "name": "vec",
+    "kind": "tref",
+    "pos": "B",
+    "opt": "vec"
+   },
+   {
+    "name": "imm",
+    "kind": "f32",
+    "pos": "imm",
+    "opt": "imm"
+   }
+  ],
+  "VNEG": [
+   {
+    "name": "src",
+    "kind": "tref",
+    "pos": "A"
+   }
+  ],
+  "VSCALE_ACC": [
+   {
+    "name": "acc",
+    "kind": "tref",
+    "pos": "A"
+   },
+   {
+    "name": "vec",
+    "kind": "tref",
+    "pos": "B"
+   },
+   {
+    "name": "wide",
+    "kind": "flag",
+    "pos": "flag"
+   }
+  ],
+  "VGATE": [
+   {
+    "name": "acc",
+    "kind": "tref",
+    "pos": "A"
+   },
+   {
+    "name": "vec",
+    "kind": "tref",
+    "pos": "B"
+   },
+   {
+    "name": "op",
+    "kind": "qual:op",
+    "pos": "qual"
+   }
+  ],
+  "VCVT": [
+   {
+    "name": "dst",
+    "kind": "tref",
+    "pos": "A"
+   },
+   {
+    "name": "src",
+    "kind": "tref",
+    "pos": "B"
+   },
+   {
+    "name": "row0",
+    "kind": "u16",
+    "pos": "D"
+   },
+   {
+    "name": "inplace",
+    "kind": "flag",
+    "pos": "flag"
+   },
+   {
+    "name": "to_bf16",
+    "kind": "flag",
+    "pos": "flag",
+    "opt": "to_bf16_present"
+   }
+  ],
+  "VMASK": [
+   {
+    "name": "acc",
+    "kind": "tref",
+    "pos": "A"
+   },
+   {
+    "name": "vec",
+    "kind": "tref",
+    "pos": "B",
+    "opt": "vec"
+   },
+   {
+    "name": "width",
+    "kind": "u16",
+    "pos": "C",
+    "opt": "width"
+   },
+   {
+    "name": "q_off",
+    "kind": "s16",
+    "pos": "imm_hi"
+   },
+   {
+    "name": "k_off",
+    "kind": "s16",
+    "pos": "imm_lo"
+   },
+   {
+    "name": "kind",
+    "kind": "qual:kind",
+    "pos": "qual"
+   }
+  ],
+  "VEXP2": [
+   {
+    "name": "t",
+    "kind": "tref",
+    "pos": "A"
+   },
+   {
+    "name": "vec",
+    "kind": "tref",
+    "pos": "B",
+    "opt": "vec"
+   }
+  ],
+  "VEXP2.SUM": [
+   {
+    "name": "t",
+    "kind": "tref",
+    "pos": "A"
+   },
+   {
+    "name": "dst",
+    "kind": "tref",
+    "pos": "B"
+   },
+   {
+    "name": "vec",
+    "kind": "tref",
+    "pos": "C",
+    "opt": "vec"
+   }
+  ],
+  "VRCP": [
+   {
+    "name": "t",
+    "kind": "tref",
+    "pos": "A"
+   }
+  ],
+  "VLOG2": [
+   {
+    "name": "t",
+    "kind": "tref",
+    "pos": "A"
+   }
+  ],
+  "VSIGMOID": [
+   {
+    "name": "t",
+    "kind": "tref",
+    "pos": "A"
+   }
+  ],
+  "VFILL": [
+   {
+    "name": "dst",
+    "kind": "tref",
+    "pos": "A"
+   },
+   {
+    "name": "imm",
+    "kind": "f32",
+    "pos": "imm"
+   },
+   {
+    "name": "rows_valid",
+    "kind": "u16",
+    "pos": "C"
+   },
+   {
+    "name": "cols_valid",
+    "kind": "u16",
+    "pos": "D"
+   }
+  ],
+  "VTOPK": [
+   {
+    "name": "idx",
+    "kind": "tref",
+    "pos": "A"
+   },
+   {
+    "name": "src",
+    "kind": "tref",
+    "pos": "B"
+   },
+   {
+    "name": "val",
+    "kind": "tref",
+    "pos": "C",
+    "opt": "val"
+   },
+   {
+    "name": "base_reg",
+    "kind": "reg",
+    "pos": "D",
+    "opt": "base_reg"
+   },
+   {
+    "name": "k",
+    "kind": "u16",
+    "pos": "imm_hi"
+   },
+   {
+    "name": "axis",
+    "kind": "u16",
+    "pos": "imm_lo"
+   }
+  ],
+  "VCOUNT": [
+   {
+    "name": "r",
+    "kind": "reg",
+    "pos": "A"
+   },
+   {
+    "name": "idx",
+    "kind": "tref",
+    "pos": "B"
+   },
+   {
+    "name": "bound",
+    "kind": "u32",
+    "pos": "imm"
+   }
+  ],
+  "VSEL": [
+   {
+    "name": "dst",
+    "kind": "tref",
+    "pos": "A"
+   },
+   {
+    "name": "a",
+    "kind": "tref",
+    "pos": "B"
+   },
+   {
+    "name": "b",
+    "kind": "tref",
+    "pos": "C"
+   },
+   {
+    "name": "mask",
+    "kind": "tref",
+    "pos": "D"
+   }
+  ],
+  "SEND": [
+   {
+    "name": "src",
+    "kind": "tref",
+    "pos": "A"
+   },
+   {
+    "name": "chip",
+    "kind": "u16",
+    "pos": "imm_hi"
+   },
+   {
+    "name": "tag",
+    "kind": "u16",
+    "pos": "imm_lo"
+   }
+  ],
+  "RECV": [
+   {
+    "name": "dst",
+    "kind": "tref",
+    "pos": "A"
+   },
+   {
+    "name": "chip",
+    "kind": "u16",
+    "pos": "imm_hi"
+   },
+   {
+    "name": "tag",
+    "kind": "u16",
+    "pos": "imm_lo"
+   }
+  ],
+  "RECV.ANY": [
+   {
+    "name": "dst",
+    "kind": "tref",
+    "pos": "A"
+   },
+   {
+    "name": "tag",
+    "kind": "u16",
+    "pos": "imm_lo"
+   }
+  ],
+  "LOOP": [
+   {
+    "name": "n",
+    "kind": "u32",
+    "pos": "imm",
+    "opt": "loop_n"
+   },
+   {
+    "name": "r",
+    "kind": "reg",
+    "pos": "A",
+    "opt": "loop_r"
+   },
+   {
+    "name": "step",
+    "kind": "u16",
+    "pos": "C",
+    "opt": "loop_r"
+   }
+  ],
+  "ENDLOOP": [],
+  "FINISH": [],
+  "SETSCALE": [
+   {
+    "name": "r",
+    "kind": "reg",
+    "pos": "A"
+   },
+   {
+    "name": "imm",
+    "kind": "s32",
+    "pos": "imm"
+   }
+  ],
+  "SETBASE": [
+   {
+    "name": "r",
+    "kind": "reg",
+    "pos": "A"
+   },
+   {
+    "name": "imm",
+    "kind": "s32",
+    "pos": "imm"
+   }
+  ],
+  "SETMASK": [
+   {
+    "name": "r",
+    "kind": "reg",
+    "pos": "A"
+   },
+   {
+    "name": "imm",
+    "kind": "s32",
+    "pos": "imm"
+   }
+  ]
+ }
+}
